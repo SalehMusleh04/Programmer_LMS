@@ -2,9 +2,10 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -13,37 +14,89 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
+    // role and status are NOT fillable on purpose: only the backend (admin / approval) changes them.
     protected $fillable = [
         'name',
         'email',
+        'phone',
         'password',
+        'avatar',
+        'bio',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    // ---- helpers ----
+    public function isStudent(): bool { return $this->role === 'student'; }
+    public function isInstructor(): bool { return $this->role === 'instructor'; }
+    public function isAdmin(): bool { return $this->role === 'admin'; }
+
+    // ---- relations ----
+    public function instructorApplications(): HasMany
+    {
+        return $this->hasMany(InstructorApplication::class);
+    }
+
+    public function reviewedApplications(): HasMany
+    {
+        return $this->hasMany(InstructorApplication::class, 'reviewed_by');
+    }
+
+    public function courses(): HasMany // courses this user teaches
+    {
+        return $this->hasMany(Course::class, 'instructor_id');
+    }
+
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class);
+    }
+
+    public function enrolledCourses()
+    {
+        return $this->belongsToMany(Course::class, 'enrollments')
+            ->withPivot(['progress_percent', 'enrolled_at', 'completed_at'])
+            ->withTimestamps();
+    }
+
+    public function lessonProgress(): HasMany
+    {
+        return $this->hasMany(LessonProgress::class);
+    }
+
+    public function quizAttempts(): HasMany
+    {
+        return $this->hasMany(QuizAttempt::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function writtenReviews(): HasMany // reviews this user wrote
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function reviews(): MorphMany // reviews about this user (as instructor)
+    {
+        return $this->morphMany(Review::class, 'reviewable');
+    }
+
+    public function aiRecommendations(): HasMany
+    {
+        return $this->hasMany(AiRecommendation::class);
     }
 }
