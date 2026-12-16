@@ -6,18 +6,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
+            $table->string('phone', 20)->nullable()->unique();
+            $table->timestamp('email_verified_at')->nullable(); // Laravel default (email verification)
             $table->string('password');
-            $table->rememberToken();
+            $table->enum('role', ['student', 'instructor', 'admin'])->default('student');
+            $table->string('avatar')->nullable();
+            $table->text('bio')->nullable();
+            $table->enum('status', ['active', 'pending', 'banned'])->default('active');
+            $table->rememberToken(); // Laravel default ("remember me")
             $table->timestamps();
         });
 
@@ -37,13 +39,10 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('users');
     }
 };
