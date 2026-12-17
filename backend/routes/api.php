@@ -9,6 +9,9 @@ use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\StripeWebhookController;
 use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\InstructorController;
+
+
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login',    [AuthController::class, 'login'])->middleware('throttle:5,1');
@@ -23,6 +26,8 @@ Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/{type}/{id}/reviews', [ReviewController::class, 'index'])
     ->whereIn('type', ['courses', 'instructors'])
     ->whereNumber('id');
+
+Route::get('/instructors/{id}', [InstructorController::class, 'show'])->whereNumber('id');
 Route::post('/stripe/webhook', [StripeWebhookController::class, 'handle']);
 
 
