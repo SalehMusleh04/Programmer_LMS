@@ -5,8 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class QuizAttempt extends Model
 {
@@ -19,7 +17,19 @@ class QuizAttempt extends Model
         'passed',
         'ai_feedback',
         'submitted_at',
+        'attempt_number',
+        'status',
+        'started_at',
+        'expires_at',
+        'config_snapshot',
+        'earned_marks',
+        'instructor_feedback',
+        'reviewed_by',
+        'reviewed_at',
+        'published_at',
     ];
+
+    protected $hidden = ['config_snapshot'];
 
     protected function casts(): array
     {
@@ -27,6 +37,13 @@ class QuizAttempt extends Model
             'score' => 'integer',
             'passed' => 'boolean',
             'submitted_at' => 'datetime',
+            'attempt_number' => 'integer',
+            'started_at' => 'datetime',
+            'expires_at' => 'datetime',
+            'config_snapshot' => 'array',
+            'earned_marks' => 'decimal:2',
+            'reviewed_at' => 'datetime',
+            'published_at' => 'datetime',
         ];
     }
 
@@ -43,5 +60,15 @@ class QuizAttempt extends Model
     public function answers(): HasMany
     {
         return $this->hasMany(AttemptAnswer::class, 'attempt_id');
+    }
+
+    public function questions(): HasMany
+    {
+        return $this->hasMany(QuizAttemptQuestion::class, 'attempt_id')->orderBy('order');
+    }
+
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
     }
 }

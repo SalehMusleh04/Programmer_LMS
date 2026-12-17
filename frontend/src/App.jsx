@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Routes, Route } from "react-router-dom";
 import { fetchMe } from "./store/authSlice";
@@ -14,6 +14,20 @@ import Home from "./pages/Home";
 import Courses from "./pages/Courses";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentFailed from "./pages/PaymentFailed";
+import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPricing";
+import MainLayout from "./components/layout/MainLayout";
+import Home from "./pages/Home";
+import Courses from "./pages/Courses";
+import MainLayout from "./components/layout/MainLayout";
+import Home from "./pages/Home";
+import Courses from "./pages/Courses";
+import PaymentSuccess from "./pages/PaymentSuccess";
+import PaymentFailed from "./pages/PaymentFailed";
+
+const CourseDetails = lazy(() => import("./pages/CourseDetails"));
+const StudentCourses = lazy(() => import("./pages/StudentCourses"));
+const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));
+const StudentQuiz = lazy(() => import("./pages/StudentQuiz"));
 
 export default function App() {
   const dispatch = useDispatch();
@@ -29,11 +43,15 @@ export default function App() {
       <Route element={<MainLayout />}>
   
       <Route path="/courses" element={<Courses />} />
+      <Route path="/courses/:courseId" element={<Suspense fallback={<p className="state-msg">Loading...</p>}><CourseDetails /></Suspense>} />
 
-  <Route path="/" element={<Home />} />
+        <Route path="/" element={<Home />} />
 
   {/* student pages جوّا الـ layout كمان */}
   <Route element={<ProtectedRoute roles={["student"]} />}>
+    <Route path="/my-courses" element={<Suspense fallback={<p className="state-msg">Loading...</p>}><StudentCourses /></Suspense>} />
+    <Route path="/courses/:courseId/learn" element={<Suspense fallback={<p className="state-msg">Loading...</p>}><CoursePlayer /></Suspense>} />
+    <Route path="/courses/:courseId/quizzes/:quizId" element={<Suspense fallback={<p className="state-msg">Loading...</p>}><StudentQuiz /></Suspense>} />
     <Route path="/payment/success" element={<PaymentSuccess />} />
 <Route path="/payment/failed" element={<PaymentFailed />} />
 
@@ -44,11 +62,12 @@ export default function App() {
       <Route path="/register" element={<Register />} />
       <Route path="/pending" element={<Pending />} />
 
-
       <Route element={<ProtectedRoute roles={["instructor"]} />}>
         <Route path="/instructor" element={<InstructorLayout />}>
           <Route index element={<Overview />} />
           <Route path="courses" element={<MyCourses />} />
+          <Route path="courses/new" element={<CourseDetailsPricing />} />
+          <Route path="courses/:courseId/edit" element={<CourseDetailsPricing />} />
         </Route>
       </Route>
       <Route element={<ProtectedRoute roles={["admin"]} />}>
