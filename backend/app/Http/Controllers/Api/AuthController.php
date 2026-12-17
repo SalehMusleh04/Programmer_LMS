@@ -22,10 +22,17 @@ class AuthController extends Controller
             // instructor only
             'specialization'   => 'required_if:role,instructor|string|nullable',
             'experience_years' => 'required_if:role,instructor|integer|nullable',
-            'github_url'       => 'nullable|url',
-            'portfolio_url'    => 'nullable|url',
+            'github_url' => [
+            'required_if:role,instructor', 'nullable', 'url',
+            'regex:/^https:\/\/(www\.)?github\.com\/[A-Za-z0-9-]+\/?$/',
+            ],
+            
+            'portfolio_url' => ['nullable', 'url', 'starts_with:https://'],
             'cv_file'          => 'required_if:role,instructor|file|mimes:pdf|max:5120',
-        ]);
+            ], [
+            'github_url.regex' => 'Please enter a valid GitHub profile link, e.g. https://github.com/username',
+            ]);
+        
 
         $user = DB::transaction(function () use ($data, $request) {
             $user = new User([
@@ -69,6 +76,10 @@ class AuthController extends Controller
         if (!$user || !Hash::check($data['password'], $user->password)) {
             throw ValidationException::withMessages(['email' => 'Invalid credentials']);
         }
+
+        if ($user->role === 'admin') {
+            throw ValidationException::withMessages(['email' => 'Invalid credentials']);
+        }
         if ($user->status === 'banned') {
             return response()->json(['message' => 'Account banned'], 403);
         }
@@ -77,6 +88,30 @@ class AuthController extends Controller
 
         return response()->json(['user' => $user, 'token' => $token]);
     }
+
+
+    
+
+    public function adminLogin(Request $request)
+{
+    $data = $request->validate([
+        'email'    => 'required|email',
+        'password' => 'required',
+    ]);
+
+    $user = User::where('email', $data['email'])->where('role', 'admin')->first();
+
+    if (!$user || !Hash::check($data['password'], $user->password)) {
+        throw ValidationException::withMessages(['email' => 'Invalid credentials']);
+    }
+
+    if ($user->status === 'banned') {
+        return response()->json(['message' => 'Account banned'], 403);
+    }
+
+    $token = $user->createToken('admin')->plainTextToken;
+    return response()->json(['user' => $user, 'token' => $token]);
+}
 
     public function me(Request $request)
     {
