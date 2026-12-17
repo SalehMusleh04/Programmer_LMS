@@ -19,6 +19,8 @@ import InstructorPage from "./pages/InstructorPage";
 import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPricing";
 
 
+
+
 const CourseDetails = lazy(() => import("./pages/CourseDetails"));
 const StudentCourses = lazy(() => import("./pages/StudentCourses"));
 const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));
