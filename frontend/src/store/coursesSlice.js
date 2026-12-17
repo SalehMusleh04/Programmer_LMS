@@ -33,6 +33,19 @@ export const fetchCategories = createAsyncThunk("courses/fetchCategories", async
   }
 });
 
+
+// ----- add under fetchCategories -----
+
+// public instructor page: info + stats + published courses
+export const fetchInstructor = createAsyncThunk("courses/fetchInstructor", async (id, { rejectWithValue }) => {
+  try {
+    const res = await api.get(`/instructors/${id}`);
+    return res.data;
+  } catch (err) {
+    return rejectWithValue(errorOf(err));
+  }
+});
+
 const coursesSlice = createSlice({
   name: "courses",
   initialState: {
@@ -47,6 +60,10 @@ const coursesSlice = createSlice({
     listError: null,
     // filter sidebar
     categories: [],
+
+    instructorPage: null,
+    instructorLoading: false,
+    instructorError: null,
   },
   reducers: {},
   extraReducers: (builder) => {
@@ -85,7 +102,27 @@ const coursesSlice = createSlice({
       // ----- categories -----
       .addCase(fetchCategories.fulfilled, (state, action) => {
         state.categories = action.payload;
+      })
+
+            // ----- public instructor page -----
+      .addCase(fetchInstructor.pending, (state) => {
+        state.instructorLoading = true;
+        state.instructorError = null;
+        state.instructorPage = null; // don't show the previous instructor while loading
+      })
+      .addCase(fetchInstructor.fulfilled, (state, action) => {
+        state.instructorLoading = false;
+        state.instructorPage = action.payload;
+      })
+      .addCase(fetchInstructor.rejected, (state, action) => {
+        state.instructorLoading = false;
+        state.instructorError = action.payload;
       });
+
+      
+
+
+      
   },
 });
 

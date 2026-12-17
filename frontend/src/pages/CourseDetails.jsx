@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import api from "../api/axios";
 import BuyButton from "../components/course/BuyButton";
 import "../style/learning.css";
+import Reviews from "../components/reviews/Reviews";
 
 export default function CourseDetails() {
   const { courseId } = useParams();
@@ -55,9 +56,9 @@ export default function CourseDetails() {
   return (
     <>
       <div className="learning-hero">
-        <Link to="/courses">? All courses</Link>
+        <Link to="/courses">←  All courses</Link>
         <span>
-          {course.category?.name} ? {course.level}
+          {course.category?.name} · {course.level}
         </span>
         <h1>{course.title}</h1>
         <p>{course.description}</p>
@@ -79,7 +80,7 @@ export default function CourseDetails() {
                     <small>
                       {lesson.type}
                       {lesson.duration
-                        ? ` ? ${lesson.duration} min`
+                        ? ` · ${lesson.duration} min`
                         : ""}
                     </small>
                   </div>
@@ -105,8 +106,13 @@ export default function CourseDetails() {
           ) : (
             <BuyButton course={course} />
           )}
+
+
+        
         </aside>
       </div>
+
+        <Reviews type="courses" id={course.id} />
     </>
   );
 }

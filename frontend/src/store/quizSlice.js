@@ -66,6 +66,7 @@ const quizSlice = createSlice({
       .addCase(submitQuiz.fulfilled, (state, action) => {
         state.loading = false;
         state.result = action.payload;
+        if (action.payload.attempt) state.data.attempts.unshift(action.payload.attempt);
       })
       .addCase(submitQuiz.rejected, (state, action) => {
         state.loading = false;

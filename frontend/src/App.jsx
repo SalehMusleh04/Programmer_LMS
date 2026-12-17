@@ -14,6 +14,12 @@ import Home from "./pages/Home";
 import Courses from "./pages/Courses";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentFailed from "./pages/PaymentFailed";
+import InstructorPage from "./pages/InstructorPage";
+
+import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPricing";
+
+
+
 
 const CourseDetails = lazy(() => import("./pages/CourseDetails"));
 const StudentCourses = lazy(() => import("./pages/StudentCourses"));
@@ -35,6 +41,7 @@ export default function App() {
   
       <Route path="/courses" element={<Courses />} />
       <Route path="/courses/:courseId" element={<Suspense fallback={<p className="state-msg">Loading...</p>}><CourseDetails /></Suspense>} />
+      <Route path="/instructors/:id" element={<InstructorPage />} />
 
         <Route path="/" element={<Home />} />
 
@@ -57,6 +64,8 @@ export default function App() {
         <Route path="/instructor" element={<InstructorLayout />}>
           <Route index element={<Overview />} />
           <Route path="courses" element={<MyCourses />} />
+          <Route path="courses/new" element={<CourseDetailsPricing />} />
+          <Route path="courses/:courseId/edit" element={<CourseDetailsPricing />} />
         </Route>
       </Route>
       <Route element={<ProtectedRoute roles={["admin"]} />}>
