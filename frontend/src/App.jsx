@@ -9,6 +9,10 @@ import Pending from "./pages/auth/Pending";
 import Overview from "./features/Instructor/pages/Overview";
 import InstructorLayout from "./features/Instructor/components/InstructorLayout";
 import MyCourses from "./features/Instructor/pages/MyCourses";
+import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPricing";
+import MainLayout from "./components/layout/MainLayout";
+import Home from "./pages/Home";
+import Courses from "./pages/Courses";
 import MainLayout from "./components/layout/MainLayout";
 import Home from "./pages/Home";
 import Courses from "./pages/Courses";
@@ -57,6 +61,8 @@ export default function App() {
         <Route path="/instructor" element={<InstructorLayout />}>
           <Route index element={<Overview />} />
           <Route path="courses" element={<MyCourses />} />
+          <Route path="courses/new" element={<CourseDetailsPricing />} />
+          <Route path="courses/:courseId/edit" element={<CourseDetailsPricing />} />
         </Route>
       </Route>
       <Route element={<ProtectedRoute roles={["admin"]} />}>
