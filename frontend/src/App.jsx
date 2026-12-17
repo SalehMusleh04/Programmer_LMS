@@ -6,6 +6,9 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import Pending from "./pages/auth/Pending";
+import Overview from "./features/Instructor/pages/Overview";
+import InstructorLayout from "./features/Instructor/components/InstructorLayout";
+import MyCourses from "./features/Instructor/pages/MyCourses";
 
 export default function App() {
   const dispatch = useDispatch();
@@ -28,7 +31,10 @@ export default function App() {
         {/* student pages */}
       </Route>
       <Route element={<ProtectedRoute roles={["instructor"]} />}>
-        <Route path="/instructor" element={<h1>Instructor Dashboard</h1>} />
+        <Route path="/instructor" element={<InstructorLayout />}>
+          <Route index element={<Overview />} />
+          <Route path="courses" element={<MyCourses />} />
+        </Route>
       </Route>
       <Route element={<ProtectedRoute roles={["admin"]} />}>
         <Route path="/admin" element={<h1>Admin Dashboard</h1>} />
