@@ -9,7 +9,6 @@ import Pending from "./pages/auth/Pending";
 import Overview from "./features/Instructor/pages/Overview";
 import InstructorLayout from "./features/Instructor/components/InstructorLayout";
 import MyCourses from "./features/Instructor/pages/MyCourses";
-import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPricing";
 import MainLayout from "./components/layout/MainLayout";
 import Home from "./pages/Home";
 import Courses from "./pages/Courses";
