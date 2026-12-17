@@ -8,7 +8,7 @@ import Register from "./pages/auth/Register";
 import Pending from "./pages/auth/Pending";
 import MainLayout from "./components/layout/MainLayout";
 import Home from "./pages/Home";
-
+import Courses from "./pages/Courses";
 
 export default function App() {
   const dispatch = useDispatch();
@@ -22,6 +22,9 @@ export default function App() {
   return (
     <Routes>
       <Route element={<MainLayout />}>
+  
+      <Route path="/courses" element={<Courses />} />
+
   <Route path="/" element={<Home />} />
 
   {/* student pages جوّا الـ layout كمان */}
@@ -34,9 +37,7 @@ export default function App() {
       <Route path="/register" element={<Register />} />
       <Route path="/pending" element={<Pending />} />
 
-      <Route element={<ProtectedRoute roles={["student"]} />}>
-        {/* student pages */}
-      </Route>
+
       <Route element={<ProtectedRoute roles={["instructor"]} />}>
         <Route path="/instructor" element={<h1>Instructor Dashboard</h1>} />
       </Route>
