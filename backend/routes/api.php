@@ -3,6 +3,8 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\HomeController;
+use App\Http\Controllers\Api\CourseController;
+use App\Http\Controllers\Api\CategoryController;
 
 use App\Http\Controllers\Api\AuthController;
 
@@ -14,6 +16,8 @@ Route::post('/admin/login', [AuthController::class, 'adminLogin'])->middleware('
 
 // public pages (no login needed)
 Route::get('/home', [HomeController::class, 'index']);
+Route::get('/courses',    [CourseController::class, 'index']);
+Route::get('/categories', [CategoryController::class, 'index']);
 
 
 Route::middleware('auth:sanctum')->group(function () {
