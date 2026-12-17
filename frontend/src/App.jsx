@@ -9,6 +9,8 @@ import Pending from "./pages/auth/Pending";
 import MainLayout from "./components/layout/MainLayout";
 import Home from "./pages/Home";
 import Courses from "./pages/Courses";
+import PaymentSuccess from "./pages/PaymentSuccess";
+import PaymentFailed from "./pages/PaymentFailed";
 
 export default function App() {
   const dispatch = useDispatch();
@@ -29,7 +31,9 @@ export default function App() {
 
   {/* student pages جوّا الـ layout كمان */}
   <Route element={<ProtectedRoute roles={["student"]} />}>
-    {/* profile, my-certificates ... بالخطوات الجاية */}
+    <Route path="/payment/success" element={<PaymentSuccess />} />
+<Route path="/payment/failed" element={<PaymentFailed />} />
+
   </Route>
 </Route>
       <Route path="/admin/login" element={<Login isAdmin />} />
