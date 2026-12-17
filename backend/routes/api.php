@@ -48,3 +48,5 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
     Route::post('/courses/{course}/checkout', [PaymentController::class, 'checkout']);
     Route::get('/payments/{sessionId}',       [PaymentController::class, 'status']);
 });
+
+require __DIR__.'/raghad.php';
