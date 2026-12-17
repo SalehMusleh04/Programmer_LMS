@@ -13,11 +13,6 @@ import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPrici
 import MainLayout from "./components/layout/MainLayout";
 import Home from "./pages/Home";
 import Courses from "./pages/Courses";
-<<<<<<< HEAD
-=======
-import MainLayout from "./components/layout/MainLayout";
-import Home from "./pages/Home";
-import Courses from "./pages/Courses";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentFailed from "./pages/PaymentFailed";
 
@@ -25,8 +20,6 @@ const CourseDetails = lazy(() => import("./pages/CourseDetails"));
 const StudentCourses = lazy(() => import("./pages/StudentCourses"));
 const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));
 const StudentQuiz = lazy(() => import("./pages/StudentQuiz"));
->>>>>>> 5755ee14585f4fca7eeedac62508d67855751884
-
 export default function App() {
   const dispatch = useDispatch();
   const { token, user } = useSelector((state) => state.auth);
