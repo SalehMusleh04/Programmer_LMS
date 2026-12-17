@@ -1,0 +1,84 @@
+/* header: small version of the home hero */
+.courses-header {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  padding: 44px 24px; border-radius: 30px; background: var(--gradient); color: var(--white);
+}
+.courses-header h1 { margin: 0; font-size: 38px; font-weight: 600; }
+.courses-header p { margin: 0 0 8px; opacity: 0.95; }
+.courses-header .hero-search { max-width: 560px; padding: 12px 18px; }
+.search-clear { border: none; background: none; color: var(--muted); font-size: 14px; cursor: pointer; }
+
+/* hero-search is defined in home.css, we copy the base here so this page works alone */
+.hero-search {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  background: var(--white); border-radius: 999px; color: var(--muted);
+  box-shadow: 0 10px 30px rgba(22, 50, 79, 0.18);
+}
+.hero-search input { flex: 1; min-width: 0; border: none; outline: none; font: inherit; font-size: 15px; color: var(--navy); background: transparent; }
+
+.courses-layout { display: grid; grid-template-columns: 260px 1fr; gap: 26px; margin-top: 30px; align-items: start; }
+
+/* ---------- sidebar ---------- */
+.filters {
+  position: sticky; top: 100px;
+  padding: 22px; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.filters-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.filters-head h3 { margin: 0; color: var(--navy); }
+.filter-group { padding: 16px 0; border-top: 1px solid var(--border); }
+.filter-group:first-of-type { border-top: none; }
+.filter-group h4 { margin: 0 0 10px; font-size: 14px; color: var(--navy); }
+.filter-group label {
+  display: flex; align-items: center; gap: 8px; padding: 5px 0;
+  font-size: 14px; color: var(--text); cursor: pointer;
+}
+.filter-group label small { margin-left: auto; padding: 1px 8px; border-radius: 999px; background: var(--bg); color: var(--muted); font-size: 12px; }
+.filter-group input[type="radio"] { accent-color: var(--teal); width: 16px; height: 16px; }
+.capitalize { text-transform: capitalize; }
+.link-btn { padding: 0; border: none; background: none; color: var(--teal); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+.segmented { display: flex; padding: 4px; border-radius: 999px; background: var(--bg); }
+.segmented button {
+  flex: 1; padding: 7px 0; border: none; border-radius: 999px; background: transparent;
+  font: inherit; font-size: 13px; color: var(--muted); cursor: pointer;
+}
+.segmented button.active { background: var(--white); color: var(--teal); font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+/* ---------- results ---------- */
+.results-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.results-count { color: var(--muted); font-size: 14px; }
+.results-bar select {
+  margin-left: auto; padding: 9px 14px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--white); font: inherit; font-size: 14px; color: var(--navy); cursor: pointer;
+}
+.filters-toggle { display: none; }
+
+.active-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.active-filters button {
+  padding: 5px 12px; border: none; border-radius: 999px; background: var(--peach-light);
+  color: var(--peach-dark); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.active-filters button:hover { background: var(--peach); color: var(--navy); }
+
+.course-grid.loading { opacity: 0.5; pointer-events: none; transition: opacity 0.2s; }
+
+.empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 60px 20px; text-align: center; }
+.empty span { font-size: 42px; }
+.empty h3 { margin: 0; color: var(--navy); }
+.empty p { margin: 0 0 10px; color: var(--muted); }
+
+.pagination { display: flex; justify-content: center; gap: 8px; margin-top: 36px; }
+.pagination button {
+  min-width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--white); font: inherit; color: var(--navy); cursor: pointer;
+}
+.pagination button.active { background: var(--teal); border-color: var(--teal); color: var(--white); }
+.pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+@media (max-width: 900px) {
+  .courses-layout { grid-template-columns: 1fr; }
+  .filters { display: none; position: static; }
+  .filters.open { display: block; }
+  .filters-toggle { display: inline-flex; }
+  .courses-header h1 { font-size: 30px; }
+}
