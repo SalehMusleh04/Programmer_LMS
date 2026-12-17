@@ -10,6 +10,9 @@ import Overview from "./features/Instructor/pages/Overview";
 import InstructorLayout from "./features/Instructor/components/InstructorLayout";
 import MyCourses from "./features/Instructor/pages/MyCourses";
 import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPricing";
+import CurriculumBuilder from "./features/Instructor/pages/CurriculumBuilder";
+import VideoLessons from "./features/Instructor/pages/VideoLessons";
+import CodingProjects from "./features/Instructor/pages/CodingProjects";
 import MainLayout from "./components/layout/MainLayout";
 import Home from "./pages/Home";
 import Courses from "./pages/Courses";
@@ -59,6 +62,9 @@ export default function App() {
           <Route path="courses" element={<MyCourses />} />
           <Route path="courses/new" element={<CourseDetailsPricing />} />
           <Route path="courses/:courseId/edit" element={<CourseDetailsPricing />} />
+          <Route path="courses/:courseId/curriculum" element={<CurriculumBuilder />} />
+          <Route path="courses/:courseId/videos" element={<VideoLessons />} />
+          <Route path="courses/:courseId/projects" element={<CodingProjects />} />
         </Route>
       </Route>
       <Route element={<ProtectedRoute roles={["admin"]} />}>
