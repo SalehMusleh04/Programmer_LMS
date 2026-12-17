@@ -1,0 +1,48 @@
+/* ---------- buy button (course details page) ---------- */
+.buy-box { display: flex; flex-direction: column; gap: 8px; }
+.buy-btn { width: 100%; padding: 14px; font-size: 15px; }
+.buy-error {
+  margin: 0; padding: 10px 12px; border-radius: 10px;
+  background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; font-size: 13px;
+}
+.buy-note { text-align: center; color: var(--muted); font-size: 12px; }
+
+/* ---------- success / failed pages ---------- */
+.pay-page { display: grid; place-items: center; min-height: 60vh; padding: 20px 0; }
+.pay-card {
+  width: 100%; max-width: 520px; padding: 44px 36px; text-align: center;
+  background: var(--white); border-radius: 28px; box-shadow: var(--shadow);
+}
+.pay-card h1 { margin: 18px 0 8px; font-size: 28px; color: var(--navy); }
+.pay-card > p { margin: 0 auto; max-width: 400px; color: var(--muted); line-height: 1.6; }
+
+.pay-icon {
+  display: grid; place-items: center; width: 84px; height: 84px; margin: 0 auto;
+  border-radius: 50%; font-size: 38px; font-weight: 700;
+}
+.pay-icon.success { background: var(--teal-light); color: var(--teal); box-shadow: 0 0 0 10px rgba(47, 127, 143, 0.08); }
+.pay-icon.failed  { background: var(--peach-light); color: var(--peach-dark); box-shadow: 0 0 0 10px rgba(228, 155, 116, 0.12); }
+.pay-icon.pending, .pay-icon.loading { background: var(--bg); }
+
+.spinner {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 4px solid var(--border); border-top-color: var(--teal);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.receipt {
+  display: flex; flex-direction: column; gap: 10px; margin: 26px 0 0; padding: 18px 20px;
+  background: var(--bg); border-radius: 16px; text-align: left;
+}
+.receipt div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.receipt span { color: var(--muted); }
+.receipt strong { color: var(--navy); text-align: right; }
+.paid-tag { padding: 2px 10px; border-radius: 999px; background: #dcfce7; color: #15803d !important; font-size: 12px; }
+
+.pay-tips {
+  margin: 22px 0 0; padding: 16px 20px 16px 36px; border-radius: 16px;
+  background: var(--peach-light); color: var(--text); font-size: 14px; line-height: 1.8; text-align: left;
+}
+
+.pay-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 28px; }

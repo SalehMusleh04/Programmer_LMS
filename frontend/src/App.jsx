@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Routes, Route } from "react-router-dom";
 import { fetchMe } from "./store/authSlice";
@@ -9,6 +9,16 @@ import Pending from "./pages/auth/Pending";
 import Overview from "./features/Instructor/pages/Overview";
 import InstructorLayout from "./features/Instructor/components/InstructorLayout";
 import MyCourses from "./features/Instructor/pages/MyCourses";
+import MainLayout from "./components/layout/MainLayout";
+import Home from "./pages/Home";
+import Courses from "./pages/Courses";
+import PaymentSuccess from "./pages/PaymentSuccess";
+import PaymentFailed from "./pages/PaymentFailed";
+
+const CourseDetails = lazy(() => import("./pages/CourseDetails"));
+const StudentCourses = lazy(() => import("./pages/StudentCourses"));
+const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));
+const StudentQuiz = lazy(() => import("./pages/StudentQuiz"));
 
 export default function App() {
   const dispatch = useDispatch();
@@ -22,15 +32,22 @@ export default function App() {
   return (
     <Routes>
       <Route element={<MainLayout />}>
-        <Route path="/courses" element={<Courses />} />
+  
+      <Route path="/courses" element={<Courses />} />
+      <Route path="/courses/:courseId" element={<Suspense fallback={<p className="state-msg">Loading...</p>}><CourseDetails /></Suspense>} />
 
         <Route path="/" element={<Home />} />
 
-        {/* student pages جوّا الـ layout كمان */}
-        <Route element={<ProtectedRoute roles={["student"]} />}>
-          {/* profile, my-certificates ... بالخطوات الجاية */}
-        </Route>
-      </Route>
+  {/* student pages جوّا الـ layout كمان */}
+  <Route element={<ProtectedRoute roles={["student"]} />}>
+    <Route path="/my-courses" element={<Suspense fallback={<p className="state-msg">Loading...</p>}><StudentCourses /></Suspense>} />
+    <Route path="/courses/:courseId/learn" element={<Suspense fallback={<p className="state-msg">Loading...</p>}><CoursePlayer /></Suspense>} />
+    <Route path="/courses/:courseId/quizzes/:quizId" element={<Suspense fallback={<p className="state-msg">Loading...</p>}><StudentQuiz /></Suspense>} />
+    <Route path="/payment/success" element={<PaymentSuccess />} />
+<Route path="/payment/failed" element={<PaymentFailed />} />
+
+  </Route>
+</Route>
       <Route path="/admin/login" element={<Login isAdmin />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
