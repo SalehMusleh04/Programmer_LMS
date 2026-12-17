@@ -13,9 +13,6 @@ import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPrici
 import MainLayout from "./components/layout/MainLayout";
 import Home from "./pages/Home";
 import Courses from "./pages/Courses";
-import MainLayout from "./components/layout/MainLayout";
-import Home from "./pages/Home";
-import Courses from "./pages/Courses";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentFailed from "./pages/PaymentFailed";
 
