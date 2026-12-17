@@ -6,6 +6,9 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import Pending from "./pages/auth/Pending";
+import MainLayout from "./components/layout/MainLayout";
+import Home from "./pages/Home";
+
 
 export default function App() {
   const dispatch = useDispatch();
@@ -18,7 +21,14 @@ export default function App() {
 
   return (
     <Routes>
-      <Route path="/" element={<h1>Home</h1>} />
+      <Route element={<MainLayout />}>
+  <Route path="/" element={<Home />} />
+
+  {/* student pages جوّا الـ layout كمان */}
+  <Route element={<ProtectedRoute roles={["student"]} />}>
+    {/* profile, my-certificates ... بالخطوات الجاية */}
+  </Route>
+</Route>
       <Route path="/admin/login" element={<Login isAdmin />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
