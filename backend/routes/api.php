@@ -29,10 +29,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 });
 
-// مثال للفريق
-Route::middleware(['auth:sanctum', 'role:instructor'])->prefix('instructor')->group(function () {
-    // routes المدرّس
-});
+require __DIR__.'/saleh.php';
 Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
     // routes الأدمن
 });
