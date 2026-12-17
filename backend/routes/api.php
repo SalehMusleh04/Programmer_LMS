@@ -25,10 +25,20 @@ Route::post('/stripe/webhook', [StripeWebhookController::class, 'handle']);
 
 
 Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/me',      [AuthController::class, 'me']);
+    Route::get('/me', [AuthController::class, 'me'])
+        ->middleware('not.banned');
+
     Route::post('/logout', [AuthController::class, 'logout']);
 });
 
+// مثال للفريق
+Route::middleware(['auth:sanctum', 'not.banned', 'role:instructor'])->prefix('instructor')->group(function () {
+    // routes المدرّس
+});
+
+Route::middleware(['auth:sanctum', 'not.banned', 'role:admin'])->prefix('admin')->group(function () {
+    // routes الأدمن
+});
 require __DIR__.'/saleh.php';
 Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
     // routes الأدمن
