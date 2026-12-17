@@ -14,6 +14,7 @@ import Home from "./pages/Home";
 import Courses from "./pages/Courses";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentFailed from "./pages/PaymentFailed";
+
 import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPricing";
 import MainLayout from "./components/layout/MainLayout";
 import Home from "./pages/Home";
