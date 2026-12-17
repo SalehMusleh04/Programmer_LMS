@@ -6,15 +6,14 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import Pending from "./pages/auth/Pending";
-<<<<<<< HEAD
 import Overview from "./features/Instructor/pages/Overview";
 import InstructorLayout from "./features/Instructor/components/InstructorLayout";
 import MyCourses from "./features/Instructor/pages/MyCourses";
-=======
 import MainLayout from "./components/layout/MainLayout";
 import Home from "./pages/Home";
 import Courses from "./pages/Courses";
->>>>>>> 7fb2f46660d5f4d9561abea1dd6c46eb4f7791d9
+import PaymentSuccess from "./pages/PaymentSuccess";
+import PaymentFailed from "./pages/PaymentFailed";
 
 export default function App() {
   const dispatch = useDispatch();
@@ -35,7 +34,9 @@ export default function App() {
 
   {/* student pages جوّا الـ layout كمان */}
   <Route element={<ProtectedRoute roles={["student"]} />}>
-    {/* profile, my-certificates ... بالخطوات الجاية */}
+    <Route path="/payment/success" element={<PaymentSuccess />} />
+<Route path="/payment/failed" element={<PaymentFailed />} />
+
   </Route>
 </Route>
       <Route path="/admin/login" element={<Login isAdmin />} />
