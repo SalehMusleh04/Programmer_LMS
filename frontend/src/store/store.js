@@ -18,5 +18,6 @@ export const store = configureStore({
     enrollment: enrollmentReducer,
     progress: progressReducer,
     quiz: quizReducer,
+
   },
 });

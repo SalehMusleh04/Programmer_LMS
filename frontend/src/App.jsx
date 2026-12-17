@@ -9,12 +9,15 @@ import Pending from "./pages/auth/Pending";
 import Overview from "./features/Instructor/pages/Overview";
 import InstructorLayout from "./features/Instructor/components/InstructorLayout";
 import MyCourses from "./features/Instructor/pages/MyCourses";
-import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPricing";
 import MainLayout from "./components/layout/MainLayout";
 import Home from "./pages/Home";
 import Courses from "./pages/Courses";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentFailed from "./pages/PaymentFailed";
+import InstructorPage from "./pages/InstructorPage";
+
+import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPricing";
+
 
 
 
@@ -38,6 +41,7 @@ export default function App() {
   
       <Route path="/courses" element={<Courses />} />
       <Route path="/courses/:courseId" element={<Suspense fallback={<p className="state-msg">Loading...</p>}><CourseDetails /></Suspense>} />
+      <Route path="/instructors/:id" element={<InstructorPage />} />
 
         <Route path="/" element={<Home />} />
 
