@@ -26,11 +26,8 @@ Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/{type}/{id}/reviews', [ReviewController::class, 'index'])
     ->whereIn('type', ['courses', 'instructors'])
     ->whereNumber('id');
-<<<<<<< HEAD
 
 Route::get('/instructors/{id}', [InstructorController::class, 'show'])->whereNumber('id');
-=======
->>>>>>> 6f7bc94f85d094e7d7aa00a321e55d9e1e252695
 Route::post('/stripe/webhook', [StripeWebhookController::class, 'handle']);
 
 

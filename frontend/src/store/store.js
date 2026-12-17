@@ -6,7 +6,7 @@ import reviewsReducer from "./reviewsSlice";
 import enrollmentReducer from "./enrollmentSlice";
 import progressReducer from "./progressSlice";
 import quizReducer from "./quizSlice";
-import reviewsReducer from "./reviewsSlice";
+
 
 
 export const store = configureStore({
