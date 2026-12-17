@@ -25,6 +25,7 @@ const CourseDetails = lazy(() => import("./pages/CourseDetails"));
 const StudentCourses = lazy(() => import("./pages/StudentCourses"));
 const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));
 const StudentQuiz = lazy(() => import("./pages/StudentQuiz"));
+const AdminRoutes = lazy(() => import("./features/admin/routes/AdminRoutes"));
 
 export default function App() {
   const dispatch = useDispatch();
@@ -68,9 +69,16 @@ export default function App() {
           <Route path="courses/:courseId/edit" element={<CourseDetailsPricing />} />
         </Route>
       </Route>
-      <Route element={<ProtectedRoute roles={["admin"]} />}>
-        <Route path="/admin" element={<h1>Admin Dashboard</h1>} />
-      </Route>
+        <Route element={<ProtectedRoute roles={["admin"]} />}>
+            <Route
+                path="/admin/*"
+                element={
+                    <Suspense fallback={<p>Loading...</p>}>
+                        <AdminRoutes />
+                    </Suspense>
+                }
+            />
+        </Route>
     </Routes>
   );
 }
