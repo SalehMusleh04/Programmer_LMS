@@ -14,12 +14,12 @@ class CourseDetailsPricingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => ['required', 'string', 'max:255'],
+            'title' => ['required', 'string', 'min:3', 'max:160'],
             'description' => ['nullable', 'string'],
-            'category_id' => ['required', 'integer', 'exists:categories,id'],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'thumbnail' => ['nullable', 'string', 'max:255'],
-            'price' => ['required', 'numeric', 'min:0', 'max:999999.99'],
-            'level' => ['required', 'in:beginner,intermediate,advanced'],
+            'price' => ['nullable', 'numeric', 'min:0', 'max:999999.99'],
+            'level' => ['nullable', 'in:beginner,intermediate,advanced'],
         ];
     }
 }

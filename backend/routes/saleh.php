@@ -14,4 +14,7 @@ Route::middleware(['auth:sanctum', 'role:instructor'])
         Route::post('/courses', [CourseDetailsPricingController::class, 'store']);
         Route::get('/courses/{course}', [CourseDetailsPricingController::class, 'show']);
         Route::put('/courses/{course}', [CourseDetailsPricingController::class, 'update']);
+        Route::delete('/courses/{course}', [CourseDetailsPricingController::class, 'destroy']);
+        Route::post('/courses/{course}/archive', [CourseDetailsPricingController::class, 'archive']);
+        Route::post('/courses/{course}/thumbnail', [CourseDetailsPricingController::class, 'uploadThumbnail']);
     });
