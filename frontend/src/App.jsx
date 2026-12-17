@@ -16,6 +16,9 @@ import Courses from "./pages/Courses";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentFailed from "./pages/PaymentFailed";
 
+import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPricing";
+
+
 const CourseDetails = lazy(() => import("./pages/CourseDetails"));
 const StudentCourses = lazy(() => import("./pages/StudentCourses"));
 const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));

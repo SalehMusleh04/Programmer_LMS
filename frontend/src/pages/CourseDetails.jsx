@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import api from "../api/axios";
 import BuyButton from "../components/course/BuyButton";
 import "../style/learning.css";
+import Reviews from "../components/reviews/Reviews";
 
 export default function CourseDetails() {
   const { courseId } = useParams();
@@ -105,8 +106,13 @@ export default function CourseDetails() {
           ) : (
             <BuyButton course={course} />
           )}
+
+
+        
         </aside>
       </div>
+
+        <Reviews type="courses" id={course.id} />
     </>
   );
 }
