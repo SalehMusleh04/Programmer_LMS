@@ -108,6 +108,17 @@ export default function StudentQuiz() {
           </form>
         )}
       </div>
+      {data.attempts?.length > 0 && (
+        <section className="learning-card quiz-card">
+          <h2>Previous attempts</h2>
+          {data.attempts.map((attempt, index) => (
+            <div className="learning-row" key={attempt.id}>
+              <span>Attempt {data.attempts.length - index} ? {attempt.score}%</span>
+              <small>{attempt.passed ? "Passed" : "Not passed"}</small>
+            </div>
+          ))}
+        </section>
+      )}
     </>
   );
 }
