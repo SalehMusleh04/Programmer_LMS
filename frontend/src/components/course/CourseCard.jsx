@@ -1,3 +1,4 @@
+import CourseEnrollmentPrice from "./CourseEnrollmentPrice";
 import { Link } from "react-router-dom";
 import StarRating from "./StarRating";
 import "../../style/course-card.css";
@@ -34,9 +35,7 @@ export default function CourseCard({ course }) {
 
         <div className="course-footer">
           <span className="course-students">👥 {course.students_count} students</span>
-          <span className={`course-price ${course.is_free ? "free" : ""}`}>
-            {course.is_free ? "Free" : `$${course.price}`}
-          </span>
+          <CourseEnrollmentPrice course={course} />
         </div>
 
 
