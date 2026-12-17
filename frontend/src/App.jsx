@@ -18,6 +18,12 @@ import Home from "./pages/Home";
 import Courses from "./pages/Courses";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentFailed from "./pages/PaymentFailed";
+import InstructorPage from "./pages/InstructorPage";
+
+import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPricing";
+
+
+
 
 const CourseDetails = lazy(() => import("./pages/CourseDetails"));
 const StudentCourses = lazy(() => import("./pages/StudentCourses"));
@@ -38,6 +44,7 @@ export default function App() {
   
       <Route path="/courses" element={<Courses />} />
       <Route path="/courses/:courseId" element={<Suspense fallback={<p className="state-msg">Loading...</p>}><CourseDetails /></Suspense>} />
+      <Route path="/instructors/:id" element={<InstructorPage />} />
 
         <Route path="/" element={<Home />} />
 
