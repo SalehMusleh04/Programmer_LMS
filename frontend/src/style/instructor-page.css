@@ -1,0 +1,45 @@
+/* header uses the same gradient frame as .hero on the home page */
+.instructor-hero {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 28px;
+  padding: 44px 48px 0; overflow: hidden;
+  background: var(--gradient); border: 3px solid var(--navy); border-radius: 34px; color: var(--white);
+}
+.instructor-avatar {
+  display: grid; place-items: center; width: 140px; height: 140px; overflow: hidden;
+  border-radius: 50%; border: 5px solid var(--white); background: var(--peach);
+  color: var(--navy); font-size: 56px; font-weight: 700;
+  box-shadow: 0 16px 40px rgba(22, 50, 79, 0.25);
+}
+.instructor-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.instructor-info { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.instructor-info h1 { margin: 0; font-size: 40px; font-weight: 600; }
+.instructor-joined { margin: 0; opacity: 0.95; }
+.instructor-rating {
+  display: flex; align-items: center; gap: 8px; padding: 6px 14px;
+  border-radius: 999px; background: var(--white); color: var(--navy); font-size: 14px;
+}
+.instructor-rating span { color: var(--muted); }
+
+/* hero-badge and hero-stats come from home.css; these make them work here too */
+.instructor-hero .hero-badge { padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,0.2); font-size: 13px; }
+.instructor-hero .hero-stats {
+  grid-column: 1 / -1; margin: 28px -48px 0;
+  display: grid; grid-template-columns: repeat(3, 1fr); padding: 22px 48px;
+  background: #fdf3ec; border-top: 3px solid var(--navy); border-radius: 30px 30px 0 0; color: var(--navy);
+}
+.instructor-hero .hero-stats div { display: flex; flex-direction: column; align-items: center; }
+.instructor-hero .hero-stats strong { font-size: 30px; font-weight: 700; }
+.instructor-hero .hero-stats span { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+.instructor-about { padding: 28px; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); }
+.instructor-about h2 { margin: 0 0 12px; color: var(--navy); }
+.instructor-about p { margin: 0; line-height: 1.8; color: var(--text); white-space: pre-line; }
+
+@media (max-width: 760px) {
+  .instructor-hero { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 32px 24px 0; }
+  .instructor-info { align-items: center; }
+  .instructor-info h1 { font-size: 30px; }
+  .instructor-avatar { width: 110px; height: 110px; font-size: 44px; }
+  .instructor-hero .hero-stats { margin: 24px -24px 0; padding: 18px 24px; }
+}
