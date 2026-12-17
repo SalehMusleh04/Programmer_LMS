@@ -36,7 +36,7 @@ export default function App() {
       <Route path="/courses" element={<Courses />} />
       <Route path="/courses/:courseId" element={<Suspense fallback={<p className="state-msg">Loading...</p>}><CourseDetails /></Suspense>} />
 
-  <Route path="/" element={<Home />} />
+        <Route path="/" element={<Home />} />
 
   {/* student pages جوّا الـ layout كمان */}
   <Route element={<ProtectedRoute roles={["student"]} />}>
@@ -52,7 +52,6 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/pending" element={<Pending />} />
-
 
       <Route element={<ProtectedRoute roles={["instructor"]} />}>
         <Route path="/instructor" element={<InstructorLayout />}>
