@@ -8,8 +8,12 @@ export default function UsersFilters({
     filters, update, reset, invalidDate, statuses = STATUSES, showRoles = true,
     searchLabel = "Search users by name, email or phone", searchPlaceholder = "Search users...",
     dateFrom = "registered_from", dateTo = "registered_to", children,
-    tabOptions = showRoles ? ROLES : [], tabField = "role", showStatusSelect = true,
+    tabOptions = showRoles ? ROLES : [], tabField = "role", showStatusSelect = true, showDates = true, resetWithDates = false,
 }) {
+    const resetButton = <button type="button" className="athar-reset" onClick={reset}>
+        <RotateCcw size={15} aria-hidden="true" /> Reset filters
+    </button>;
+
     return (
         <div className="athar-users-filters">
             <div className="athar-filter-line">
@@ -64,7 +68,7 @@ export default function UsersFilters({
                     />
                 </div>}
                 {children}
-                <div className="athar-date-filters">
+                {showDates && <div className="athar-date-filters" data-with-reset={resetWithDates || undefined}>
                     <div className="athar-filter-field">
                         <span>From (UTC)</span>
                         <AdminDatePicker
@@ -85,18 +89,9 @@ export default function UsersFilters({
                             describedBy={invalidDate ? "athar-date-error" : undefined}
                         />
                     </div>
-                </div>
-                <button
-                    type="button"
-                    className="athar-reset"
-                    onClick={reset}
-                >
-                    <RotateCcw
-                        size={15}
-                        aria-hidden="true"
-                    />{" "}
-                    Reset filters
-                </button>
+                    {resetWithDates && resetButton}
+                </div>}
+                {(!showDates || !resetWithDates) && resetButton}
             </div>
             {invalidDate && (
                 <p

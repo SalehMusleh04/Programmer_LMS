@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\InstructorApplicationController;
 use App\Http\Controllers\Admin\InstructorApplicationReportingController;
+use App\Http\Controllers\Admin\RoleAccountController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserReportingController;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +29,31 @@ Route::prefix('admin')
 
         Route::patch('/users/{id}/unban', [UserController::class, 'unban'])
             ->whereNumber('id');
+
+        foreach (['instructors' => 'instructor', 'students' => 'student'] as $path => $role) {
+            Route::get("/{$path}", [RoleAccountController::class, 'index'])->defaults('account_role', $role);
+            Route::get("/{$path}/statistics", [RoleAccountController::class, 'statistics'])->defaults('account_role', $role);
+            Route::get("/{$path}/export", [UserReportingController::class, 'export'])
+                ->defaults('account_role', $role)->middleware('throttle:10,1');
+            Route::get("/{$path}/{id}", [RoleAccountController::class, 'show'])->whereNumber('id')->defaults('account_role', $role);
+            Route::patch("/{$path}/{id}/ban", [RoleAccountController::class, 'ban'])->whereNumber('id')->defaults('account_role', $role);
+            Route::patch("/{$path}/{id}/unban", [RoleAccountController::class, 'unban'])->whereNumber('id')->defaults('account_role', $role);
+        }
+
+        Route::get('/categories', [CategoryController::class, 'index']);
+        Route::get('/categories/statistics', [CategoryController::class, 'statistics']);
+        Route::get('/categories/export', [CategoryController::class, 'export'])->middleware('throttle:10,1');
+        Route::get('/categories/options', [CategoryController::class, 'options']);
+        Route::post('/categories', [CategoryController::class, 'store']);
+        Route::get('/categories/{id}', [CategoryController::class, 'show'])->whereNumber('id');
+        Route::patch('/categories/{id}', [CategoryController::class, 'update'])->whereNumber('id');
+        Route::delete('/categories/{id}', [CategoryController::class, 'destroy'])->whereNumber('id');
+
+        Route::get('/courses', [CourseController::class, 'index']);
+        Route::get('/courses/statistics', [CourseController::class, 'statistics']);
+        Route::get('/courses/export', [CourseController::class, 'export'])->middleware('throttle:10,1');
+        Route::get('/courses/{id}', [CourseController::class, 'show'])->whereNumber('id');
+        Route::patch('/courses/{id}/unpublish', [CourseController::class, 'unpublish'])->whereNumber('id');
 
         // Instructor Applications Management
         Route::get('/instructor-applications', [

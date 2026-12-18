@@ -72,6 +72,9 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: clamp(10px, 1.2vw, 16px);
 }
+.admin-root .athar-kpi-grid[data-card-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .admin-root .athar-kpi {
     min-width: 0;
     min-height: 132px;
@@ -252,6 +255,7 @@
     flex: 1 1 240px;
     max-width: 340px;
     min-width: 0;
+    margin-inline-start: auto;
     color: var(--adm-muted);
 }
 .admin-root .athar-search:focus-within {
@@ -311,6 +315,9 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
+}
+.admin-root .athar-date-filters[data-with-reset] {
+    flex-wrap: nowrap;
 }
 .admin-root .athar-reset {
     display: inline-flex;
@@ -996,6 +1003,9 @@
     }
 }
 @container (max-width: 760px) {
+    .admin-root .athar-kpi-grid[data-card-count="3"] {
+        grid-template-columns: 1fr;
+    }
     .admin-root .athar-desktop-table {
         display: none;
     }
@@ -1082,6 +1092,9 @@
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
+    }
+    .admin-root .athar-date-filters[data-with-reset] .athar-reset {
+        grid-column: 1 / -1;
     }
     .admin-root .athar-date-trigger {
         min-width: 0;

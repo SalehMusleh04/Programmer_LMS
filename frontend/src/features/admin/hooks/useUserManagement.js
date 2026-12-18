@@ -4,13 +4,15 @@ import useAdminRequest from "./useAdminRequest";
 import { listUsers, getUser, getStatistics, changeUserStatus, downloadUsers } from "../services/usersApi";
 import { DEFAULT_FILTERS, accountAction, dateRangeError, errorMessage } from "../utils/userManagement";
 
-export default function useUserManagement(id) {
+export default function useUserManagement(id, scope) {
     const [filters, setFilters] = useState(DEFAULT_FILTERS);
     const [debouncedSearch, setDebouncedSearch] = useState("");
     const [revision, setRevision] = useState(0);
     const [confirmation, setConfirmation] = useState(null);
     const [busy, setBusy] = useState(false);
     const [exporting, setExporting] = useState(false);
+    const [detailPagination, setDetailPagination] = useState(null);
+    const detailPages = detailPagination?.id === id ? detailPagination?.pages : undefined;
     const invalidDate = dateRangeError(filters);
 
     useEffect(() => {
@@ -21,9 +23,9 @@ export default function useUserManagement(id) {
     // Avoid querying a half-entered search term or invalid date range.
     const searchPending = filters.search !== debouncedSearch;
     const applied = useMemo(() => ({ ...filters, search: debouncedSearch }), [filters, debouncedSearch]);
-    const loadList = useCallback((signal) => { void revision; return listUsers(applied, signal); }, [applied, revision]);
-    const loadStats = useCallback((signal) => { void revision; return getStatistics(signal); }, [revision]);
-    const loadDetails = useCallback((signal) => { void revision; return getUser(id, signal); }, [id, revision]);
+    const loadList = useCallback((signal) => { void revision; return listUsers(applied, signal, scope); }, [applied, revision, scope]);
+    const loadStats = useCallback((signal) => { void revision; return getStatistics(signal, scope); }, [revision, scope]);
+    const loadDetails = useCallback((signal) => { void revision; return getUser(id, signal, scope, detailPages); }, [id, revision, scope, detailPages]);
     const validId = /^\d+$/.test(id || "");
     const list = useAdminRequest(loadList, !invalidDate && !searchPending);
     const statistics = useAdminRequest(loadStats);
@@ -48,7 +50,7 @@ export default function useUserManagement(id) {
         setBusy(true);
         try {
             const { action, user } = confirmation;
-            await changeUserStatus(user.id, action);
+            await changeUserStatus(user.id, action, scope);
             toast.success(action === "ban" ? "User banned successfully." : "User unbanned successfully.");
             setConfirmation(null);
             // A changed status can remove the last row on a filtered page.
@@ -69,7 +71,7 @@ export default function useUserManagement(id) {
         if (exporting || invalidDate || searchPending || list.loading || list.error || !list.data?.meta?.total) return;
         setExporting(true);
         try {
-            await downloadUsers(applied);
+            await downloadUsers(applied, scope);
             toast.success("CSV download started.");
         } catch (error) {
             toast.error(errorMessage(error));
@@ -84,5 +86,7 @@ export default function useUserManagement(id) {
         confirmation, requestAction, busy, confirmAction,
         dismissConfirmation: () => { if (!busy) setConfirmation(null); },
         exportResults, exporting,
+        clearDetailPages: () => setDetailPagination(null),
+        updateDetailPage: (section, page) => setDetailPagination({ id, pages: { ...detailPages, [section]: page } }),
     };
 }

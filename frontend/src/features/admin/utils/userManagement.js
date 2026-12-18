@@ -11,7 +11,7 @@ export const STATUSES = [
 ];
 
 export function queryParams(filters, exportOnly = false) {
-    const fields = ["search", "role", "status", "registered_from", "registered_to"];
+    const fields = ["search", "role", "status", "registered_from", "registered_to", "min_rating"];
     if (!exportOnly) fields.push("page", "per_page");
     return Object.fromEntries(fields.flatMap((key) => {
         const value = typeof filters[key] === "string" ? filters[key].trim() : filters[key];

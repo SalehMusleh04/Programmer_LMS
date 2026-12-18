@@ -1,30 +1,34 @@
 import api from "../../../api/axios";
 import { queryParams } from "../utils/userManagement";
 
-export async function listUsers(filters, signal) {
-    const { data } = await api.get("/admin/users", { params: queryParams(filters), signal });
+export async function listUsers(filters, signal, scope = "users") {
+    const { data } = await api.get(`/admin/${scope}`, { params: queryParams(filters), signal });
     return data;
 }
 
-export async function getUser(id, signal) {
-    const { data } = await api.get(`/admin/users/${encodeURIComponent(id)}`, { signal });
+export async function getUser(id, signal, scope = "users", pages) {
+    const { data } = await api.get(`/admin/${scope}/${encodeURIComponent(id)}`, { signal, params: { pages } });
+    return data.profile ? { ...data.data, profile: data.profile } : data.data;
+}
+
+export async function getStatistics(signal, scope = "users") {
+    const { data } = await api.get(`/admin/${scope}/statistics`, { signal });
     return data.data;
 }
 
-export async function getStatistics(signal) {
-    const { data } = await api.get("/admin/users/statistics", { signal });
-    return data.data;
-}
-
-export async function changeUserStatus(id, action) {
+export async function changeUserStatus(id, action, scope = "users") {
     if (!["ban", "unban"].includes(action)) throw new Error("Invalid account action.");
-    const { data } = await api.patch(`/admin/users/${encodeURIComponent(id)}/${action}`);
+    const { data } = await api.patch(`/admin/${scope}/${encodeURIComponent(id)}/${action}`);
     return data.data;
 }
 
-export async function downloadUsers(filters) {
-    const response = await api.get("/admin/users/export", {
-        params: queryParams(filters, true),
+export function downloadUsers(filters, scope = "users") {
+    return downloadAdminCsv(scope, queryParams(filters, true));
+}
+
+export async function downloadAdminCsv(scope, params) {
+    const response = await api.get(`/admin/${scope}/export`, {
+        params,
         responseType: "blob",
     });
     // Never download an HTML or JSON error response as a CSV.
@@ -34,7 +38,7 @@ export async function downloadUsers(filters) {
     const url = URL.createObjectURL(response.data);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "athar-users.csv";
+    anchor.download = `athar-${scope}.csv`;
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();

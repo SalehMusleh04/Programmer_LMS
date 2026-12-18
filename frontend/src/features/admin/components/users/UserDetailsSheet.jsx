@@ -6,6 +6,7 @@ import { Button } from "../ui/Button";
 import { UserAvatar, UserBadge } from "./UserIdentity";
 import { accountAction, formatDate } from "../../utils/userManagement";
 import AdminDataState from "../ui/AdminDataState";
+import RoleAccountProfile from "./RoleAccountProfile";
 
 function Fact({ label, value, icon: Icon, copyable = false }) {
     async function copy() {
@@ -21,7 +22,7 @@ function Fact({ label, value, icon: Icon, copyable = false }) {
     </div>;
 }
 
-export default function UserDetailsSheet({ open, onClose, details, validId, retry, onAction, busy, children }) {
+export default function UserDetailsSheet({ open, onClose, details, validId, retry, onAction, busy, title = "User Details", onDetailPage, children }) {
     const container = useAdminPortal();
     const user = details.data;
     const action = accountAction(user);
@@ -34,7 +35,7 @@ export default function UserDetailsSheet({ open, onClose, details, validId, retr
                 onPointerDownOutside={(event) => { if (busy) event.preventDefault(); }}
                 onCloseAutoFocus={(event) => { event.preventDefault(); document.querySelector("#athar-users-heading")?.focus(); }}>
                 <header className="athar-sheet-header">
-                    <Dialog.Title>User Details</Dialog.Title>
+                    <Dialog.Title>{title}</Dialog.Title>
                     <Dialog.Description className="admin-visually-hidden">Review account information and manage access.</Dialog.Description>
                     <Dialog.Close asChild><button type="button" className="athar-icon-button" aria-label="Close user details" disabled={busy}><X size={22} /></button></Dialog.Close>
                 </header>
@@ -62,6 +63,7 @@ export default function UserDetailsSheet({ open, onClose, details, validId, retr
                                 <Fact icon={Clock} label="Last updated (UTC)" value={formatDate(user.updated_at)} />
                             </div>
                         </section>
+                        {user.profile && <RoleAccountProfile user={user} onPage={onDetailPage} />}
                     </>}
                 </div>
                 {user && validId && <footer className="athar-sheet-footer">
