@@ -17,7 +17,8 @@ import PaymentFailed from "./pages/PaymentFailed";
 import InstructorPage from "./pages/InstructorPage";
 import Profile from "./pages/Profile";
 import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPricing";
-
+import MyCertificates from "./pages/MyCertificates";
+import VerifyCertificate from "./pages/VerifyCertificate";
 
 
 
@@ -42,7 +43,8 @@ export default function App() {
       <Route path="/courses" element={<Courses />} />
       <Route path="/courses/:courseId" element={<Suspense fallback={<p className="state-msg">Loading...</p>}><CourseDetails /></Suspense>} />
       <Route path="/instructors/:id" element={<InstructorPage />} />
-
+      <Route path="/verify" element={<VerifyCertificate />} />
+      <Route path="/verify/:code" element={<VerifyCertificate />} />
         <Route path="/" element={<Home />} />
 
   {/* student pages جوّا الـ layout كمان */}
@@ -53,7 +55,7 @@ export default function App() {
     <Route path="/payment/success" element={<PaymentSuccess />} />
 <Route path="/payment/failed" element={<PaymentFailed />} />
 <Route path="/profile" element={<Profile />} />
-
+<Route path="/my-certificates" element={<MyCertificates />} />
   </Route>
 </Route>
       <Route path="/admin/login" element={<Login isAdmin />} />
