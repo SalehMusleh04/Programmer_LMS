@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\InstructorApplicationController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\UserReportingController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')
@@ -10,6 +11,11 @@ Route::prefix('admin')
 
         // User Management
         Route::get('/users', [UserController::class, 'index']);
+
+        Route::get('/users/statistics', [UserReportingController::class, 'statistics']);
+
+        Route::get('/users/export', [UserReportingController::class, 'export'])
+            ->middleware('throttle:10,1');
 
         Route::get('/users/{id}', [UserController::class, 'show'])
             ->whereNumber('id');

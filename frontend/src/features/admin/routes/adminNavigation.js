@@ -37,6 +37,7 @@ export const adminNavigation = [
                 label: "Users",
                 path: "/admin/users",
                 icon: Users,
+                available: true,
             },
             {
                 id: "instructor-applications",

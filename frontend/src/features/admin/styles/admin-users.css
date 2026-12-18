@@ -1,0 +1,1123 @@
+/* Scoped to Athar Admin. No changes to Student or Instructor styles. */
+.admin-root {
+    --athar-soft: #f5f6fd;
+    --athar-line: #e0e2eb;
+    --athar-selected: #242035;
+    --athar-accent-ink: #090089;
+    --athar-chart-track: #e4e7ef;
+    --athar-green: #166534;
+    --athar-amber: #92400e;
+    --athar-red: #991b1b;
+}
+.admin-root[data-admin-theme="dark"] {
+    --athar-soft: #2d2d3a;
+    --athar-line: #454552;
+    --athar-selected: #111118;
+    --athar-accent-ink: #c6c6ff;
+    --athar-chart-track: #454552;
+    --athar-green: #86efac;
+    --athar-amber: #fcd34d;
+    --athar-red: #fca5a5;
+}
+.admin-root .athar-users-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(12px, 1.3vw, 20px);
+    min-width: 0;
+    container-type: inline-size;
+}
+.admin-root .athar-panel {
+    background: var(--adm-surface);
+    border-radius: var(--adm-radius-xl);
+    padding: clamp(14px, 2vw, 24px);
+    min-width: 0;
+}
+.admin-root .athar-users-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.admin-root .athar-users-header h1 {
+    font-size: clamp(1.5rem, 2.2vw, 1.75rem);
+    font-weight: 700;
+}
+.admin-root .athar-users-header p {
+    margin: 4px 0 0;
+    color: var(--adm-muted);
+}
+.admin-root .athar-export-button {
+    min-height: 44px;
+    border-radius: 12px;
+    background: var(--adm-ink);
+    color: white;
+    transition:
+        transform 150ms,
+        background 150ms;
+}
+.admin-root[data-admin-theme="dark"] .athar-export-button {
+    background: var(--adm-primary);
+    color: var(--adm-ink);
+}
+.admin-root .athar-export-button:not(:disabled):hover {
+    transform: translateY(-1px);
+}
+.admin-root .athar-export-button:not(:disabled):active {
+    transform: scale(0.98);
+}
+/* KPI cards */
+.admin-root .athar-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(10px, 1.2vw, 16px);
+}
+.admin-root .athar-kpi {
+    min-width: 0;
+    min-height: 132px;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(86px, 36%);
+    grid-template-rows: auto auto 1fr;
+    gap: 4px 12px;
+    background: var(--adm-surface);
+    color: var(--adm-foreground);
+    border: 0;
+    border-radius: 20px;
+    padding: clamp(12px, 1.5vw, 19px);
+    text-align: left;
+    transition:
+        background 200ms,
+        color 200ms,
+        box-shadow 200ms;
+    --athar-kpi-color: var(--athar-green);
+}
+.admin-root .athar-kpi[data-kpi="pending"] {
+    --athar-kpi-color: var(--adm-warning);
+}
+.admin-root .athar-kpi[data-kpi="banned"] {
+    --athar-kpi-color: var(--adm-danger);
+}
+.admin-root .athar-kpi[data-kpi="active"] {
+    --athar-kpi-color: var(--adm-success);
+}
+.admin-root .athar-kpi[aria-pressed="true"] {
+    background: var(--adm-primary);
+    color: var(--adm-ink);
+    --athar-kpi-color: var(--adm-ink);
+    --athar-chart-track: rgb(4 4 6 / 14%);
+}
+.admin-root .athar-kpi:not(:disabled):hover {
+    box-shadow: 0 10px 22px rgb(4 4 6 / 10%);
+}
+.admin-root .athar-kpi-head {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: space-between;
+    font-weight: 600;
+}
+.admin-root .athar-kpi-icon {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border-radius: 12px;
+    background: var(--athar-soft);
+    display: grid;
+    place-items: center;
+}
+.admin-root .athar-kpi[aria-pressed="true"] .athar-kpi-icon {
+    background: rgb(255 255 255 / 56%);
+}
+.admin-root .athar-kpi-number {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: clamp(1.5rem, 2.3vw, 2rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+.admin-root .athar-kpi-caption {
+    grid-column: 1;
+    grid-row: 3;
+    font-size: 12px;
+    color: var(--adm-muted);
+    line-height: 1.4;
+}
+.admin-root .athar-kpi[aria-pressed="true"] .athar-kpi-caption {
+    color: #26331b;
+}
+.admin-root .athar-sparkline,
+.admin-root .athar-radial {
+    grid-column: 2;
+    grid-row: 2 / 4;
+    align-self: center;
+    justify-self: end;
+    margin: 0;
+}
+.admin-root .athar-sparkline {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+.admin-root .athar-radial {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 86px;
+    height: 64px;
+}
+.admin-root .athar-radial > span {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 12px;
+    font-weight: 700;
+}
+.admin-root .athar-kpi-placeholder {
+    grid-column: 1 / -1;
+    grid-row: 2 / 4;
+    min-height: 55px;
+    background-color: var(--athar-chart-track);
+}
+.admin-root .athar-users-table-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+}
+.admin-root .athar-desktop-table {
+    min-width: 0;
+    max-width: 100%;
+}
+.admin-root .athar-users-filters {
+    display: grid;
+    gap: 12px;
+}
+.admin-root .athar-filter-line {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+.admin-root .athar-filter-line.secondary {
+    justify-content: flex-start;
+    gap: 12px;
+}
+.admin-root .athar-role-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    background: var(--athar-soft);
+    border: 1px solid var(--athar-line);
+    border-radius: 999px;
+    max-width: 100%;
+}
+.admin-root .athar-role-tabs button {
+    padding: 8px 12px;
+    min-height: 36px;
+    border: 0;
+    background: transparent;
+    border-radius: 999px;
+    color: var(--adm-foreground);
+    font-size: 13px;
+    font-weight: 500;
+    transition:
+        background 150ms,
+        color 150ms;
+}
+.admin-root .athar-role-tabs button[aria-pressed="true"] {
+    background: var(--adm-ink);
+    color: white;
+}
+.admin-root[data-admin-theme="dark"] .athar-role-tabs button[aria-pressed="true"] {
+    background: var(--adm-primary);
+    color: var(--adm-ink);
+}
+.admin-root .athar-role-tabs button:not([aria-pressed="true"]):hover {
+    background: var(--adm-surface);
+}
+.admin-root .athar-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--athar-line);
+    border-radius: 12px;
+    padding: 0 8px 0 12px;
+    flex: 1 1 240px;
+    max-width: 340px;
+    min-width: 0;
+    color: var(--adm-muted);
+}
+.admin-root .athar-search:focus-within {
+    border-color: var(--adm-info);
+}
+.admin-root .athar-search input {
+    border: 0;
+    padding: 0;
+    min-width: 0;
+    background: transparent;
+    outline-offset: -2px;
+}
+.admin-root .athar-filter-field {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    color: var(--adm-muted);
+    font-size: 12px;
+}
+/* Shared Admin filter controls */
+.admin-root .athar-field-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+    min-height: 44px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--athar-line);
+    border-radius: 10px;
+    background: var(--adm-surface);
+    color: var(--adm-foreground);
+    font-size: 13px;
+    transition:
+        border-color 150ms,
+        background 150ms;
+}
+.admin-root .athar-field-trigger:hover,
+.admin-root .athar-field-trigger[data-state="open"] {
+    border-color: var(--adm-info);
+    background: var(--athar-soft);
+}
+.admin-root .athar-field-trigger[aria-invalid="true"] {
+    border-color: var(--adm-danger);
+}
+.admin-root .athar-field-trigger svg {
+    flex-shrink: 0;
+}
+.admin-root .athar-date-trigger {
+    justify-content: flex-start;
+    min-width: 134px;
+}
+.admin-root .athar-date-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.admin-root .athar-reset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1px solid var(--athar-line);
+    border-radius: 10px;
+    color: var(--adm-foreground);
+    background: var(--adm-surface);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 12px;
+    min-height: 44px;
+    transition: background 150ms;
+}
+.admin-root .athar-reset:hover {
+    background: var(--athar-soft);
+}
+.admin-root .athar-select-content,
+.admin-root .athar-calendar {
+    z-index: 130;
+    background: var(--adm-surface);
+    color: var(--adm-foreground);
+    border: 1px solid var(--athar-line);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 15%);
+    animation: athar-menu-in 150ms ease both;
+}
+.admin-root .athar-select-content {
+    min-width: var(--radix-select-trigger-width);
+    max-height: var(--radix-select-content-available-height);
+    overflow: hidden;
+}
+.admin-root .athar-select-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 10px;
+    min-height: 36px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    outline: none;
+}
+.admin-root .athar-select-option[data-highlighted] {
+    background: var(--athar-soft);
+    outline: 1px solid var(--adm-info);
+    outline-offset: -1px;
+}
+.admin-root .athar-select-option[data-state="checked"] {
+    background: var(--adm-primary);
+    color: var(--adm-ink);
+}
+.admin-root .athar-select-scroll {
+    display: grid;
+    place-items: center;
+    min-height: 24px;
+    color: var(--adm-muted);
+}
+.admin-root .athar-calendar {
+    width: min(312px, calc(100vw - 24px));
+    max-height: var(--radix-popover-content-available-height);
+    overflow: auto;
+    padding: 12px;
+}
+.admin-root .athar-calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+.admin-root .athar-calendar-header strong {
+    font-size: 13px;
+    font-weight: 600;
+}
+.admin-root .athar-calendar-nav,
+.admin-root .athar-calendar-day {
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: var(--adm-foreground);
+    border-radius: 9px;
+}
+.admin-root .athar-calendar-nav {
+    width: 36px;
+    height: 36px;
+}
+.admin-root .athar-calendar-week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+}
+.admin-root .athar-calendar-week > span {
+    color: var(--adm-muted);
+    text-align: center;
+    font-size: 11px;
+    padding: 7px 0;
+}
+.admin-root .athar-calendar-day {
+    width: 100%;
+    min-height: 36px;
+    font-size: 13px;
+}
+.admin-root .athar-calendar-nav:not(:disabled):hover,
+.admin-root .athar-calendar-day:not(:disabled):hover {
+    background: var(--athar-soft);
+}
+.admin-root .athar-calendar-day[data-outside="true"] {
+    color: var(--adm-muted);
+}
+.admin-root .athar-calendar-day[aria-current="date"] {
+    box-shadow: inset 0 0 0 1px var(--adm-info);
+}
+.admin-root .athar-calendar-day[data-selected="true"] {
+    background: var(--adm-primary);
+    color: var(--adm-ink);
+    font-weight: 700;
+}
+.admin-root .athar-calendar-footer {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid var(--athar-line);
+    margin-top: 8px;
+    padding-top: 8px;
+}
+.admin-root .athar-calendar-footer button {
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--athar-accent-ink);
+    padding: 8px 12px;
+    min-height: 36px;
+    font-size: 13px;
+    font-weight: 600;
+}
+.admin-root .athar-calendar-footer button:not(:disabled):hover {
+    background: var(--athar-soft);
+}
+.admin-root .athar-calendar button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+.admin-root .athar-table-scroll {
+    overflow-x: auto;
+    width: 100%;
+}
+.admin-root .athar-data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 7px;
+    table-layout: auto;
+    font-size: 13px;
+    text-align: left;
+    min-width: 710px;
+}
+.admin-root .athar-data-table th {
+    padding: 4px 12px;
+    font-size: 12px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--adm-muted);
+    white-space: nowrap;
+}
+.admin-root .athar-data-table td {
+    padding: 10px 12px;
+    background: var(--athar-soft);
+    vertical-align: middle;
+    transition:
+        background 150ms,
+        color 150ms;
+}
+.admin-root .athar-data-table tr {
+    cursor: pointer;
+}
+.admin-root .athar-data-table tr td:first-child {
+    border-radius: 12px 0 0 12px;
+    width: 30%;
+}
+.admin-root .athar-data-table tr td:last-child {
+    border-radius: 0 12px 12px 0;
+    width: 64px;
+}
+.admin-root .athar-data-table tbody tr:hover td {
+    background: color-mix(in srgb, var(--athar-soft), var(--adm-lavender) 10%);
+}
+.admin-root .athar-data-table tbody tr[data-selected="true"] td,
+.admin-root .athar-mobile-user[data-selected="true"] {
+    background: var(--athar-selected);
+    color: white;
+}
+.admin-root .athar-user-cell {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: transparent;
+    color: inherit;
+    border: 0;
+    text-align: left;
+    padding: 2px 0;
+}
+.admin-root .athar-user-cell > span:last-child {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-wrap: anywhere;
+}
+.admin-root .athar-user-cell strong {
+    font-size: 13px;
+    font-weight: 600;
+}
+.admin-root .athar-user-cell small {
+    font-size: 11px;
+    color: var(--adm-muted);
+}
+.admin-root [data-selected="true"] .athar-user-cell small {
+    color: #d8d8e7;
+}
+.admin-root .athar-user-avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #e5e5fa;
+    color: #090089;
+    font-size: 12px;
+    font-weight: 700;
+    overflow: hidden;
+}
+.admin-root .athar-user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.admin-root .athar-user-avatar.large {
+    width: 72px;
+    height: 72px;
+    font-size: 24px;
+}
+.admin-root .athar-user-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    font-size: 11px;
+    border-radius: 999px;
+    background: var(--adm-surface);
+    color: var(--adm-foreground);
+    white-space: nowrap;
+    font-weight: 600;
+}
+.admin-root .athar-badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+}
+.admin-root .athar-user-badge[data-value="active"] {
+    background: #dcfce7;
+    color: #166534;
+}
+.admin-root .athar-user-badge[data-value="pending"] {
+    background: #fef3c7;
+    color: #92400e;
+}
+.admin-root .athar-user-badge[data-value="banned"] {
+    background: #fee2e2;
+    color: #991b1b;
+}
+.admin-root .athar-user-badge[data-value="admin"] {
+    background: #e5e5fa;
+    color: #090089;
+}
+.admin-root[data-admin-theme="dark"] .athar-user-badge[data-value="active"] {
+    background: #153c27;
+    color: #86efac;
+}
+.admin-root[data-admin-theme="dark"] .athar-user-badge[data-value="pending"] {
+    background: #42321c;
+    color: #fde68a;
+}
+.admin-root[data-admin-theme="dark"] .athar-user-badge[data-value="banned"] {
+    background: #49222a;
+    color: #fecaca;
+}
+.admin-root .athar-icon-button {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    color: inherit;
+    background: transparent;
+    transition:
+        background 150ms,
+        transform 150ms;
+}
+.admin-root .athar-icon-button:hover {
+    background: rgb(114 116 164 / 15%);
+}
+.admin-root .athar-icon-button:active {
+    transform: scale(0.95);
+}
+.admin-root .athar-user-menu {
+    z-index: 120;
+    min-width: 170px;
+    border-radius: 12px;
+    padding: 5px;
+    background: var(--adm-surface);
+    color: var(--adm-foreground);
+    border: 1px solid var(--athar-line);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 14%);
+    animation: athar-menu-in 150ms ease both;
+}
+.admin-root .athar-menu-item {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 9px;
+    border-radius: 8px;
+    outline: none;
+    cursor: pointer;
+    font-size: 13px;
+}
+.admin-root .athar-menu-item[data-highlighted] {
+    background: var(--athar-soft);
+}
+.admin-root .athar-menu-item.danger,
+.admin-root .athar-error-text {
+    color: var(--athar-red);
+}
+.admin-root .athar-mobile-users {
+    display: none;
+}
+.admin-root .athar-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    color: var(--adm-muted);
+    font-size: 12px;
+}
+.admin-root .athar-pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.admin-root .athar-pagination-controls .athar-page-size {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.admin-root .athar-page-count {
+    font-variant-numeric: tabular-nums;
+}
+.admin-root .athar-state {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 28px 14px;
+    color: var(--adm-muted);
+}
+.admin-root .athar-state strong {
+    color: var(--adm-foreground);
+}
+.admin-root .athar-skeletons {
+    display: grid;
+    gap: 8px;
+}
+.admin-root .athar-skeleton {
+    display: block;
+    border-radius: 12px;
+    height: 56px;
+    background: linear-gradient(
+        100deg,
+        var(--athar-soft) 25%,
+        var(--athar-line) 45%,
+        var(--athar-soft) 65%
+    );
+    background-size: 200% 100%;
+    animation: athar-shimmer 1.5s infinite linear;
+}
+.admin-root .athar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 140;
+    background: rgb(4 4 6 / 44%);
+    backdrop-filter: blur(2px);
+}
+.admin-root .athar-overlay[data-state="open"] {
+    animation: athar-fade-in 250ms ease both;
+}
+.admin-root .athar-overlay[data-state="closed"] {
+    animation: athar-fade-out 200ms ease both;
+}
+.admin-root .athar-sheet {
+    position: fixed;
+    top: 12px;
+    bottom: 12px;
+    right: 12px;
+    z-index: 150;
+    width: min(460px, calc(100vw - 24px));
+    background: var(--adm-surface);
+    color: var(--adm-foreground);
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 60px rgb(0 0 0 / 20%);
+    overflow: hidden;
+}
+.admin-root .athar-sheet[data-state="open"] {
+    animation: athar-sheet-in 250ms ease both;
+}
+.admin-root .athar-sheet[data-state="closed"] {
+    animation: athar-sheet-out 200ms ease both;
+}
+.admin-root .athar-sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--athar-line);
+}
+.admin-root .athar-sheet-header h2 {
+    font-size: 20px;
+    font-weight: 700;
+}
+.admin-root .athar-sheet-body {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 18px;
+}
+.admin-root .athar-user-profile {
+    border-radius: 16px;
+    padding: 18px;
+    background: var(--athar-soft);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    overflow-wrap: anywhere;
+}
+.admin-root .athar-user-profile > div {
+    min-width: 0;
+}
+.admin-root .athar-user-profile h3 {
+    font-size: 19px;
+    font-weight: 700;
+}
+.admin-root .athar-user-profile p {
+    margin: 3px 0 8px;
+    font-size: 12px;
+    color: var(--adm-muted);
+}
+.admin-root .athar-badge-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.admin-root .athar-sheet-section {
+    display: grid;
+    gap: 10px;
+    animation: athar-menu-in 250ms ease both;
+}
+.admin-root .athar-sheet-section h3 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 15px;
+    font-weight: 600;
+}
+.admin-root .athar-section-icon,
+.admin-root .athar-fact-icon {
+    display: grid;
+    place-items: center;
+    color: var(--athar-accent-ink);
+    background: var(--athar-soft);
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+.admin-root .athar-contact-card,
+.admin-root .athar-about,
+.admin-root .athar-fact-grid .athar-fact {
+    background: var(--athar-soft);
+    border-radius: 14px;
+    padding: 12px;
+}
+.admin-root .athar-contact-card .athar-fact + .athar-fact {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--athar-line);
+}
+.admin-root .athar-fact {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+.admin-root .athar-fact > div {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-wrap: anywhere;
+}
+.admin-root .athar-fact small {
+    color: var(--adm-muted);
+    font-size: 11px;
+}
+.admin-root .athar-fact strong {
+    font-size: 13px;
+    font-weight: 600;
+}
+.admin-root .athar-fact-icon {
+    background: var(--adm-surface);
+}
+.admin-root .athar-about span {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    color: var(--athar-accent-ink);
+    font-weight: 600;
+    font-size: 13px;
+}
+.admin-root .athar-about p {
+    margin: 8px 0 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+.admin-root .athar-fact-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+.admin-root .athar-fact-grid .athar-fact {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+.admin-root .athar-sheet-footer {
+    border-top: 1px solid var(--athar-line);
+    padding: 14px 18px;
+    color: var(--adm-muted);
+}
+.admin-root .athar-sheet-footer button {
+    width: 100%;
+    min-height: 44px;
+}
+.admin-root .athar-confirm-overlay {
+    z-index: 160;
+}
+.admin-root .athar-confirm {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 170;
+    width: min(410px, calc(100vw - 28px));
+    max-height: calc(100dvh - 28px);
+    overflow: auto;
+    border-radius: 20px;
+    padding: 24px;
+    background: var(--adm-surface);
+    color: var(--adm-foreground);
+    box-shadow: 0 20px 60px rgb(0 0 0 / 22%);
+    animation: athar-confirm-in 250ms ease both;
+}
+.admin-root .athar-confirm h2 {
+    font-size: 21px;
+    margin-top: 12px;
+}
+.admin-root .athar-confirm p {
+    color: var(--adm-muted);
+    overflow-wrap: anywhere;
+}
+.admin-root .athar-confirm-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #dcfce7;
+    color: #166534;
+}
+.admin-root .athar-confirm-icon[data-danger="true"] {
+    background: #fee2e2;
+    color: #991b1b;
+}
+.admin-root .athar-confirm-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+.admin-root [data-sonner-toaster] {
+    z-index: 200;
+}
+@keyframes athar-shimmer {
+    to {
+        background-position: -200% 0;
+    }
+}
+@keyframes athar-menu-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes athar-fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+@keyframes athar-fade-out {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+@keyframes athar-sheet-in {
+    from {
+        transform: translateX(102%);
+    }
+    to {
+        transform: none;
+    }
+}
+@keyframes athar-sheet-out {
+    from {
+        transform: none;
+    }
+    to {
+        transform: translateX(102%);
+    }
+}
+@keyframes athar-confirm-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+@container (max-width: 1000px) {
+    .admin-root .athar-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@container (max-width: 760px) {
+    .admin-root .athar-desktop-table {
+        display: none;
+    }
+    .admin-root .athar-mobile-users {
+        display: grid;
+        gap: 8px;
+    }
+    .admin-root .athar-mobile-user {
+        display: grid;
+        gap: 10px;
+        padding: 12px;
+        border-radius: 12px;
+        background: var(--athar-soft);
+        overflow-wrap: anywhere;
+    }
+    .admin-root .athar-mobile-user-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-width: 0;
+    }
+    .admin-root .athar-mobile-user-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        font-size: 12px;
+    }
+    .admin-root .athar-role-tabs {
+        border-radius: 16px;
+    }
+    .admin-root .athar-search {
+        max-width: none;
+        flex-basis: 100%;
+    }
+}
+@media (max-width: 767px) {
+    .admin-root .athar-sheet {
+        inset: 0;
+        width: 100%;
+        border-radius: 0;
+    }
+    .admin-root .athar-role-tabs button {
+        min-height: 44px;
+    }
+    .admin-root .athar-icon-button {
+        width: 44px;
+        height: 44px;
+    }
+}
+@container (max-width: 520px) {
+    .admin-root .athar-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+    .admin-root .athar-filter-line,
+    .admin-root .athar-filter-line.secondary {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+    .admin-root .athar-role-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+    }
+    .admin-root .athar-role-tabs button {
+        min-height: 44px;
+        padding: 8px 6px;
+    }
+    .admin-root .athar-search {
+        width: 100%;
+        max-width: none;
+    }
+    .admin-root .athar-filter-field {
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+    }
+    .admin-root .athar-field-trigger {
+        width: 100%;
+    }
+    .admin-root .athar-date-filters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+    .admin-root .athar-date-trigger {
+        min-width: 0;
+        font-size: 12px;
+        padding-inline: 8px;
+        gap: 5px;
+    }
+    .admin-root .athar-pagination-controls {
+        justify-content: center;
+        width: 100%;
+    }
+    .admin-root .athar-page-size {
+        flex-basis: 100%;
+        justify-content: space-between;
+    }
+    .admin-root .athar-page-size .athar-field-trigger {
+        width: auto;
+    }
+}
+@container (max-width: 280px) {
+    .admin-root .athar-date-filters {
+        grid-template-columns: 1fr;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .admin-root .athar-export-button:hover,
+    .admin-root .athar-icon-button:active {
+        transform: none;
+    }
+    .admin-root .athar-select-content,
+    .admin-root .athar-calendar {
+        animation: none;
+    }
+    .admin-root .athar-kpi,
+    .admin-root .athar-field-trigger,
+    .admin-root .athar-reset {
+        transition: none;
+    }
+}
