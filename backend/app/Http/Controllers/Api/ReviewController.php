@@ -56,7 +56,7 @@ class ReviewController extends Controller
         $user   = $request->user();
 
         if (! $this->canReview($user, $target)) {
-            return response()->json(['message' => 'You can only review courses you are enrolled in.'], 403);
+            return response()->json(['message' => 'Complete the course before leaving a review.'], 403);
         }
 
         $data = $request->validate([
@@ -97,16 +97,17 @@ class ReviewController extends Controller
         };
     }
 
-    // course: must be enrolled in it / instructor: must be enrolled in one of their courses
+    // course: completed enrollment / instructor: completed enrollment in one of their courses
     private function canReview(User $user, Model $target): bool
     {
         if (! $user->isStudent()) return false;
 
         if ($target instanceof Course) {
-            return Enrollment::where('user_id', $user->id)->where('course_id', $target->id)->exists();
+            return Enrollment::where('user_id', $user->id)->where('course_id', $target->id)->whereNotNull('completed_at')->exists();
         }
 
         return Enrollment::where('user_id', $user->id)
+            ->whereNotNull('completed_at')
             ->whereHas('course', fn ($q) => $q->where('instructor_id', $target->id))
             ->exists();
     }

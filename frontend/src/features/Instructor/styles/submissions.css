@@ -1,0 +1,6 @@
+﻿.submission-card { margin-bottom: 18px; }
+.submission-card a { color: #2f7f8f; font-weight: 600; }
+.submission-card form { display: grid; gap: 12px; margin-top: 18px; }
+.submission-card label { display: grid; gap: 6px; }
+.submission-card input, .submission-card textarea { width: 100%; padding: 10px; border: 1px solid #dbe3eb; border-radius: 8px; font: inherit; }
+.submission-card button { justify-self: start; }

@@ -41,6 +41,7 @@ class CertificateController extends Controller
                     'title'            => $enrollment->course->title,
                     'progress_percent' => $enrollment->progress_percent,
                     'lessons_done'     => (bool) $enrollment->completed_at,
+                    'final_required'   => $enrollment->course->quizzes()->exists(),
                     'final_passed'     => $finalScore !== null,
                 ];
             }

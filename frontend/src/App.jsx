@@ -26,6 +26,7 @@ import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPrici
 import CurriculumBuilder from "./features/Instructor/pages/CurriculumBuilder";
 import VideoLessons from "./features/Instructor/pages/VideoLessons";
 import CodingProjects from "./features/Instructor/pages/CodingProjects";
+import ProjectSubmissions from "./features/Instructor/pages/ProjectSubmissions";
 
 const CourseDetails = lazy(() => import("./pages/CourseDetails"));
 const StudentCourses = lazy(() => import("./pages/StudentCourses"));
@@ -58,6 +59,8 @@ export default function App() {
         />
 
         <Route path="/instructors/:id" element={<InstructorPage />} />
+        <Route path="/verify" element={<VerifyCertificate />} />
+        <Route path="/verify/:code" element={<VerifyCertificate />} />
         <Route path="/" element={<Home />} />
 
         {/* student pages جوّا الـ layout كمان */}
@@ -97,6 +100,7 @@ export default function App() {
           <Route path="/payment/success" element={<PaymentSuccess />} />
           <Route path="/payment/failed" element={<PaymentFailed />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/my-certificates" element={<MyCertificates />} />
         </Route>
       </Route>
       <Route path="/login" element={<Login />} />
@@ -107,26 +111,31 @@ export default function App() {
         <Route path="/instructor" element={<InstructorLayout />}>
           <Route index element={<Overview />} />
           <Route path="courses" element={<MyCourses />} />
-          <Route path="quizzes/*" element={
-            <Suspense fallback={<p className="state-msg">Loading quizzes…</p>}>
-              <AIQuiz />
-            </Suspense>
-          } />
+          <Route
+            path="quizzes/*"
+            element={
+              <Suspense fallback={<p className="state-msg">Loading quizzes...</p>}>
+                <AIQuiz />
+              </Suspense>
+            }
+          />
           <Route path="courses/new" element={<CourseDetailsPricing />} />
           <Route path="courses/:courseId/edit" element={<CourseDetailsPricing />} />
           <Route path="courses/:courseId/curriculum" element={<CurriculumBuilder />} />
           <Route path="courses/:courseId/videos" element={<VideoLessons />} />
           <Route path="courses/:courseId/projects" element={<CodingProjects />} />
+          <Route path="courses/:courseId/submissions" element={<ProjectSubmissions />} />
         </Route>
       </Route>
-        <Route
-            path="/admin/*"
-            element={
-                <Suspense fallback={<p>Loading...</p>}>
-                    <AdminRoutes />
-                </Suspense>
-            }
-        />
+
+      <Route
+        path="/admin/*"
+        element={
+          <Suspense fallback={<p>Loading...</p>}>
+            <AdminRoutes />
+          </Suspense>
+        }
+      />
     </Routes>
   );
 }

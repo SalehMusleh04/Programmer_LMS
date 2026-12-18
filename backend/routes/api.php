@@ -86,3 +86,5 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
 });
 
 require __DIR__.'/raghad.php';
+
+require __DIR__.'/admin.php';
