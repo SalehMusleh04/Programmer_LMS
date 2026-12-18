@@ -51,7 +51,8 @@ class StudentLearningController extends Controller
         $sectionIds = $course->sections()->pluck('id');
         $lessonIds = $course->lessons()->pluck('lessons.id');
 
-        return Quiz::where(function ($query) use ($course, $sectionIds, $lessonIds) {
+        // The traditional player only handles fixed questions, never personalized quizzes.
+        return Quiz::where('is_ai_generated', false)->where(function ($query) use ($course, $sectionIds, $lessonIds) {
             $query
                 ->where(function ($question) use ($course) {
                     $question
@@ -249,15 +250,19 @@ class StudentLearningController extends Controller
         }
 
         return DB::transaction(function () use ($request, $quiz, $answers) {
-            $score = (int) round(
-                collect($answers)
-                    ->where('is_correct', true)
-                    ->count() * 100 / count($answers),
-            );
+            $fraction = collect($answers)->where('is_correct', true)->count() / count($answers);
+            $score = (int) round($fraction * 100);
 
+            // Serialize submissions for this student before allocating the next attempt number.
+            $request->user()->newQuery()->whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+            $lastNumber = $quiz->attempts()->where('user_id', $request->user()->id)->max('attempt_number');
             $attempt = QuizAttempt::create([
                 'user_id' => $request->user()->id,
                 'quiz_id' => $quiz->id,
+                'attempt_number' => $lastNumber + 1,
+                'status' => 'completed',
+                'earned_marks' => round($quiz->total_marks * $fraction, 2),
+                'published_at' => now(),
                 'score' => $score,
                 'passed' => $score >= $quiz->pass_score,
                 'submitted_at' => now(),

@@ -1,1 +1,31 @@
-/* Instructor styles reserved for implementation. */
+.instructor-shell { min-height: 100dvh; background: #f5f8fa; color: var(--navy); }
+.instructor-bar { background: white; border-bottom: 1px solid var(--border); }
+.instructor-bar > div, .instructor-bar nav, .instructor-user, .instructor-bar nav a {
+  display: flex; align-items: center;
+}
+.instructor-bar > div { max-width: 1200px; padding: 0 32px; margin: auto; justify-content: space-between; }
+.instructor-bar .logo-mark { background: var(--teal-dark); }
+.instructor-bar nav { gap: 30px; }
+.instructor-bar nav a {
+  min-height: 76px; border-bottom: 3px solid transparent; padding-top: 3px;
+  gap: 9px; font-size: 14px; font-weight: 500; color: #506177;
+}
+.instructor-bar nav a.active { color: var(--teal-dark); border-color: var(--teal); font-weight: 600; }
+.instructor-bar nav a:hover, .instructor-user button:hover { color: var(--teal); }
+.instructor-user { gap: 10px; font-size: 13px; }
+.instructor-user strong { display: block; max-width: 155px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.instructor-user small { color: var(--muted); font-size: 12px; }
+.instructor-user .avatar { color: #8c4626; width: 37px; height: 37px; background: #fce2d3; }
+.instructor-user button { background: none; padding: 11px; display: grid; border: 0; cursor: pointer; color: #53667a; }
+.instructor-shell :focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+@media (max-width: 920px) {
+  .instructor-bar > div { flex-wrap: wrap; padding: 14px 20px 0; }
+  .instructor-bar nav { order: 1; width: 100%; justify-content: center; gap: clamp(12px, 5vw, 34px); }
+  .instructor-bar nav a { min-height: 52px; font-size: 13px; }
+}
+@media (max-width: 560px) {
+  .instructor-user div, .instructor-bar nav svg { display: none; }
+  .instructor-bar .navbar-logo { font-size: 17px; }
+  .instructor-user { gap: 2px; }
+  .instructor-bar nav { justify-content: space-between; gap: 4px; }
+}

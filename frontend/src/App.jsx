@@ -19,6 +19,7 @@ const CourseDetails = lazy(() => import("./pages/CourseDetails"));
 const StudentCourses = lazy(() => import("./pages/StudentCourses"));
 const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));
 const StudentQuiz = lazy(() => import("./pages/StudentQuiz"));
+const AIQuiz = lazy(() => import("./features/Instructor/pages/AIQuiz"));
 
 export default function App() {
   const dispatch = useDispatch();
@@ -83,6 +84,11 @@ export default function App() {
         <Route path="/instructor" element={<InstructorLayout />}>
           <Route index element={<Overview />} />
           <Route path="courses" element={<MyCourses />} />
+          <Route path="quizzes/*" element={
+            <Suspense fallback={<p className="state-msg">Loading quizzes…</p>}>
+              <AIQuiz />
+            </Suspense>
+          } />
         </Route>
       </Route>
       <Route element={<ProtectedRoute roles={["admin"]} />}>
