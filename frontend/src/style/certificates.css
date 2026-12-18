@@ -1,0 +1,39 @@
+/* the header, empty state, receipt and icons come from courses.css and payment.css */
+
+.certs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; margin-top: 30px; }
+
+.cert-card { overflow: hidden; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); transition: transform 0.2s; }
+.cert-card:hover { transform: translateY(-4px); }
+
+/* small "paper" preview with the design 1 frame */
+.cert-preview {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  margin: 12px; padding: 26px 16px; text-align: center;
+  background: #f6fafb; border: 3px solid var(--teal); border-radius: 14px; outline: 1px solid var(--navy); outline-offset: -9px;
+}
+.cert-preview small { font-size: 10px; letter-spacing: 2px; color: var(--peach-dark); }
+.cert-preview strong { color: var(--navy); font-size: 16px; }
+.cert-score { position: absolute; top: 10px; right: 12px; padding: 2px 10px; border-radius: 999px; background: var(--peach-light); font-weight: 700; font-size: 12px; color: var(--navy); }
+
+.cert-body { padding: 4px 18px 18px; }
+.cert-body h3 { margin: 0; color: var(--navy); font-size: 17px; }
+.cert-body p { margin: 4px 0 10px; color: var(--muted); font-size: 13px; }
+.cert-code { display: inline-block; padding: 4px 10px; border-radius: 8px; background: var(--bg); color: var(--teal); font-size: 12px; }
+.cert-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+/* in progress list */
+.progress-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.progress-list li {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px;
+  background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.progress-list li > div { flex: 1; }
+.progress-list strong { color: var(--navy); }
+.progress-list .progress { margin: 8px 0 6px; height: 8px; border-radius: 6px; background: var(--bg); overflow: hidden; }
+.progress-list .progress div { height: 100%; background: var(--gradient); }
+.progress-list small { color: var(--muted); font-size: 12px; }
+
+/* verify page search box */
+.verify-page .hero-search { max-width: 520px; padding: 6px 6px 6px 18px; }
+.verify-page .hero-search button { padding: 10px 22px; }
+.verify-page .hero-search input { text-transform: uppercase; letter-spacing: 1px; }

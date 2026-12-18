@@ -1,0 +1,102 @@
+@import "./tokens.css";
+
+.admin-root {
+    min-height: 100vh;
+    background-color: var(--adm-background);
+    color: var(--adm-foreground);
+    font-family: var(--adm-font-body);
+    font-size: var(--adm-text-body);
+    font-weight: 400;
+    line-height: 1.5;
+    isolation: isolate;
+}
+
+.admin-root *,
+.admin-root *::before,
+.admin-root *::after {
+    box-sizing: border-box;
+}
+
+.admin-root h1,
+.admin-root h2,
+.admin-root h3,
+.admin-root h4,
+.admin-root h5,
+.admin-root h6 {
+    margin: 0;
+    font-family: var(--adm-font-heading);
+    color: inherit;
+}
+
+.admin-root button,
+.admin-root input,
+.admin-root select,
+.admin-root textarea {
+    font: inherit;
+}
+
+.admin-root button {
+    cursor: pointer;
+}
+
+.admin-root button:disabled {
+    cursor: not-allowed;
+}
+
+.admin-root a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.admin-root :focus-visible {
+    outline: 2px solid var(--adm-info);
+    outline-offset: 3px;
+}
+
+.admin-root ::selection {
+    background-color: var(--adm-primary);
+    color: var(--adm-primary-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-root *,
+    .admin-root *::before,
+    .admin-root *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+.admin-root {
+    view-transition-name: admin-theme;
+}
+
+html:has(.admin-root)::view-transition-old(root),
+html:has(.admin-root)::view-transition-new(root),
+html:has(.admin-root)::view-transition-old(admin-theme),
+html:has(.admin-root)::view-transition-new(admin-theme) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+html:has(.admin-root)::view-transition-new(admin-theme) {
+    z-index: 1;
+}
+/* ========================================
+   Brand Logo
+======================================== */
+
+.admin-root .admin-brand-logo {
+    display: block;
+    height: auto;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.admin-root .admin-brand-expanded {
+    width: 160px;
+}
+
+.admin-root .admin-brand-collapsed {
+    width: 44px;
+}

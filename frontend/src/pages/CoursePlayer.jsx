@@ -4,6 +4,8 @@ import { Link, useParams } from "react-router-dom";
 import { completeLesson, fetchPlayer } from "../store/progressSlice";
 import "../style/learning.css";
 
+function youtubeId(value) { try { const url = new URL(value); const host = url.hostname.replace(/^www\./, ""); const id = host === "youtu.be" ? url.pathname.slice(1) : url.searchParams.get("v") || url.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1]; return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : ""; } catch { return ""; } }
+
 export default function CoursePlayer() {
   const { courseId } = useParams();
   const dispatch = useDispatch();
@@ -55,15 +57,7 @@ export default function CoursePlayer() {
         <section className="learning-card">
           <h2>{lesson?.title || "No lessons yet"}</h2>
 
-          {lesson?.type === "video" && lesson.video_url && (
-            <video
-              className="learning-video"
-              controls
-              src={lesson.video_url}
-            >
-              Your browser does not support video.
-            </video>
-          )}
+          {lesson?.type === "video" && (youtubeId(lesson.video_url) ? <div className="learning-video youtube-player"><iframe title={lesson.title} src={`https://www.youtube-nocookie.com/embed/${youtubeId(lesson.video_url)}`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /></div> : <p className="state-msg error">This YouTube video URL is unavailable or cannot be embedded.</p>)}
 
           {lesson?.content && (
             <p className="lesson-content">

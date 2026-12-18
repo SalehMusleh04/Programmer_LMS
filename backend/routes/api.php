@@ -9,6 +9,10 @@ use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\StripeWebhookController;
 use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\InstructorController;
+use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\CertificateController;
+use App\Http\Controllers\Api\InstructorApplicationController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login',    [AuthController::class, 'login'])->middleware('throttle:5,1');
@@ -23,7 +27,11 @@ Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/{type}/{id}/reviews', [ReviewController::class, 'index'])
     ->whereIn('type', ['courses', 'instructors'])
     ->whereNumber('id');
+
+Route::get('/instructors/{id}', [InstructorController::class, 'show'])->whereNumber('id');
 Route::post('/stripe/webhook', [StripeWebhookController::class, 'handle']);
+Route::get('/certificates/verify/{code}', [CertificateController::class, 'verify']);
+Route::get('/certificates/{code}/pdf',    [CertificateController::class, 'pdf']);
 
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -31,6 +39,10 @@ Route::middleware('auth:sanctum')->group(function () {
         ->middleware('not.banned');
 
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    // instructor CV: admin or the applicant only (private disk)
+    Route::get('/instructor-applications/{application}/cv', [InstructorApplicationController::class, 'cv'])
+        ->middleware('not.banned');
 });
 
 // مثال للفريق
@@ -52,7 +64,13 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
     Route::post('/{type}/{id}/reviews', [ReviewController::class, 'store'])
     ->whereIn('type', ['courses', 'instructors'])
     ->whereNumber('id');
-Route::delete('/reviews/{review}', [ReviewController::class, 'destroy']);
+    Route::delete('/reviews/{review}', [ReviewController::class, 'destroy']);
+
+    Route::get('/profile',           [ProfileController::class, 'show']);
+    Route::post('/profile',          [ProfileController::class, 'update']);
+    Route::put('/profile/password',  [ProfileController::class, 'updatePassword']);
+    Route::get('/profile/payments',  [ProfileController::class, 'payments']);
+    Route::get('/my-certificates', [CertificateController::class, 'index']);
 });
 
 require __DIR__.'/raghad.php';
