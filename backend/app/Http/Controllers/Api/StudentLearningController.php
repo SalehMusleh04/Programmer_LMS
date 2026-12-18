@@ -29,7 +29,7 @@ class StudentLearningController extends Controller
         $course->load([
             'instructor:id,name',
             'category:id,name',
-            'sections.lessons:id,section_id,title,type,video_url,duration,order',
+            'sections.lessons:id,section_id,title,type,duration,order',
         ]);
 
         return $course;
@@ -94,7 +94,7 @@ class StudentLearningController extends Controller
     public function player(Request $request, Course $course)
     {
         $enrollment = $this->enrollment($request, $course);
-        $course->load(['sections.lessons']);
+        $course->load(['sections.lessons', 'codingProjects']);
 
         $completed = LessonProgress::where('user_id', $request->user()->id)
             ->where('is_completed', true)
@@ -124,6 +124,7 @@ class StudentLearningController extends Controller
             'course' => $course,
             'progress_percent' => $enrollment->progress_percent,
             'completed_lessons' => $completed,
+            'project_submissions' => DB::table('student_project_submissions')->where('user_id', $request->user()->id)->whereIn('project_id', $course->codingProjects->pluck('id'))->get(['project_id', 'submission_url', 'grade', 'feedback', 'reviewed_at', 'updated_at']),
             'quizzes' => $quizzes
                 ->map(fn ($quiz) => [
                     'id' => $quiz->id,
@@ -182,6 +183,18 @@ class StudentLearningController extends Controller
                 'lesson_id' => $lesson->id,
             ]);
         });
+    }
+
+    public function submitProject(Request $request, Course $course, \App\Models\CodingProject $project)
+    {
+        $this->enrollment($request, $course);
+        abort_unless($project->course_id === $course->id, 404);
+        $data = $request->validate(['submission_url' => ['required', 'url', 'max:2048', 'starts_with:https://']]);
+        DB::table('student_project_submissions')->updateOrInsert(
+            ['user_id' => $request->user()->id, 'project_id' => $project->id],
+            ['submission_url' => $data['submission_url'], 'grade' => null, 'feedback' => null, 'reviewed_at' => null, 'updated_at' => now(), 'created_at' => now()]
+        );
+        return response()->json(['project_id' => $project->id, 'submission_url' => $data['submission_url']]);
     }
 
     private function allowedQuiz(

@@ -27,7 +27,7 @@ export default function StudentQuiz() {
     <>
       <div className="learning-hero">
         <Link to={`/courses/${courseId}/learn`}>
-          ? Back to course
+          ← Back to course
         </Link>
         <h1>{data.title}</h1>
         <p>Passing score: {data.pass_score}%</p>
@@ -40,7 +40,7 @@ export default function StudentQuiz() {
             <p>
               Your score:
               <strong> {result.score}%</strong>
-               ? {result.passed ? "Passed" : "Not passed"}
+               · {result.passed ? "Passed" : "Not passed"}
             </p>
             <Link
               className="btn btn-teal"
@@ -48,7 +48,7 @@ export default function StudentQuiz() {
             >
               Back to course
             </Link>
-            {!result.passed && (
+            {(
               <button
                 className="btn btn-outline"
                 onClick={() => {
@@ -113,7 +113,7 @@ export default function StudentQuiz() {
           <h2>Previous attempts</h2>
           {data.attempts.map((attempt, index) => (
             <div className="learning-row" key={attempt.id}>
-              <span>Attempt {data.attempts.length - index} ? {attempt.score}%</span>
+              <span>Attempt {data.attempts.length - index} · {attempt.score}%</span>
               <small>{attempt.passed ? "Passed" : "Not passed"}</small>
             </div>
           ))}

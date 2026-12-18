@@ -19,6 +19,5 @@ export const store = configureStore({
     progress: progressReducer,
     quiz: quizReducer,
     profile: profileReducer,
-
   },
 });
