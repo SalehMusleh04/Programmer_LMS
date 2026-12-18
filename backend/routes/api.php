@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\InstructorController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\CertificateController;
+use App\Http\Controllers\Api\InstructorApplicationController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login',    [AuthController::class, 'login'])->middleware('throttle:5,1');
@@ -38,6 +39,10 @@ Route::middleware('auth:sanctum')->group(function () {
         ->middleware('not.banned');
 
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    // instructor CV: admin or the applicant only (private disk)
+    Route::get('/instructor-applications/{application}/cv', [InstructorApplicationController::class, 'cv'])
+        ->middleware('not.banned');
 });
 
 // مثال للفريق
