@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 
 import "@fontsource/inter/latin-400.css";
@@ -15,6 +16,11 @@ import { AdminThemeProvider } from "../context/AdminThemeProvider";
 import AdminProtectedRoute from "./AdminProtectedRoute";
 import AdminLogin from "../pages/AdminLogin";
 import AdminLayout from "../layouts/AdminLayout";
+import { Spinner } from "../components/ui/Spinner";
+
+const AdminInstructorApplications = lazy(() => import("../pages/AdminInstructorApplications"));
+const AdminUsers = lazy(() => import("../pages/AdminUsers"));
+const AdminCatalog = lazy(() => import("../pages/AdminCatalog"));
 
 export default function AdminRoutes() {
     return (
@@ -27,6 +33,12 @@ export default function AdminRoutes() {
 
                 <Route element={<AdminProtectedRoute />}>
                     <Route element={<AdminLayout />}>
+                        <Route path="instructor-applications" element={<Suspense fallback={<Spinner />}><AdminInstructorApplications /></Suspense>} />
+                        <Route path="users/:id?" element={<Suspense fallback={<Spinner />}><AdminUsers /></Suspense>} />
+                        <Route path="instructors/:id?" element={<Suspense fallback={<Spinner />}><AdminUsers key="instructors" scope="instructors" /></Suspense>} />
+                        <Route path="students/:id?" element={<Suspense fallback={<Spinner />}><AdminUsers key="students" scope="students" /></Suspense>} />
+                        <Route path="categories/:id?" element={<Suspense fallback={<Spinner />}><AdminCatalog key="categories" scope="categories" /></Suspense>} />
+                        <Route path="courses/:id?" element={<Suspense fallback={<Spinner />}><AdminCatalog key="courses" scope="courses" /></Suspense>} />
                         <Route
                             index
                             element={

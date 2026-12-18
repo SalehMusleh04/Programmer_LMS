@@ -11,7 +11,11 @@ use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\InstructorController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\Instructor\AIQuizController;
+use App\Http\Controllers\Api\StudentAIQuizController;
+
 use App\Http\Controllers\Api\CertificateController;
+use App\Http\Controllers\Api\InstructorApplicationController;
 
 if (is_file(__DIR__.'/admin.php')) {
     require __DIR__.'/admin.php';
@@ -42,11 +46,16 @@ Route::middleware('auth:sanctum')->group(function () {
         ->middleware('not.banned');
 
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    // instructor CV: admin or the applicant only (private disk)
+    Route::get('/instructor-applications/{application}/cv', [InstructorApplicationController::class, 'cv'])
+        ->middleware('not.banned');
 });
 
-// مثال للفريق
 Route::middleware(['auth:sanctum', 'not.banned', 'role:instructor'])->prefix('instructor')->group(function () {
-    // routes المدرّس
+    Route::get('/quizzes/{quiz}/blueprint', [AIQuizController::class, 'blueprint'])->whereNumber('quiz');
+    Route::post('/quizzes/{quiz}/blueprint', [AIQuizController::class, 'generateBlueprint'])
+        ->whereNumber('quiz')->middleware('throttle:5,1');
 });
 
 Route::middleware(['auth:sanctum', 'not.banned', 'role:admin'])->prefix('admin')->group(function () {
@@ -58,6 +67,14 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
 });
 
 Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
+    Route::prefix('courses/{course}/ai-quizzes')->whereNumber('course')->middleware('not.banned')->group(function () {
+        Route::get('/', [StudentAIQuizController::class, 'index']);
+        Route::post('/{quiz}/attempts', [StudentAIQuizController::class, 'start'])
+            ->whereNumber('quiz')->middleware('throttle:5,1,ai-start');
+        Route::get('/{quiz}/attempts/{attempt}', [StudentAIQuizController::class, 'show'])
+            ->whereNumber(['quiz', 'attempt']);
+    });
+
     Route::post('/courses/{course}/checkout', [PaymentController::class, 'checkout']);
     Route::get('/payments/{sessionId}',       [PaymentController::class, 'status']);
     Route::post('/{type}/{id}/reviews', [ReviewController::class, 'store'])
@@ -73,3 +90,5 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
 });
 
 require __DIR__.'/raghad.php';
+
+require __DIR__.'/admin.php';

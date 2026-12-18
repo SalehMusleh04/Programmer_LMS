@@ -6,6 +6,7 @@ import { questionTypes, quizPath } from "../quizConfig";
 import Icon from "../components/InstructorIcon";
 import { EmptyQuizArt, LoadState, QuizBack, QuizStatus, SectionTitle, Summary } from "../components/QuizUI";
 import QuizForm from "../components/QuizForm";
+import QuizBlueprint from "../components/QuizBlueprint";
 import "../styles/aiQuiz.css";
 
 function loadCourses(_, signal) {
@@ -155,6 +156,7 @@ function QuizDetails({ initial, courses }) {
     </div>
     {notice && <p className="q-notice" role="status">{notice}</p>}
     {error && <p className="q-alert" role="alert">{error}</p>}
+    <QuizBlueprint quiz={quiz} courseId={courseId} />
     <div className="q-columns">
       <section className="q-panel q-pad">
         <SectionTitle icon="list">Question mix</SectionTitle>

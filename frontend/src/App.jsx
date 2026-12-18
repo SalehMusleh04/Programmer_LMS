@@ -16,6 +16,7 @@ import PaymentFailed from "./pages/PaymentFailed";
 import Profile from "./pages/Profile";
 import MyCertificates from "./pages/MyCertificates";
 import VerifyCertificate from "./pages/VerifyCertificate";
+import ResourcesFiles from "./features/Instructor/pages/ResourcesFiles";
 
 import Overview from "./features/Instructor/pages/Overview";
 import InstructorLayout from "./features/Instructor/components/InstructorLayout";
@@ -24,12 +25,13 @@ import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPrici
 import CurriculumBuilder from "./features/Instructor/pages/CurriculumBuilder";
 import VideoLessons from "./features/Instructor/pages/VideoLessons";
 import CodingProjects from "./features/Instructor/pages/CodingProjects";
-import ResourcesFiles from "./features/Instructor/pages/ResourcesFiles";
+import ProjectSubmissions from "./features/Instructor/pages/ProjectSubmissions";
 
 const CourseDetails = lazy(() => import("./pages/CourseDetails"));
 const StudentCourses = lazy(() => import("./pages/StudentCourses"));
 const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));
 const StudentQuiz = lazy(() => import("./pages/StudentQuiz"));
+const StudentAIQuiz = lazy(() => import("./pages/StudentAIQuiz"));
 const AIQuiz = lazy(() => import("./features/Instructor/pages/AIQuiz"));
 const AdminRoutes = lazy(() => import("./features/admin/routes/AdminRoutes"));
 
@@ -48,76 +50,68 @@ export default function App() {
   }, [token, user, dispatch]);
 
   return (
-    <Routes>
-      <Route element={<MainLayout />}>
-        {/* Public catalogue and informational pages */}
-        <Route path="/" element={<Home />} />
-        <Route path="/courses" element={<Courses />} />
-        <Route
-          path="/courses/:courseId"
-          element={<PageLoader><CourseDetails /></PageLoader>}
-        />
-        <Route path="/instructors/:id" element={<InstructorPage />} />
-        <Route path="/verify" element={<VerifyCertificate />} />
-        <Route path="/verify/:code" element={<VerifyCertificate />} />
-
-        {/* Student learning and account pages */}
-        <Route element={<ProtectedRoute roles={["student"]} />}>
-          <Route
-            path="/my-courses"
-            element={<PageLoader><StudentCourses /></PageLoader>}
-          />
-          <Route
-            path="/courses/:courseId/learn"
-            element={<PageLoader><CoursePlayer /></PageLoader>}
-          />
-          <Route
-            path="/courses/:courseId/quizzes/:quizId"
-            element={<PageLoader><StudentQuiz /></PageLoader>}
-          />
-          <Route path="/payment/success" element={<PaymentSuccess />} />
-          <Route path="/payment/failed" element={<PaymentFailed />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/my-certificates" element={<MyCertificates />} />
-        </Route>
-      </Route>
-
-      {/* Authentication and pending instructor approval pages */}
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/pending" element={<Pending />} />
-
-      {/* Instructor workspace; all child routes share its layout and role guard */}
-      <Route element={<ProtectedRoute roles={["instructor"]} />}>
-        <Route path="/instructor" element={<InstructorLayout />}>
-          <Route index element={<Overview />} />
-          <Route path="courses" element={<MyCourses />} />
-          <Route
-            path="quizzes/*"
-            element={
-              <PageLoader>
-                <AIQuiz />
-              </PageLoader>
-            }
-          />
-          <Route path="courses/new" element={<CourseDetailsPricing />} />
-          <Route path="courses/:courseId/edit" element={<CourseDetailsPricing />} />
-          <Route path="courses/:courseId/curriculum" element={<CurriculumBuilder />} />
-          <Route path="courses/:courseId/videos" element={<VideoLessons />} />
-          <Route path="courses/:courseId/projects" element={<CodingProjects />} />
-          <Route path="courses/:courseId/resources" element={<ResourcesFiles />} />
-        </Route>
-      </Route>
-
-      {/* AdminRoutes owns /admin/login and the protected /admin dashboard tree */}
+  <Routes>
+    <Route element={<MainLayout />}>
+      <Route path="/" element={<Home />} />
+      <Route path="/courses" element={<Courses />} />
       <Route
-        path="/admin/*"
-        element={
-          <PageLoader>
-            <AdminRoutes />
-          </PageLoader>
-        }
+        path="/courses/:courseId"
+        element={<PageLoader><CourseDetails /></PageLoader>}
       />
-    </Routes>
-  );
+      <Route path="/instructors/:id" element={<InstructorPage />} />
+      <Route path="/verify" element={<VerifyCertificate />} />
+      <Route path="/verify/:code" element={<VerifyCertificate />} />
+
+      <Route element={<ProtectedRoute roles={["student"]} />}>
+        <Route
+          path="/my-courses"
+          element={<PageLoader><StudentCourses /></PageLoader>}
+        />
+        <Route
+          path="/courses/:courseId/learn"
+          element={<PageLoader><CoursePlayer /></PageLoader>}
+        />
+        <Route
+          path="/courses/:courseId/quizzes/:quizId"
+          element={<PageLoader><StudentQuiz /></PageLoader>}
+        />
+        <Route
+          path="/courses/:courseId/ai-quizzes/:quizId/attempts/:attemptId"
+          element={<PageLoader><StudentAIQuiz /></PageLoader>}
+        />
+        <Route path="/payment/success" element={<PaymentSuccess />} />
+        <Route path="/payment/failed" element={<PaymentFailed />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/my-certificates" element={<MyCertificates />} />
+      </Route>
+    </Route>
+
+    <Route path="/login" element={<Login />} />
+    <Route path="/register" element={<Register />} />
+    <Route path="/pending" element={<Pending />} />
+
+    <Route element={<ProtectedRoute roles={["instructor"]} />}>
+      <Route path="/instructor" element={<InstructorLayout />}>
+        <Route index element={<Overview />} />
+        <Route path="courses" element={<MyCourses />} />
+        <Route
+          path="quizzes/*"
+          element={<PageLoader><AIQuiz /></PageLoader>}
+        />
+        <Route path="courses/new" element={<CourseDetailsPricing />} />
+        <Route path="courses/:courseId/edit" element={<CourseDetailsPricing />} />
+        <Route path="courses/:courseId/curriculum" element={<CurriculumBuilder />} />
+        <Route path="courses/:courseId/videos" element={<VideoLessons />} />
+        <Route path="courses/:courseId/projects" element={<CodingProjects />} />
+        <Route path="courses/:courseId/resources" element={<ResourcesFiles />} />
+        <Route path="courses/:courseId/submissions" element={<ProjectSubmissions />} />
+      </Route>
+    </Route>
+
+    <Route
+      path="/admin/*"
+      element={<PageLoader><AdminRoutes /></PageLoader>}
+    />
+  </Routes>
+);
 }
