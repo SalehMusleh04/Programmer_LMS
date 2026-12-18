@@ -50,4 +50,9 @@ return [
 
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
 
+    'judge0' => [
+        'port' => env('JUDGE0_PORT', 2358),
+        'token' => env('JUDGE0_TOKEN'),
+    ],
+
 ];

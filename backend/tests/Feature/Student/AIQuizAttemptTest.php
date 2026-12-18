@@ -211,7 +211,8 @@ class AIQuizAttemptTest extends TestCase
         $this->assertSame(1, Queue::size());
         $this->travel(35)->seconds();
         $this->work();
-        $this->assertSame(0, Queue::size());
+        $this->assertSame(0, Queue::pendingSize());
+        $this->assertSame(1, Queue::delayedSize());
         $response = $this->getJson($url)->assertOk()->assertJsonPath('status', 'in_progress')
             ->assertJsonCount(7, 'questions')->assertJsonPath('quiz.duration_minutes', 30)
             ->assertJsonPath('quiz.total_marks', 100)->assertJsonPath('questions.0.type', 'mcq');
@@ -257,8 +258,18 @@ class AIQuizAttemptTest extends TestCase
         $this->prepare();
         $id = $this->postJson($this->url)->assertAccepted()->json('id');
         $this->work();
+        $question = QuizAttempt::findOrFail($id)->questions()->firstOrFail();
+        $this->putJson($this->url.'/'.$id.'/answers', ['answers' => [
+            ['question_id' => $question->id, 'value' => 0, 'revision' => 0],
+        ]])->assertOk()->assertJsonPath('answered_count', 1);
         $this->travel(1)->minute();
+        $this->work();
+        $this->assertSame('expired', QuizAttempt::findOrFail($id)->status);
+        $this->assertTrue(QuizAttempt::findOrFail($id)->submitted_at->eq(now()));
+        $this->assertSame(0, $question->fresh()->student_answer['value']);
         $this->getJson($this->url.'/'.$id)->assertOk()->assertJsonPath('status', 'expired')->assertJsonMissingPath('questions');
+        $this->work();
+        $this->assertSame('completed', QuizAttempt::findOrFail($id)->status);
         $this->mode = 'second';
         $next = $this->postJson($this->url)->assertAccepted()->assertJsonPath('attempt_number', 2)->json('id');
         $this->work();
@@ -311,6 +322,21 @@ class AIQuizAttemptTest extends TestCase
         $this->assertSame(10, $questions->sum(fn ($q) => count($q->test_cases ?? [])));
     }
 
+    public function test_worker_restarting_after_timeout_does_not_generate_or_consume_an_attempt(): void
+    {
+        $this->prepare();
+        $id = $this->postJson($this->url)->assertAccepted()->json('id');
+        $this->travel(5)->minutes();
+        $this->work();
+        $this->assertEmpty($this->calls);
+        $this->assertDatabaseHas('quiz_attempts', ['id' => $id, 'status' => 'failed', 'started_at' => null]);
+        $this->getJson($this->url.'/'.$id)->assertJsonPath('reason', 'generation_timeout');
+        $this->getJson($this->root)->assertJsonPath('quizzes.0.attempts_used', 0);
+        $this->postJson($this->url)->assertAccepted()->assertJsonPath('id', $id);
+        $this->work();
+        $this->getJson($this->url.'/'.$id)->assertJsonPath('status', 'in_progress');
+    }
+
     public function test_stale_jobs_cannot_write_into_retried_attempts(): void
     {
         $this->prepare();
@@ -354,7 +380,7 @@ class AIQuizAttemptTest extends TestCase
         for ($batch = 0; $batch < 10; $batch++) {
             $this->work();
         }
-        $this->assertSame(0, Queue::size());
+        $this->assertSame(0, Queue::pendingSize());
         $this->assertCount(10, $this->calls);
         $this->assertSame([$this->lesson->id], array_column($this->calls[0]['lessons'], 'id'));
         $this->getJson($this->url.'/'.$id)->assertOk()->assertJsonCount(100, 'questions')

@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\InstructorController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\Instructor\AIQuizController;
 use App\Http\Controllers\Api\StudentAIQuizController;
+use App\Http\Controllers\Api\Instructor\QuizGradingController;
 
 use App\Http\Controllers\Api\CertificateController;
 use App\Http\Controllers\Api\InstructorApplicationController;
@@ -53,6 +54,10 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::middleware(['auth:sanctum', 'not.banned', 'role:instructor'])->prefix('instructor')->group(function () {
+    Route::get('/quizzes/{quiz}/attempts/{attempt}/grading', [QuizGradingController::class, 'show'])
+        ->whereNumber(['quiz', 'attempt']);
+    Route::post('/quizzes/{quiz}/attempts/{attempt}/grading/retry', [QuizGradingController::class, 'retry'])
+        ->whereNumber(['quiz', 'attempt'])->middleware('throttle:5,1,quiz-grade');
     Route::get('/quizzes/{quiz}/blueprint', [AIQuizController::class, 'blueprint'])->whereNumber('quiz');
     Route::post('/quizzes/{quiz}/blueprint', [AIQuizController::class, 'generateBlueprint'])
         ->whereNumber('quiz')->middleware('throttle:5,1');
@@ -72,6 +77,12 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
         Route::post('/{quiz}/attempts', [StudentAIQuizController::class, 'start'])
             ->whereNumber('quiz')->middleware('throttle:5,1,ai-start');
         Route::get('/{quiz}/attempts/{attempt}', [StudentAIQuizController::class, 'show'])
+            ->whereNumber(['quiz', 'attempt']);
+        Route::get('/{quiz}/attempts/{attempt}/result', [StudentAIQuizController::class, 'result'])
+            ->whereNumber(['quiz', 'attempt']);
+        Route::put('/{quiz}/attempts/{attempt}/answers', [StudentAIQuizController::class, 'saveAnswers'])
+            ->whereNumber(['quiz', 'attempt']);
+        Route::post('/{quiz}/attempts/{attempt}/submit', [StudentAIQuizController::class, 'submit'])
             ->whereNumber(['quiz', 'attempt']);
     });
 

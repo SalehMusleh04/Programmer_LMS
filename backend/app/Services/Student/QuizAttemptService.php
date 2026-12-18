@@ -3,6 +3,7 @@
 namespace App\Services\Student;
 
 use App\Jobs\GenerateQuizQuestions;
+use App\Jobs\GradeQuizAttempt;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Quiz;
@@ -104,10 +105,29 @@ class QuizAttemptService
             403, 'Pass three quizzes to unlock the final exam.');
     }
 
-    public function find(User $student, int $course, int $quiz, int $id): QuizAttempt
+    public function expireIfDue(int $attemptId): void
     {
-        $current = $this->visible($student, $course)->findOrFail($quiz);
-        $attempt = $student->quizAttempts()->where('quiz_id', $quiz)->findOrFail($id);
+        // A delayed worker must never replace a manual submission or extend the deadline.
+        DB::transaction(function () use ($attemptId) {
+            $closed = QuizAttempt::whereKey($attemptId)->where('status', 'in_progress')->whereNull('submitted_at')
+                ->where('expires_at', '<=', now())->whereNotNull('config_snapshot')
+                ->update(['status' => 'expired', 'submitted_at' => DB::raw('expires_at')]);
+            if ($closed) {
+                Bus::dispatch(new GradeQuizAttempt($attemptId));
+            }
+        });
+    }
+
+    public function find(User $student, int $course, int $quiz, int $id, bool $lock = false): QuizAttempt
+    {
+        // Multiple students can save concurrently. Only the student's attempt needs an exclusive lock.
+        $current = $this->visible($student, $course)->when($lock, fn ($q) => $q->sharedLock())->findOrFail($quiz);
+        $attempt = $student->quizAttempts()->where('quiz_id', $quiz)
+            ->when($lock, fn ($q) => $q->lockForUpdate())->findOrFail($id);
+        if ($attempt->status === 'in_progress' && $this->status($attempt) === 'expired') {
+            $this->expireIfDue($id);
+            $attempt->refresh();
+        }
         if (in_array($this->status($attempt), ['generating', 'in_progress'], true)) {
             $this->authorizeStart($student, $course, $current);
         }
@@ -143,7 +163,7 @@ class QuizAttemptService
             $this->blueprints->lessonsForAttempt($quiz);
 
             if ($status === 'expired' && $last->status === 'in_progress') {
-                $last->update(['status' => 'expired']);
+                $this->expireIfDue($last->id);
             }
             $attempt = $status === 'failed' ? $last : new QuizAttempt;
             if ($attempt->exists) {

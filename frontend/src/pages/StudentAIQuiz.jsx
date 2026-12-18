@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ChevronLeft, ChevronRight, Clock3, Code2, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Clock3, Code2, Sparkles } from "lucide-react";
 import { attemptsPath, useStudentQuiz } from "../features/Student/useStudentQuiz";
+import QuizInput from "../features/Student/QuizInput";
+import useQuizAnswers, { answerValue, isProgram } from "../features/Student/useQuizAnswers";
 import { questionTypes } from "../features/quizTypes";
 import "../style/learning.css";
 import "../style/studentAIQuiz.css";
@@ -18,37 +20,35 @@ const failures = {
 function AttemptMessage({ status, reason, coursePath }) {
   const preparing = status === "generating";
   const failed = status === "failed";
+  const submitted = status === "submitted";
   const expired = status === "expired";
   return <section className="learning-card sq-message" role={failed ? "alert" : "status"}>
     {preparing && <Sparkles size={32} aria-hidden="true" />}
     <h2>{preparing ? "Preparing your questions" : failed ? "Couldn’t prepare the quiz"
-      : expired ? "Time’s up" : "This attempt has ended"}</h2>
+      : submitted ? "Quiz submitted" : expired ? "Time’s up" : "This attempt has ended"}</h2>
     {preparing && <p>Your timer starts when all questions are ready. This page will update automatically.</p>}
     {failed && <p>{failures[reason] ?? "Please try again later."} This didn’t count as an attempt.</p>}
-    {expired && <p>The time for this attempt has ended. Check your course for remaining attempts.</p>}
+    {submitted && <p>Your answers have been submitted. Results are pending.</p>}
+    {expired && <p>Your attempt has closed. Only answers saved before the deadline count.</p>}
     {!preparing && <Link className="btn btn-teal" to={coursePath}>View course</Link>}
   </section>;
 }
 
-function Question({ item, language }) {
-  const blocks = item.type === "arrange_blocks";
-  const options = item.type === "true_false" ? ["True", "False"] : item.options;
+function Question({ item, language, value, onChange }) {
   return <article className="learning-card sq-question">
     <div className="sq-heading">
       <span className="sq-kind">{questionTypes[item.type]}</span>
       <strong>{Number(item.marks)} {Number(item.marks) === 1 ? "mark" : "marks"}</strong>
     </div>
     <h2 dir="auto">{item.question_text}</h2>
-    {item.starter_code && <div className="sq-code">
+    {item.starter_code && !isProgram(item.type) && <div className="sq-code">
       <div><Code2 size={17} aria-hidden="true" />{language || "Code"}</div>
       <pre tabIndex={0} aria-label="Question code" dir="ltr"><code>{item.starter_code}</code></pre>
     </div>}
-    {options?.length > 0 && <ol className="sq-options" aria-label={blocks ? "Code blocks" : "Options"}>
-      {options.map((option, i) => <li key={i}>
-        <span>{String.fromCharCode(65 + i)}</span>
-        {blocks ? <pre dir="ltr" tabIndex={0}><code>{option}</code></pre> : <span dir="auto">{option}</span>}
-      </li>)}
-    </ol>}
+    <QuizInput item={item} value={value} language={language} onChange={onChange} />
+    {value != null && <button className="sq-clear" onClick={() => onChange(null)}>
+      {isProgram(item.type) ? "Clear answer and restore starter code" : "Clear answer"}
+    </button>}
   </article>;
 }
 
@@ -58,13 +58,17 @@ function formatTime(seconds) {
   return parts.map(n => String(n).padStart(2, "0")).join(":");
 }
 
-function Viewer({ attempt, receivedAt, coursePath }) {
+function Viewer({ attempt, receivedAt, coursePath, path, refresh }) {
+  const dialog = useRef(null);
+  const heading = useRef(null);
   const [params, setParams] = useSearchParams();
   const { questions, quiz } = attempt;
   const selected = Number(params.get("question"));
   const index = Number.isInteger(selected) && selected > 0 && selected <= questions.length ? selected - 1 : 0;
   // Anchor to the server clock so a wrong time zone or clock won't reset the attempt.
   const duration = Date.parse(attempt.expires_at) - Date.parse(attempt.server_time);
+  const { drafts, change, saving, saved, submitting, closed, error, submitError, conflict, flush } =
+    useQuizAnswers(path, questions, receivedAt + duration);
   const [seconds, setSeconds] = useState(() => Math.ceil(duration / 1000));
   useEffect(() => {
     function tick() {
@@ -83,14 +87,41 @@ function Viewer({ attempt, receivedAt, coursePath }) {
     };
   }, [duration, receivedAt]);
 
-  if (!(seconds > 0)) return <AttemptMessage status="expired" coursePath={coursePath} />;
+  useEffect(() => {
+    if (seconds <= 0 && !closed && !submitting) refresh();
+  }, [seconds, closed, submitting, refresh]);
+
+  if (closed) return <>
+    <QuizHeading title={quiz.title} coursePath={coursePath} />
+    <AttemptMessage status={closed} coursePath={coursePath} />
+  </>;
+  if (seconds <= 0) return <p role="status">Checking submission…</p>;
+
+  const current = questions[index];
+  const answered = q => answerValue(drafts[q.id]) != null;
+  const remaining = questions.filter(q => !answered(q));
+  const completed = questions.length - remaining.length;
+  const review = () => dialog.current.showModal();
+
+  async function submit() {
+    if (!await flush(true)) {
+      dialog.current?.close();
+      heading.current?.focus();
+    }
+  }
 
   function select(next) {
+    dialog.current.close();
+    flush();
+    heading.current.focus();
     setParams({ question: String(next + 1) }, { replace: true });
     window.scrollTo(0, 0);
   }
 
   return <>
+    <QuizHeading title={quiz.title} coursePath={coursePath} onLeave={event => {
+      if ((saving || error) && !window.confirm("Some changes may not be saved. Leave this attempt?")) event.preventDefault();
+    }} />
     <div className="sq-heading sq-attempt-info">
       <div className="sq-meta">
         <span>Attempt {attempt.attempt_number}</span>
@@ -103,27 +134,61 @@ function Viewer({ attempt, receivedAt, coursePath }) {
     </div>
     <div className="learning-layout sq-layout">
       <div>
-        <p className="sq-warning">View only. Answering and submission are unavailable.</p>
-        <div aria-live="polite" className="sq-position">Question {index + 1} of {questions.length}</div>
-        <Question key={questions[index].id} item={questions[index]} language={quiz.programming_language} />
+        <div className="sq-heading sq-position" ref={heading} tabIndex={-1}>
+          <span aria-live="polite">Question {index + 1} of {questions.length}</span>
+          <span role="status">{submitError ? "Submission unconfirmed" : error ? "Unsaved changes" : saving ? "Saving…" : saved ? "All changes saved" : "Autosave on"}</span>
+        </div>
+        {error && <div role="alert" className="sq-error">{error} {conflict
+          ? <button onClick={() => { if (window.confirm("Discard local changes and reload saved answers?")) refresh(); }}>Reload saved answers</button>
+          : submitError ? <button onClick={review}>Review &amp; retry</button>
+          : <button onClick={() => flush()}>Retry save</button>}</div>}
+        <Question key={current.id} item={current} language={quiz.programming_language}
+          value={drafts[current.id]} onChange={value => change(current, value)} />
         <div className="sq-actions">
           <button className="btn btn-outline" disabled={!index} onClick={() => select(index - 1)}>
             <ChevronLeft size={16} aria-hidden="true" />Previous
           </button>
           {index + 1 < questions.length
             ? <button className="btn btn-teal" onClick={() => select(index + 1)}>Next<ChevronRight size={16} aria-hidden="true" /></button>
-            : <Link className="btn btn-teal" to={coursePath}>View course</Link>}
+            : <button className="btn btn-teal" disabled={conflict} onClick={review}>Review answers</button>}
         </div>
       </div>
       <nav className="learning-card sq-jump" aria-label="Questions">
-        <h2>Questions</h2>
+        <h2>{completed} of {questions.length} answered</h2>
+        <progress value={completed} max={questions.length} aria-label="Questions answered" />
         <div>{questions.map((question, i) =>
           <button key={question.id} aria-current={index === i ? "step" : undefined}
-            aria-label={"Question " + question.order + ", " + questionTypes[question.type]}
-            onClick={() => select(i)}>{question.order}</button>)}</div>
-        <p>You can resume from the course page. The timer keeps running.</p>
+            data-answered={answered(question)}
+            aria-label={"Question " + question.order + ", " + questionTypes[question.type] + (answered(question) ? ", answered" : ", unanswered")}
+            onClick={() => select(i)}>{question.order}{answered(question) && <Check size={12} aria-hidden="true" />}</button>)}</div>
+        <button className="btn btn-teal" disabled={conflict} onClick={review}>Review &amp; submit</button>
+        <p>Wait for changes to save before leaving. The timer keeps running.</p>
       </nav>
+      <dialog className="sq-dialog" ref={dialog} aria-labelledby="sq-review" aria-describedby="sq-final"
+        onCancel={e => { if (submitting) e.preventDefault(); }}>
+        <h2 id="sq-review">Review answers</h2>
+        <p>{completed} of {questions.length} answered · {formatTime(seconds)} left</p>
+        {remaining.length > 0 && <>
+          <strong>Unanswered questions</strong>
+          <div className="sq-missing">
+            {remaining.map(q => <button key={q.id} disabled={submitting} aria-label={"Go to question " + q.order}
+              onClick={() => select(questions.indexOf(q))}>{q.order}</button>)}
+          </div>
+        </>}
+        <p className="sq-warning" id="sq-final">You can’t change your answers after submission.</p>
+        <div className="sq-actions">
+          <button className="btn btn-outline" disabled={submitting} onClick={() => dialog.current.close()}>Keep working</button>
+          <button className="btn btn-teal" disabled={submitting || conflict} onClick={submit}>{submitting ? "Submitting…" : "Submit quiz"}</button>
+        </div>
+      </dialog>
     </div>
+  </>;
+}
+
+function QuizHeading({ title, coursePath, onLeave }) {
+  return <>
+    <Link className="sq-back" to={coursePath} onClick={onLeave}><ArrowLeft size={16} aria-hidden="true" />Back to course</Link>
+    {title && <h1 dir="auto">{title}</h1>}
   </>;
 }
 
@@ -131,15 +196,14 @@ function Attempt({ path, coursePath }) {
   const { data, error, receivedAt, retry } = useStudentQuiz(path);
   useEffect(() => { window.scrollTo(0, 0); }, []);
   return <div className="sq-view">
-    <Link className="sq-back" to={coursePath}><ArrowLeft size={16} aria-hidden="true" />Back to course</Link>
+    {data?.status !== "in_progress" && <QuizHeading title={data?.quiz.title} coursePath={coursePath} />}
     {error && <div role="alert" className="sq-error">{error} <button onClick={retry}>Check attempt</button></div>}
     {!data && !error && <div className="learning-card sq-loading" role="status" aria-label="Loading attempt">
       <span /><span /><span />
     </div>}
     {data && <>
-      <h1 dir="auto">{data.quiz.title}</h1>
       {data.status === "in_progress"
-        ? <Viewer attempt={data} receivedAt={receivedAt} coursePath={coursePath} />
+        ? <Viewer path={path} refresh={retry} attempt={data} receivedAt={receivedAt} coursePath={coursePath} />
         : <AttemptMessage status={data.status} reason={data.reason} coursePath={coursePath} />}
     </>}
   </div>;

@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\Instructor\OverviewController;
 use App\Http\Controllers\Api\Instructor\CourseDetailsPricingController;
 use App\Http\Controllers\Api\Instructor\CurriculumBuilderController;
 use App\Http\Controllers\Api\Instructor\CodingProjectsController;
+use App\Http\Controllers\Api\Instructor\StudentsController;
+use App\Http\Controllers\Api\Instructor\ReviewsController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Instructor\ResourcesFilesController;
 
@@ -34,6 +36,10 @@ Route::middleware(['auth:sanctum', 'role:instructor'])
         Route::delete('/courses/{course}', [CourseDetailsPricingController::class, 'destroy']);
         Route::post('/courses/{course}/archive', [CourseDetailsPricingController::class, 'archive']);
         Route::post('/courses/{course}/thumbnail', [CourseDetailsPricingController::class, 'uploadThumbnail']);
+
+        Route::get('/students', [StudentsController::class, 'index']);
+        Route::get('/reviews', [ReviewsController::class, 'index']);
+
 
         Route::get('/courses/{course}/quiz-sources', [AIQuizController::class, 'sources'])->whereNumber('course');
         Route::get('/quizzes', [AIQuizController::class, 'index']);
