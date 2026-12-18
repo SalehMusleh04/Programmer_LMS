@@ -56,7 +56,8 @@ class AIQuizService
             $quiz = $id === null ? new Quiz : $this->owned($owner)->lockForUpdate()->findOrFail($id);
             $source = self::SOURCES[$data['quizzable_type']]::query();
             $this->scopeSource($source, $owner, null);
-            $source->findOrFail($data['quizzable_id']);
+            // Serialize polymorphic quiz attachment with draft source deletion.
+            $source->lockForUpdate()->findOrFail($data['quizzable_id']);
 
             foreach (['available_from', 'available_until'] as $field) {
                 $data[$field] = isset($data[$field]) ? Carbon::parse($data[$field])->utc() : null;
