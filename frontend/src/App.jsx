@@ -13,6 +13,7 @@ import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPrici
 import CurriculumBuilder from "./features/Instructor/pages/CurriculumBuilder";
 import VideoLessons from "./features/Instructor/pages/VideoLessons";
 import CodingProjects from "./features/Instructor/pages/CodingProjects";
+import ResourcesFiles from "./features/Instructor/pages/ResourcesFiles";
 import MainLayout from "./components/layout/MainLayout";
 import Home from "./pages/Home";
 import Courses from "./pages/Courses";
@@ -82,6 +83,7 @@ export default function App() {
           <Route path="courses/:courseId/curriculum" element={<CurriculumBuilder />} />
           <Route path="courses/:courseId/videos" element={<VideoLessons />} />
           <Route path="courses/:courseId/projects" element={<CodingProjects />} />
+          <Route path="courses/:courseId/resources" element={<ResourcesFiles />} />
         </Route>
       </Route>
         <Route

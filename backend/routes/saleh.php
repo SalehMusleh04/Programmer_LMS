@@ -7,6 +7,20 @@ use App\Http\Controllers\Api\Instructor\CourseDetailsPricingController;
 use App\Http\Controllers\Api\Instructor\CurriculumBuilderController;
 use App\Http\Controllers\Api\Instructor\CodingProjectsController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\Instructor\ResourcesFilesController;
+
+Route::middleware(['auth:sanctum','role:instructor'])->prefix('instructor/courses/{course}/resources')->controller(ResourcesFilesController::class)->group(function () {
+    Route::get('/', 'index');
+    Route::post('/', 'save');
+    Route::get('/{resource}', 'show');
+    Route::patch('/{resource}', 'save');
+    Route::delete('/{resource}', 'destroy');
+    Route::get('/{resource}/download', 'download');
+});
+Route::middleware(['auth:sanctum','role:student'])->prefix('courses/{course}/resources')->controller(ResourcesFilesController::class)->group(function () {
+    Route::get('/', 'index');
+    Route::get('/{resource}/download', 'download');
+});
 
 
 Route::middleware(['auth:sanctum', 'role:instructor'])

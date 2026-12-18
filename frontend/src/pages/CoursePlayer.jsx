@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link, useParams } from "react-router-dom";
 import { completeLesson, fetchPlayer } from "../store/progressSlice";
 import "../style/learning.css";
+import ResourcesFiles from "../features/Instructor/pages/ResourcesFiles";
 
 function youtubeId(value) { try { const url = new URL(value); const host = url.hostname.replace(/^www\./, ""); const id = host === "youtu.be" ? url.pathname.slice(1) : url.searchParams.get("v") || url.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1]; return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : ""; } catch { return ""; } }
 
@@ -96,6 +97,7 @@ export default function CoursePlayer() {
         </section>
 
         <aside className="learning-card">
+          <ResourcesFiles student />
           <h2>Course content</h2>
 
           {data.course.sections.map((section) => (

@@ -29,6 +29,14 @@ return [
     */
 
     'disks' => [
+        'course_materials' => [
+            'driver' => 'local',
+            'root' => env('COURSE_MATERIALS_ROOT', PHP_OS_FAMILY === 'Windows'
+                ? dirname(base_path(), 3).'/private/programmer-lms/materials'
+                : storage_path('app/private/materials')),
+            'throw' => true,
+            'max_kb' => (int) env('COURSE_MATERIAL_MAX_KB', 10240),
+        ],
 
         'local' => [
             'driver' => 'local',
