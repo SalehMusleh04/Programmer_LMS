@@ -15,6 +15,7 @@ import { AdminThemeProvider } from "../context/AdminThemeProvider";
 import AdminProtectedRoute from "./AdminProtectedRoute";
 import AdminLogin from "../pages/AdminLogin";
 import AdminLayout from "../layouts/AdminLayout";
+import AdminUsers from "../pages/AdminUsers";
 
 export default function AdminRoutes() {
     return (
@@ -27,6 +28,7 @@ export default function AdminRoutes() {
 
                 <Route element={<AdminProtectedRoute />}>
                     <Route element={<AdminLayout />}>
+                        <Route path="users" element={<AdminUsers />} />
                         <Route
                             index
                             element={

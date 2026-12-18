@@ -34,6 +34,7 @@ export const adminNavigation = [
         items: [
             {
                 id: "users",
+                available: true,
                 label: "Users",
                 path: "/admin/users",
                 icon: Users,
