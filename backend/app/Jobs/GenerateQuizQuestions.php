@@ -11,6 +11,7 @@ use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 use UnexpectedValueException;
@@ -36,6 +37,14 @@ class GenerateQuizQuestions implements ShouldQueue
     {
         $attempt = QuizAttempt::find($this->attemptId);
         if (! $this->current($attempt)) {
+            return;
+        }
+
+        // A worker coming back online must not spend quota or start a timer
+        // for a generation already reported as timed out to the student.
+        if ($attempts->status($attempt) === 'failed') {
+            $this->reject('generation_timeout');
+
             return;
         }
 
@@ -111,6 +120,7 @@ class GenerateQuizQuestions implements ShouldQueue
             'config_snapshot' => $attempt->config_snapshot + ['question_digest' => $digest],
             'status' => 'in_progress', 'started_at' => $start, 'expires_at' => $expires,
         ]);
+        Bus::dispatch((new ExpireQuizAttempt($attempt->id))->delay($expires));
     }
 
     public function failed(?Throwable $exception): void
@@ -129,6 +139,9 @@ class GenerateQuizQuestions implements ShouldQueue
             $attempt->update([
                 'status' => 'failed',
                 'config_snapshot' => $attempt->config_snapshot + ['failure' => $reason],
+            ]);
+            Log::warning('Quiz preparation failed.', [
+                'attempt_id' => $this->attemptId, 'offset' => $this->offset, 'reason' => $reason,
             ]);
         });
     }

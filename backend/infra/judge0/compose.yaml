@@ -1,0 +1,77 @@
+# Only deploy inside the dedicated Linux VM. Judge0 CE requires privileged containers.
+x-judge: &judge
+  image: judge0/judge0:1.13.1
+  privileged: true
+  restart: unless-stopped
+  logging:
+    driver: none
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  environment:
+    POSTGRES_HOST: db
+    POSTGRES_USER: judge0
+    POSTGRES_DB: judge0
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    REDIS_HOST: redis
+    REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+    SECRET_KEY_BASE: ${SECRET_KEY_BASE:?}
+    AUTHN_HEADER: X-Auth-Token
+    AUTHN_TOKEN: ${AUTHN_TOKEN:?}
+    AUTHZ_TOKEN: ${AUTHZ_TOKEN:?}
+    JUDGE0_TELEMETRY_ENABLE: "false"
+    ENABLE_BATCHED_SUBMISSIONS: "true"
+    MAX_SUBMISSION_BATCH_SIZE: "4"
+    ENABLE_WAIT_RESULT: "false"
+    ENABLE_NETWORK: "false"
+    ALLOW_ENABLE_NETWORK: "false"
+    ENABLE_COMPILER_OPTIONS: "false"
+    ENABLE_COMMAND_LINE_ARGUMENTS: "false"
+    ENABLE_ADDITIONAL_FILES: "false"
+    ENABLE_CALLBACKS: "false"
+    ENABLE_SUBMISSION_DELETE: "false"
+    MAX_CPU_TIME_LIMIT: "2"
+    MAX_WALL_TIME_LIMIT: "5"
+    MAX_MEMORY_LIMIT: "256000"
+    MAX_FILE_SIZE: "64"
+    MAX_MAX_FILE_SIZE: "64"
+    COUNT: "2"
+
+services:
+  server:
+    <<: *judge
+    ports:
+      - "127.0.0.1:2358:2358"
+  workers:
+    <<: *judge
+    command: ["./scripts/workers"]
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    volumes:
+      - judge-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: judge0
+      POSTGRES_USER: judge0
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U judge0 -d judge0"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?}
+    command: ["sh", "-c", 'exec docker-entrypoint.sh --appendonly no --requirepass "$$REDISCLI_AUTH"']
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  judge-data:

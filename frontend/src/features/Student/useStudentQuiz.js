@@ -28,12 +28,16 @@ export function useStudentQuiz(path) {
     const controller = new AbortController();
     const { signal } = controller;
     let timer;
+    let interval = 2500;
     async function read() {
       try {
         const { data } = await api.get(path, { signal, timeout: 15000 });
         if (signal.aborted) return;
         setResult({ path, revision, data, receivedAt: Date.now() });
-        if (data.status === "generating") timer = setTimeout(read, 2500);
+        if (data.status === "generating") {
+          timer = setTimeout(read, interval);
+          interval = Math.min(interval + 500, 8000);
+        }
       } catch (error) {
         if (!signal.aborted) setResult({ path, revision, error: quizError(error) });
       }

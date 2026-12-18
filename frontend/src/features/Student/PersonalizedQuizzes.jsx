@@ -75,7 +75,7 @@ function QuizEntry({ quiz, courseId, source, now, refresh }) {
       <div id={"rules-" + quiz.id}>
         <p>You have {remaining} {remaining === 1 ? "attempt" : "attempts"} left. The {quiz.duration_minutes}-minute timer starts when your questions are ready and keeps running if you leave.</p>
         {quiz.available_until && <p>The quiz closes on {dateLabel(quiz.available_until)}, even if you have time left.</p>}
-        <p className="sq-warning">You can view questions only. Answering and submission are unavailable. Starting will use a real attempt.</p>
+        <p className="sq-warning">Starting uses one attempt. Answers save automatically. When time runs out, only saved answers count.</p>
       </div>
       <div className="sq-actions">
         <button className="btn btn-outline" disabled={starting} onClick={() => dialog.current.close()}>Cancel</button>

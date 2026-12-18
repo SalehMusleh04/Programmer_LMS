@@ -1,0 +1,91 @@
+.il-page {
+  --il-ink: var(--teal-dark, #1f5f6c);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  color: var(--s-navy);
+}
+.il-crumb, .il-count { color: #52647b; font-size: 14px; }
+.il-page .page-header p, .il-page small, .il-page .pagination { color: #53657b; }
+.il-page :is(select, button, input) { font: inherit; color: inherit; min-width: 0; }
+.il-page button { cursor: pointer; }
+.il-page button:disabled { cursor: not-allowed; opacity: .5; }
+.il-page :is(.il-tools, .il-summary, .reviews-summary, .review-card, .students-table-wrap, .il-message) {
+  border: 1px solid var(--s-border);
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgb(22 50 79 / 4%);
+}
+.il-tools {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px;
+  font-size: 14px;
+}
+.il-tools label {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  flex: 1 1 146px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.il-tools .il-search { flex: 1.5 1 200px; }
+.il-tools .il-search svg { position: absolute; left: 12px; bottom: 13px; color: #52647b; }
+.il-tools :is(input, select), .il-reset {
+  width: 100%;
+  padding: 0 10px;
+  height: 43px;
+  border: 1px solid #bfced7;
+  border-radius: 9px;
+  background: white;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+}
+.il-tools :is(input, select) { font-size: 14px; font-weight: 400; }
+.il-tools input { padding-left: 36px; }
+.il-tools .il-reset {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--il-ink);
+  border-color: transparent;
+  font-weight: 600;
+}
+.il-reset:hover:enabled { background: var(--s-teal-light); }
+.il-count { margin-bottom: -8px; }
+.il-message { padding: 40px 14px; text-align: center; }
+.il-message button { background: none; border: 0; color: var(--il-ink); text-decoration: underline; }
+.il-page .pagination, .il-page .pagination button { display: flex; justify-content: center; align-items: center; gap: 6px; }
+.il-page .pagination { gap: 16px; font-size: 14px; }
+.il-page .pagination button { border: 1px solid var(--s-border); border-radius: 10px; background: white; min-height: 40px; padding: 0 12px; color: var(--il-ink); }
+.il-page .pagination button:hover:enabled { background: var(--s-teal-light); }
+.il-page .student-cell { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.il-page .student-cell :is(img, .avatar-fallback) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--s-teal-light);
+  color: var(--il-ink);
+  font-weight: 700;
+}
+.il-page .student-cell strong { display: block; font-size: 15px; color: var(--s-navy); }
+.il-page .student-cell small { display: block; font-size: 13px; margin-top: 4px; }
+.il-page progress { width: 100%; height: 8px; overflow: hidden; background: #e4edf1; border: 0; border-radius: 12px; accent-color: var(--s-teal); }
+.il-page progress::-webkit-progress-bar { background: #e4edf1; }
+.il-page progress::-webkit-progress-value { background: var(--s-teal); border-radius: 12px; }
+@media (max-width: 560px) {
+  .il-tools { gap: 12px; padding: 14px; }
+  .il-tools label, .il-tools .il-search { flex-basis: 100%; }
+  .il-tools .il-reset { width: 100%; justify-content: center; background: var(--s-teal-light); }
+  .il-page .pagination { gap: 8px; }
+  .il-page .pagination button { padding-inline: 6px; }
+  .il-crumb { font-size: 12px; }
+}

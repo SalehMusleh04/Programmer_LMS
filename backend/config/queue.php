@@ -15,6 +15,8 @@ return [
 
     'default' => env('QUEUE_CONNECTION', 'database'),
 
+    'listen_on_serve' => env('QUEUE_LISTEN_ON_SERVE', true),
+
     /*
     |--------------------------------------------------------------------------
     | Queue Connections
