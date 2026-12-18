@@ -53,7 +53,7 @@ class AuthController extends Controller
                     'experience_years' => $data['experience_years'],
                     'github_url'       => $data['github_url'] ?? null,
                     'portfolio_url'    => $data['portfolio_url'] ?? null,
-                    'cv_file'          => $request->file('cv_file')->store('cvs', 'public'),
+                    'cv_file'          => $request->file('cv_file')->store('cvs', 'local'), // private: no public URL
                 ]);
             }
             return $user;
