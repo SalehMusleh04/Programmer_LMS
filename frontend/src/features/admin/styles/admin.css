@@ -82,3 +82,21 @@ html:has(.admin-root)::view-transition-new(admin-theme) {
 html:has(.admin-root)::view-transition-new(admin-theme) {
     z-index: 1;
 }
+/* ========================================
+   Brand Logo
+======================================== */
+
+.admin-root .admin-brand-logo {
+    display: block;
+    height: auto;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.admin-root .admin-brand-expanded {
+    width: 160px;
+}
+
+.admin-root .admin-brand-collapsed {
+    width: 44px;
+}
