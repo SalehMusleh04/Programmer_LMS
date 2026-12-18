@@ -30,6 +30,16 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    // ---- avatar_url: full link to the photo, added to every JSON of the user (/me, /login ...) ----
+    protected $appends = ['avatar_url'];
+
+    public function getAvatarUrlAttribute(): ?string
+    {
+        if (! $this->avatar) return null;
+        if (str_starts_with($this->avatar, 'http')) return $this->avatar;
+        return asset('storage/' . $this->avatar);
+    }
+
     protected function casts(): array
     {
         return [
