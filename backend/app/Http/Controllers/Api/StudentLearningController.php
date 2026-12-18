@@ -29,7 +29,7 @@ class StudentLearningController extends Controller
         $course->load([
             'instructor:id,name',
             'category:id,name',
-            'sections.lessons:id,section_id,title,type,duration,order',
+            'sections.lessons:id,section_id,title,type,video_url,duration,order',
         ]);
 
         return $course;
