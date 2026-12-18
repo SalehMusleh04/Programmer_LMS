@@ -3,9 +3,9 @@ import { DropdownMenu } from "radix-ui";
 import { Ellipsis, Eye, Ban, UserCheck } from "lucide-react";
 import { accountAction } from "../../utils/userManagement";
 
-export default function UserActionsMenu({ user, onOpen, onAction }) {
+export default function UserActionsMenu({ user, onOpen, onAction, viewLabel = "View details" }) {
     const container = useAdminPortal();
-    const action = accountAction(user);
+    const action = onAction && accountAction(user);
     return (
         <div onClick={(event) => event.stopPropagation()}>
             <DropdownMenu.Root>
@@ -14,7 +14,7 @@ export default function UserActionsMenu({ user, onOpen, onAction }) {
                 </DropdownMenu.Trigger>
                 <DropdownMenu.Portal container={container}>
                     <DropdownMenu.Content className="athar-user-menu" align="end" sideOffset={6} collisionPadding={12}>
-                        <DropdownMenu.Item className="athar-menu-item" onSelect={() => onOpen(user.id)}><Eye size={16} /> View details</DropdownMenu.Item>
+                        <DropdownMenu.Item className="athar-menu-item" onSelect={() => onOpen(user.id)}><Eye size={16} /> {viewLabel}</DropdownMenu.Item>
                         {action && <DropdownMenu.Item className={`athar-menu-item ${action === "ban" ? "danger" : ""}`} onSelect={() => onAction(user)}>
                             {action === "ban" ? <Ban size={16} /> : <UserCheck size={16} />} {action === "ban" ? "Ban user" : "Unban user"}
                         </DropdownMenu.Item>}

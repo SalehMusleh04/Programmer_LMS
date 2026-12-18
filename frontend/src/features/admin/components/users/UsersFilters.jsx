@@ -4,34 +4,39 @@ import AdminDatePicker from "../ui/AdminDatePicker";
 import { Input } from "../ui/Input";
 import { ROLES, STATUSES } from "../../utils/userManagement";
 
-export default function UsersFilters({ filters, update, reset, invalidDate }) {
+export default function UsersFilters({
+    filters, update, reset, invalidDate, statuses = STATUSES, showRoles = true,
+    searchLabel = "Search users by name, email or phone", searchPlaceholder = "Search users...",
+    dateFrom = "registered_from", dateTo = "registered_to", children,
+    tabOptions = showRoles ? ROLES : [], tabField = "role", showStatusSelect = true,
+}) {
     return (
         <div className="athar-users-filters">
             <div className="athar-filter-line">
-                <div
+                {tabOptions.length > 0 && <div
                     className="athar-role-tabs"
                     role="group"
-                    aria-label="Filter by role"
+                    aria-label={`Filter by ${tabField}`}
                 >
-                    {ROLES.map(([value, label]) => (
+                    {tabOptions.map(([value, label]) => (
                         <button
                             type="button"
                             key={value}
-                            aria-pressed={filters.role === value}
-                            onClick={() => update("role", value)}
+                            aria-pressed={filters[tabField] === value}
+                            onClick={() => update(tabField, value)}
                         >
                             {label}
                         </button>
                     ))}
-                </div>
+                </div>}
                 <div className="athar-search">
                     <Search
                         size={18}
                         aria-hidden="true"
                     />
                     <Input
-                        aria-label="Search users by name, email or phone"
-                        placeholder="Search users..."
+                        aria-label={searchLabel}
+                        placeholder={searchPlaceholder}
                         maxLength={255}
                         value={filters.search}
                         onChange={(event) => update("search", event.target.value)}
@@ -49,22 +54,23 @@ export default function UsersFilters({ filters, update, reset, invalidDate }) {
                 </div>
             </div>
             <div className="athar-filter-line secondary">
-                <div className="athar-filter-field athar-status-field">
+                {showStatusSelect && <div className="athar-filter-field athar-status-field">
                     <span>Status</span>
                     <AdminSelect
                         label="Status"
                         value={filters.status}
-                        options={STATUSES}
+                        options={statuses}
                         onChange={(value) => update("status", value)}
                     />
-                </div>
+                </div>}
+                {children}
                 <div className="athar-date-filters">
                     <div className="athar-filter-field">
                         <span>From (UTC)</span>
                         <AdminDatePicker
                             label="From (UTC)"
-                            value={filters.registered_from}
-                            onChange={(value) => update("registered_from", value)}
+                            value={filters[dateFrom]}
+                            onChange={(value) => update(dateFrom, value)}
                             invalid={!!invalidDate}
                             describedBy={invalidDate ? "athar-date-error" : undefined}
                         />
@@ -73,8 +79,8 @@ export default function UsersFilters({ filters, update, reset, invalidDate }) {
                         <span>To (UTC)</span>
                         <AdminDatePicker
                             label="To (UTC)"
-                            value={filters.registered_to}
-                            onChange={(value) => update("registered_to", value)}
+                            value={filters[dateTo]}
+                            onChange={(value) => update(dateTo, value)}
                             invalid={!!invalidDate}
                             describedBy={invalidDate ? "athar-date-error" : undefined}
                         />

@@ -25,9 +25,9 @@ class UserCsvExport
                 foreach ($users as $user) {
                     fputcsv($output, [
                         $user->id,
-                        $this->safeText($user->name),
-                        $this->safeText($user->role),
-                        $this->safeText($user->status),
+                        CsvCellSanitizer::text($user->name),
+                        CsvCellSanitizer::text($user->role),
+                        CsvCellSanitizer::text($user->status),
                         $user->created_at?->toDateString(),
                     ], ',', '"', '');
                 }
@@ -39,16 +39,5 @@ class UserCsvExport
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);
-    }
-
-    private function safeText(string $value): string
-    {
-        // Flatten control characters and neutralize spreadsheet formula prefixes.
-        $value = preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $value) ?? '';
-        if (preg_match('/^[\s\p{Z}\p{Cf}]*[=+@\-＝＋＠－]/u', $value)) {
-            return "'".$value;
-        }
-
-        return $value;
     }
 }

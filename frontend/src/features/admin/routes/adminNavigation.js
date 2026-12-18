@@ -44,6 +44,7 @@ export const adminNavigation = [
                 label: "Instructor Applications",
                 path: "/admin/instructor-applications",
                 icon: ClipboardCheck,
+                available: true,
             },
             {
                 id: "instructors",

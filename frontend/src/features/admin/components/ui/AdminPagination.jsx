@@ -2,19 +2,19 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import AdminSelect from "./AdminSelect";
 import { Button } from "./Button";
 
-export default function AdminPagination({ meta, onPage, onPageSize }) {
+export default function AdminPagination({ meta, onPage, onPageSize, label = "Users" }) {
     if (!meta) return null;
     const { current_page: page, last_page: lastPage, per_page: size, total, from, to } = meta;
     return (
         <nav
             className="athar-pagination"
-            aria-label="Users pagination"
+            aria-label={`${label} pagination`}
         >
             <span aria-live="polite">
-                Showing {from ?? 0}–{to ?? 0} of {total} users
+                Showing {from ?? 0}–{to ?? 0} of {total} {label.toLowerCase()}
             </span>
             <div className="athar-pagination-controls">
-                <div className="athar-page-size">
+                {onPageSize && <div className="athar-page-size">
                     <span>Rows per page</span>
                     <AdminSelect
                         label="Rows per page"
@@ -22,7 +22,7 @@ export default function AdminPagination({ meta, onPage, onPageSize }) {
                         options={[10, 15, 25, 50, 100].map((number) => [number, String(number)])}
                         onChange={(value) => onPageSize(Number(value))}
                     />
-                </div>
+                </div>}
                 <Button
                     variant="outline"
                     size="icon"
