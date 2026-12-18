@@ -17,6 +17,10 @@ use App\Http\Controllers\Api\StudentAIQuizController;
 use App\Http\Controllers\Api\CertificateController;
 use App\Http\Controllers\Api\InstructorApplicationController;
 
+if (is_file(__DIR__.'/admin.php')) {
+    require __DIR__.'/admin.php';
+}
+
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login',    [AuthController::class, 'login'])->middleware('throttle:5,1');
 Route::post('/admin/login', [AuthController::class, 'adminLogin'])->middleware('throttle:5,1');

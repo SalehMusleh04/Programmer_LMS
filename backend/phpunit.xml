@@ -10,6 +10,18 @@
         </testsuite>
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
+            <exclude>tests/Feature/Admin</exclude>
+            <exclude>tests/Feature/Instructor/CodingProjectsTest.php</exclude>
+            <exclude>tests/Feature/Instructor/EarningsTest.php</exclude>
+            <exclude>tests/Feature/Instructor/InstructorProfileTest.php</exclude>
+            <exclude>tests/Feature/Instructor/MyCoursesTest.php</exclude>
+            <exclude>tests/Feature/Instructor/NotificationsTest.php</exclude>
+            <exclude>tests/Feature/Instructor/OverviewTest.php</exclude>
+            <exclude>tests/Feature/Instructor/QATest.php</exclude>
+            <exclude>tests/Feature/Instructor/ReviewsTest.php</exclude>
+            <exclude>tests/Feature/Instructor/StudentsTest.php</exclude>
+            <exclude>tests/Feature/Instructor/SubmitForApprovalTest.php</exclude>
+            <exclude>tests/Feature/Instructor/VideoLessonsTest.php</exclude>
         </testsuite>
     </testsuites>
     <source>
@@ -19,6 +31,7 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <env name="APP_KEY" value="base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

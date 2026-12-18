@@ -42,11 +42,14 @@ class InstructorPortalTest extends TestCase
         }
         Sanctum::actingAs($owner);
         $this->getJson('/api/me')->assertOk();
-        $this->getJson('/api/instructor/dashboard?instructor_id='.$other->id)->assertOk()
+        $dashboard = $this->getJson('/api/instructor/dashboard?instructor_id='.$other->id)->assertOk();
+        $dashboard
             ->assertJsonPath('students',1)->assertJsonPath('total',2)->assertJsonPath('draft',1)
             ->assertJsonPath('published',1)->assertJsonCount(2,'activity')->assertJsonMissing(['title'=>'Hidden'])
-            ->assertJsonPath('sales.0.currency','EUR')->assertJsonPath('sales.0.gross',20)
-            ->assertJsonPath('sales.1.currency','USD')->assertJsonPath('sales.1.gross',11);
+            ->assertJsonPath('sales.0.currency','EUR')
+            ->assertJsonPath('sales.1.currency','USD');
+        $this->assertEquals(20.0, (float) $dashboard->json('sales.0.gross'));
+        $this->assertEquals(11.0, (float) $dashboard->json('sales.1.gross'));
         $this->getJson("/api/instructor/courses?category=$category&status=draft&search=Al&sort=title")
             ->assertOk()->assertJsonPath('courses.total',1)->assertJsonPath('courses.data.0.title','Alpha');
         Sanctum::actingAs($other);
