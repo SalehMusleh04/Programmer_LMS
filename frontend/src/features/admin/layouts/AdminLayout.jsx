@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
 
+import AdminHeader from "../components/AdminHeader";
 import AdminSidebar from "../components/AdminSidebar";
+
+import useAdminLogout from "../hooks/useAdminLogout";
 
 import "../styles/admin-layout.css";
 
@@ -17,6 +20,8 @@ function getInitialSidebarState() {
 
 export default function AdminLayout() {
     const [collapsed, setCollapsed] = useState(getInitialSidebarState);
+
+    const { handleLogout, isLoggingOut } = useAdminLogout();
 
     function toggleSidebar() {
         const nextCollapsed = !collapsed;
@@ -35,9 +40,17 @@ export default function AdminLayout() {
             className="admin-layout"
             data-collapsed={collapsed}
         >
+            <AdminHeader
+                collapsed={collapsed}
+                onLogout={handleLogout}
+                isLoggingOut={isLoggingOut}
+            />
+
             <AdminSidebar
                 collapsed={collapsed}
                 onToggle={toggleSidebar}
+                onLogout={handleLogout}
+                isLoggingOut={isLoggingOut}
             />
 
             <main

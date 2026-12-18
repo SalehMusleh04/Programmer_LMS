@@ -12,7 +12,6 @@ import "../styles/tailwind.css";
 import "../styles/admin.css";
 
 import { AdminThemeProvider } from "../context/AdminThemeProvider";
-import ThemeToggle from "../components/ThemeToggle";
 import AdminProtectedRoute from "./AdminProtectedRoute";
 import AdminLogin from "../pages/AdminLogin";
 import AdminLayout from "../layouts/AdminLayout";
@@ -36,8 +35,6 @@ export default function AdminRoutes() {
                                         <h1 className="adm:text-[28px] adm:font-bold">
                                             Admin Dashboard
                                         </h1>
-
-                                        <ThemeToggle />
                                     </div>
                                 </div>
                             }

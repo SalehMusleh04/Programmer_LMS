@@ -1,12 +1,9 @@
-import { useState } from "react";
-import { useDispatch } from "react-redux";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 
 import { PanelLeftClose, PanelLeftOpen, LoaderCircle } from "lucide-react";
 
 import { motion, useReducedMotion } from "motion/react";
 
-import { logout } from "../../../store/authSlice";
 import { adminNavigation } from "../routes/adminNavigation";
 
 const sidebarVariants = {
@@ -57,34 +54,15 @@ const itemVariants = {
     },
 };
 
-export default function AdminSidebar({ collapsed = false, onToggle }) {
-    const dispatch = useDispatch();
-    const navigate = useNavigate();
+export default function AdminSidebar({
+    collapsed = false,
+    onToggle,
+    onLogout,
+    isLoggingOut = false,
+}) {
     const reducedMotion = useReducedMotion();
 
-    const [isLoggingOut, setIsLoggingOut] = useState(false);
-
     const overviewGroup = adminNavigation.find((group) => group.id === "overview");
-
-    async function handleLogout() {
-        if (isLoggingOut) return;
-
-        setIsLoggingOut(true);
-
-        try {
-            await dispatch(logout()).unwrap();
-        } catch {
-            window.alert(
-                "You have been signed out locally, but server logout could not be confirmed.",
-            );
-        } finally {
-            setIsLoggingOut(false);
-
-            navigate("/admin/login", {
-                replace: true,
-            });
-        }
-    }
 
     function renderNavigationItem(item) {
         const Icon = item.action === "logout" && isLoggingOut ? LoaderCircle : item.icon;
@@ -116,7 +94,7 @@ export default function AdminSidebar({ collapsed = false, onToggle }) {
                 <button
                     type="button"
                     className="admin-nav-item admin-nav-logout"
-                    onClick={handleLogout}
+                    onClick={onLogout}
                     disabled={isLoggingOut}
                     aria-label={isLoggingOut ? "Signing out" : item.label}
                     aria-busy={isLoggingOut}
@@ -156,9 +134,9 @@ export default function AdminSidebar({ collapsed = false, onToggle }) {
     return (
         <motion.aside
             className="admin-sidebar"
-            variants={sidebarVariants}
+            variants={reducedMotion ? undefined : sidebarVariants}
             initial={reducedMotion ? false : "hidden"}
-            animate="visible"
+            animate={reducedMotion ? undefined : "visible"}
         >
             <div className="admin-sidebar-toolbar">
                 {!collapsed && <h2 className="admin-nav-group-label">{overviewGroup?.label}</h2>}
@@ -190,13 +168,13 @@ export default function AdminSidebar({ collapsed = false, onToggle }) {
                 id="admin-sidebar-navigation"
                 className="admin-sidebar-nav"
                 aria-label="Admin navigation"
-                variants={navigationVariants}
+                variants={reducedMotion ? undefined : navigationVariants}
             >
                 {adminNavigation.map((group) => (
                     <motion.div
                         key={group.id}
                         className="admin-nav-group"
-                        variants={groupVariants}
+                        variants={reducedMotion ? undefined : groupVariants}
                     >
                         {!collapsed && group.id !== "overview" && (
                             <h2 className="admin-nav-group-label">{group.label}</h2>
@@ -206,7 +184,7 @@ export default function AdminSidebar({ collapsed = false, onToggle }) {
                             <motion.div
                                 key={item.id}
                                 className="admin-nav-item-wrapper"
-                                variants={itemVariants}
+                                variants={reducedMotion ? undefined : itemVariants}
                             >
                                 {renderNavigationItem(item)}
                             </motion.div>

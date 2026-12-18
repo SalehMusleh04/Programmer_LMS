@@ -332,3 +332,92 @@
         animation: none;
     }
 }
+/* ========================================
+   Admin Header Layout
+======================================== */
+
+.admin-root .admin-layout {
+    grid-template-rows: auto 1fr;
+}
+
+.admin-root .admin-header {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+
+    align-items: center;
+    min-width: 0;
+
+    position: relative;
+    z-index: 30;
+}
+
+/* ========================================
+   Brand Box
+======================================== */
+
+.admin-root .admin-header-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    height: 48px;
+    min-width: 0;
+
+    padding: 6px 12px;
+    border-radius: var(--adm-radius-md);
+
+    background: var(--adm-surface);
+    overflow: hidden;
+}
+
+.admin-root .admin-header-brand .admin-brand-logo {
+    display: block;
+
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+
+    object-fit: contain;
+}
+
+.admin-root .admin-header-brand .admin-brand-expanded {
+    max-width: 160px;
+}
+
+.admin-root .admin-header-brand .admin-brand-collapsed {
+    max-width: 32px;
+}
+
+/* ========================================
+   Header Actions
+======================================== */
+
+.admin-root .admin-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+
+    min-width: 0;
+}
+
+.admin-root .admin-header-theme {
+    display: grid;
+    place-items: center;
+
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+
+    border-radius: var(--adm-radius-md);
+    background: var(--adm-surface);
+}
+
+/* ========================================
+   Sidebar Height Adjustment
+======================================== */
+
+.admin-root .admin-sidebar {
+    max-height: calc(100dvh - var(--admin-layout-gutter) * 2 - 48px - var(--admin-layout-gap));
+}
