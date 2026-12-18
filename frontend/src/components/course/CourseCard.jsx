@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import StarRating from "./StarRating";
 import "../../style/course-card.css";
+import BuyButton from "../course/BuyButton";
 
 export default function CourseCard({ course }) {
   return (
@@ -37,6 +38,10 @@ export default function CourseCard({ course }) {
             {course.is_free ? "Free" : `$${course.price}`}
           </span>
         </div>
+
+
+        
+
       </div>
     </article>
   );
