@@ -3,6 +3,7 @@ import { Outlet } from "react-router-dom";
 
 import AdminHeader from "../components/AdminHeader";
 import AdminSidebar from "../components/AdminSidebar";
+import AdminBreadcrumbs from "../components/AdminBreadcrumbs";
 
 import useAdminLogout from "../hooks/useAdminLogout";
 
@@ -57,6 +58,8 @@ export default function AdminLayout() {
                 id="admin-main-content"
                 className="admin-main-content"
             >
+                <AdminBreadcrumbs />
+
                 <Outlet />
             </main>
         </div>
