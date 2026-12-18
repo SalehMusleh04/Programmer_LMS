@@ -19,7 +19,7 @@ import Courses from "./pages/Courses";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentFailed from "./pages/PaymentFailed";
 import InstructorPage from "./pages/InstructorPage";
-
+import Profile from "./pages/Profile";
 import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPricing";
 
 
@@ -29,6 +29,8 @@ const CourseDetails = lazy(() => import("./pages/CourseDetails"));
 const StudentCourses = lazy(() => import("./pages/StudentCourses"));
 const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));
 const StudentQuiz = lazy(() => import("./pages/StudentQuiz"));
+const AdminRoutes = lazy(() => import("./features/admin/routes/AdminRoutes"));
+
 export default function App() {
   const dispatch = useDispatch();
   const { token, user } = useSelector((state) => state.auth);
@@ -55,10 +57,10 @@ export default function App() {
     <Route path="/courses/:courseId/quizzes/:quizId" element={<Suspense fallback={<p className="state-msg">Loading...</p>}><StudentQuiz /></Suspense>} />
     <Route path="/payment/success" element={<PaymentSuccess />} />
 <Route path="/payment/failed" element={<PaymentFailed />} />
+<Route path="/profile" element={<Profile />} />
 
   </Route>
 </Route>
-      <Route path="/admin/login" element={<Login isAdmin />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/pending" element={<Pending />} />
@@ -74,9 +76,14 @@ export default function App() {
           <Route path="courses/:courseId/projects" element={<CodingProjects />} />
         </Route>
       </Route>
-      <Route element={<ProtectedRoute roles={["admin"]} />}>
-        <Route path="/admin" element={<h1>Admin Dashboard</h1>} />
-      </Route>
+        <Route
+            path="/admin/*"
+            element={
+                <Suspense fallback={<p>Loading...</p>}>
+                    <AdminRoutes />
+                </Suspense>
+            }
+        />
     </Routes>
   );
 }
