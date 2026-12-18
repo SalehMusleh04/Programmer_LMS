@@ -10,7 +10,7 @@ use App\Http\Controllers\Api\StripeWebhookController;
 use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\InstructorController;
-
+use App\Http\Controllers\Api\ProfileController;
 
 
 Route::post('/register', [AuthController::class, 'register']);
@@ -57,7 +57,12 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
     Route::post('/{type}/{id}/reviews', [ReviewController::class, 'store'])
     ->whereIn('type', ['courses', 'instructors'])
     ->whereNumber('id');
-Route::delete('/reviews/{review}', [ReviewController::class, 'destroy']);
+    Route::delete('/reviews/{review}', [ReviewController::class, 'destroy']);
+
+    Route::get('/profile',           [ProfileController::class, 'show']);
+    Route::post('/profile',          [ProfileController::class, 'update']);
+    Route::put('/profile/password',  [ProfileController::class, 'updatePassword']);
+    Route::get('/profile/payments',  [ProfileController::class, 'payments']);
 });
 
 require __DIR__.'/raghad.php';
