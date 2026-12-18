@@ -1,0 +1,67 @@
+/* ---------- header ---------- */
+.profile-hero {
+  display: flex; align-items: center; gap: 24px; padding: 32px 36px;
+  background: var(--gradient); border: 3px solid var(--navy); border-radius: 30px; color: var(--white);
+}
+.profile-avatar {
+  display: grid; place-items: center; flex-shrink: 0; width: 110px; height: 110px; overflow: hidden;
+  border-radius: 50%; border: 4px solid var(--white); background: var(--peach);
+  color: var(--navy); font-size: 44px; font-weight: 700; box-shadow: 0 12px 30px rgba(22, 50, 79, 0.2);
+}
+.profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.profile-avatar.small { width: 64px; height: 64px; font-size: 26px; border-width: 3px; box-shadow: none; border-color: var(--teal-light); }
+.profile-hero-info { flex: 1; }
+.profile-hero-info h1 { margin: 0; font-size: 32px; font-weight: 600; }
+.profile-hero-info p { margin: 4px 0; opacity: 0.95; }
+.profile-hero-info small { opacity: 0.85; }
+
+/* ---------- stats ---------- */
+.profile-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 20px; }
+.profile-stats div {
+  display: flex; flex-direction: column; align-items: center; padding: 18px;
+  background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.profile-stats strong { font-size: 28px; color: var(--navy); }
+.profile-stats span { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+/* ---------- card + tabs ---------- */
+.profile-card { margin-top: 24px; padding: 8px 28px 28px; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); }
+.profile-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 24px; overflow-x: auto; }
+.profile-tabs button {
+  padding: 16px 18px; border: none; border-bottom: 3px solid transparent; background: none;
+  font: inherit; font-size: 14px; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap;
+}
+.profile-tabs button.active { color: var(--teal); border-bottom-color: var(--teal); }
+
+/* ---------- forms ---------- */
+.profile-form { display: flex; flex-direction: column; gap: 14px; max-width: 520px; }
+.profile-form label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; color: var(--navy); }
+.profile-form input, .profile-form textarea {
+  padding: 11px 14px; border: 1px solid var(--border); border-radius: 12px;
+  font: inherit; font-size: 14px; color: var(--navy); background: var(--bg); outline: none; resize: vertical;
+}
+.profile-form input:focus, .profile-form textarea:focus { border-color: var(--teal); background: var(--white); }
+.profile-form input:disabled { color: var(--muted); cursor: not-allowed; }
+.profile-form > .btn { align-self: flex-start; }
+.avatar-row { display: flex; align-items: center; gap: 14px; }
+.avatar-row label.btn { flex-direction: row; cursor: pointer; }
+.field-error { margin-top: -8px; color: #b91c1c; font-size: 13px; }
+.hint { color: var(--muted); font-size: 13px; }
+.form-success { margin: 0; padding: 10px 12px; border-radius: 10px; background: #dcfce7; color: #15803d; font-size: 14px; }
+
+/* ---------- payments ---------- */
+.payments-table-wrap { overflow-x: auto; }
+.payments-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.payments-table th { padding: 10px 12px; text-align: left; color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--border); }
+.payments-table td { padding: 14px 12px; border-bottom: 1px solid var(--border); color: var(--navy); }
+.payments-table td a:hover { color: var(--teal); }
+.status-tag { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; text-transform: capitalize; }
+.status-tag.paid { background: #dcfce7; color: #15803d; }
+.status-tag.pending { background: #fef9c3; color: #a16207; }
+.status-tag.failed { background: #fee2e2; color: #b91c1c; }
+
+@media (max-width: 760px) {
+  .profile-hero { flex-direction: column; text-align: center; padding: 28px 20px; }
+  .profile-stats { grid-template-columns: repeat(2, 1fr); }
+  .profile-card { padding: 4px 18px 20px; }
+}

@@ -37,7 +37,9 @@ export default function Navbar() {
           {user ? (
             <>
               <Link to="/profile" className="navbar-user">
-                <span className="avatar">{user.name?.[0]?.toUpperCase()}</span>
+                <span className="avatar">
+  {user.avatar_url ? <img src={user.avatar_url} alt="" /> : user.name?.[0]?.toUpperCase()}
+</span>
                 {user.name}
               </Link>
               <button className="btn btn-outline btn-sm" onClick={handleLogout}>Logout</button>

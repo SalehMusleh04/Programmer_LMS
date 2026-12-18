@@ -46,6 +46,23 @@ class StudentLearningController extends Controller
             ->get();
     }
 
+    public function analytics(Request $request)
+    {
+        $enrollments = Enrollment::where('user_id', $request->user()->id)->get();
+        $total = $enrollments->count();
+
+        return response()->json([
+            'enrolled_courses' => $total,
+            'completed_courses' => $enrollments->whereNotNull('completed_at')->count(),
+            'in_progress_courses' => $enrollments->whereNull('completed_at')->count(),
+            'average_progress' => $total ? (int) round($enrollments->avg('progress_percent')) : 0,
+            'completed_lessons' => LessonProgress::where('user_id', $request->user()->id)
+                ->where('is_completed', true)
+                ->whereHas('lesson.section', fn ($query) => $query->whereIn('course_id', $enrollments->pluck('course_id')))
+                ->count(),
+        ]);
+    }
+
     private function quizzes(Course $course)
     {
         $sectionIds = $course->sections()->pluck('id');
@@ -209,6 +226,8 @@ class StudentLearningController extends Controller
             'id' => $quiz->id,
             'title' => $quiz->title,
             'pass_score' => $quiz->pass_score,
+            'attempts' => $quiz->attempts()->where('user_id', $request->user()->id)
+                ->latest('id')->get(['id', 'score', 'passed', 'submitted_at']),
             'questions' => $quiz->questions->map(fn ($question) => [
                 'id' => $question->id,
                 'question_text' => $question->question_text,
@@ -274,6 +293,7 @@ class StudentLearningController extends Controller
                 'score' => $score,
                 'passed' => $attempt->passed,
                 'pass_score' => $quiz->pass_score,
+                'attempt' => $attempt->only(['id', 'score', 'passed', 'submitted_at']),
             ]);
         });
     }

@@ -14,12 +14,19 @@ import Home from "./pages/Home";
 import Courses from "./pages/Courses";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentFailed from "./pages/PaymentFailed";
+import InstructorPage from "./pages/InstructorPage";
+import Profile from "./pages/Profile";
+import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPricing";
+
+
+
 
 const CourseDetails = lazy(() => import("./pages/CourseDetails"));
 const StudentCourses = lazy(() => import("./pages/StudentCourses"));
 const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));
 const StudentQuiz = lazy(() => import("./pages/StudentQuiz"));
 const AIQuiz = lazy(() => import("./features/Instructor/pages/AIQuiz"));
+const AdminRoutes = lazy(() => import("./features/admin/routes/AdminRoutes"));
 
 export default function App() {
   const dispatch = useDispatch();
@@ -43,6 +50,7 @@ export default function App() {
           }
         />
 
+        <Route path="/instructors/:id" element={<InstructorPage />} />
         <Route path="/" element={<Home />} />
 
         {/* student pages جوّا الـ layout كمان */}
@@ -73,9 +81,9 @@ export default function App() {
           />
           <Route path="/payment/success" element={<PaymentSuccess />} />
           <Route path="/payment/failed" element={<PaymentFailed />} />
+          <Route path="/profile" element={<Profile />} />
         </Route>
       </Route>
-      <Route path="/admin/login" element={<Login isAdmin />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/pending" element={<Pending />} />
@@ -89,11 +97,18 @@ export default function App() {
               <AIQuiz />
             </Suspense>
           } />
+          <Route path="courses/new" element={<CourseDetailsPricing />} />
+          <Route path="courses/:courseId/edit" element={<CourseDetailsPricing />} />
         </Route>
       </Route>
-      <Route element={<ProtectedRoute roles={["admin"]} />}>
-        <Route path="/admin" element={<h1>Admin Dashboard</h1>} />
-      </Route>
+        <Route
+            path="/admin/*"
+            element={
+                <Suspense fallback={<p>Loading...</p>}>
+                    <AdminRoutes />
+                </Suspense>
+            }
+        />
     </Routes>
   );
 }

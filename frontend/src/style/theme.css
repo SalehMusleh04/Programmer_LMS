@@ -116,6 +116,9 @@ a { color: inherit; text-decoration: none; }
 .stars { color: #d6dde5; letter-spacing: 1px; }
 .stars .on { color: var(--yellow); }
 
+.avatar { overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+
 @media (max-width: 860px) {
   .navbar { border-radius: 20px; }
   .navbar-burger { display: block; }

@@ -9,6 +9,8 @@ Route::get('/courses/{course}', [
 ]);
 
 Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
+    Route::get('/my-courses/analytics', [StudentLearningController::class, 'analytics']);
+
     Route::get('/my-courses', [
         StudentLearningController::class,
         'index',
