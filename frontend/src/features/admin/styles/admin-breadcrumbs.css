@@ -1,0 +1,107 @@
+/* ========================================
+   Admin Breadcrumbs
+======================================== */
+
+.admin-root .admin-breadcrumbs {
+    min-width: 0;
+    margin-bottom: 12px;
+}
+
+.admin-root .admin-breadcrumb-list {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 8px;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.admin-root .admin-breadcrumb-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    min-width: 0;
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* ========================================
+   Breadcrumb Links
+======================================== */
+
+.admin-root .admin-breadcrumb-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    min-width: 0;
+
+    color: var(--adm-muted);
+    text-decoration: none;
+
+    transition: color 150ms ease;
+}
+
+.admin-root .admin-breadcrumb-link:hover {
+    color: var(--adm-foreground);
+}
+
+.admin-root .admin-breadcrumb-link:focus-visible {
+    outline: 2px solid var(--adm-primary);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+/* ========================================
+   Separator & Current Page
+======================================== */
+
+.admin-root .admin-breadcrumb-separator {
+    flex-shrink: 0;
+    color: var(--adm-muted);
+    opacity: 0.6;
+}
+
+.admin-root .admin-breadcrumb-current {
+    min-width: 0;
+
+    color: var(--adm-foreground);
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
+}
+
+/* ========================================
+   Responsive Design
+======================================== */
+
+@media (max-width: 767px) {
+    .admin-root .admin-breadcrumbs {
+        margin-bottom: 8px;
+    }
+
+    .admin-root .admin-breadcrumb-list,
+    .admin-root .admin-breadcrumb-item {
+        gap: 6px;
+    }
+
+    .admin-root .admin-breadcrumb-item {
+        font-size: 11px;
+    }
+}
+
+/* ========================================
+   Reduced Motion
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-root .admin-breadcrumb-link {
+        transition: none;
+    }
+}
