@@ -27,6 +27,14 @@ export function getQuiz(id, signal) {
   return api.get(root + "/" + id, { signal }).then(dataOf);
 }
 
+export function getBlueprint(id, signal) {
+  return api.get(root + "/" + id + "/blueprint", { signal }).then(dataOf);
+}
+
+export function generateBlueprint(id, regenerate) {
+  return api.post(root + "/" + id + "/blueprint", { regenerate }, { timeout: 60000 }).then(dataOf);
+}
+
 export function saveQuiz(id, config) {
   return (id ? api.put(root + "/" + id, config) : api.post(root, config)).then(dataOf);
 }

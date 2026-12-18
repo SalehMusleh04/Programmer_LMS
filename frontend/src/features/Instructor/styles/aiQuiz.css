@@ -135,6 +135,40 @@
 .q-skeleton { padding: 26px 18px; }
 .q-skeleton span { display: block; width: 90%; height: 20px; background: #e5edf2; border-radius: 6px; margin-block: 15px; }
 .q-skeleton span:nth-child(2) { width: 75%; }
+.q-plan { display: grid; gap: 14px; margin-bottom: 24px; container-type: inline-size; }
+.q-plan-header, .q-plan-title { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.q-plan-header { justify-content: space-between; }
+.q-plan-title { margin-bottom: 6px; }
+.q-plan .q-section-title, .q-plan .q-alert { margin: 0; }
+.q-plan-header .q-btn[aria-label] { width: 44px; padding: 0; }
+.q-plan .q-status { background: var(--teal-light); color: var(--teal-dark); }
+.q-plan .q-status[data-status="ready"] { background: #e1f5ef; color: #176955; }
+.q-plan :is(.q-status[data-status="stale"], .q-status[data-status="missing_content"], .q-plan-warning) {
+  color: #83420e; background: var(--peach-light);
+}
+.quiz-workspace .q-plan-warning { padding: 10px 14px; border-radius: 9px; }
+.q-objectives { border-top: 1px solid var(--border); }
+.q-objectives summary { cursor: pointer; padding-top: 14px; color: var(--teal-dark); font-weight: 600; }
+.q-objectives .q-page { padding: 12px 0 0; gap: 6px; flex-wrap: wrap; }
+.q-objectives ol { padding: 0; margin: 14px 0 0; }
+.q-objectives li {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr) 160px 90px; align-items: baseline;
+  padding: 16px 0; border-top: 1px solid var(--border); gap: 14px;
+}
+.q-objectives li:last-child { padding-bottom: 0; }
+.q-slot-number {
+  display: grid; place-items: center; width: 32px; height: 32px; background: var(--teal-light);
+  border-radius: 8px; color: var(--teal-dark); font-weight: 600;
+}
+.q-objectives p { margin-top: 4px; }
+.q-objectives small { display: block; margin-top: 6px; color: #596c80; }
+.q-slot-type, .q-slot-marks { font-size: 13px; }
+.q-slot-marks { color: var(--teal-dark); text-align: right; }
+@container (max-width: 650px) {
+  .q-objectives li { grid-template-columns: auto 1fr auto; gap: 10px; }
+  .q-objectives li > div { grid-row: 2; grid-column: 1 / -1; }
+  .q-plan-header .q-actions { flex-shrink: 1; }
+}
 @media (max-width: 960px) {
   .q-columns { grid-template-columns: minmax(0, 1fr); }
   .q-preview { position: static; }
