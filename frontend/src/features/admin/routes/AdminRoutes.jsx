@@ -13,23 +13,34 @@ import "../styles/admin.css";
 
 import { AdminThemeProvider } from "../context/AdminThemeProvider";
 import ThemeToggle from "../components/ThemeToggle";
+import AdminProtectedRoute from "./AdminProtectedRoute";
+import AdminLogin from "../pages/AdminLogin";
 
 export default function AdminRoutes() {
     return (
         <AdminThemeProvider>
             <Routes>
                 <Route
-                    index
-                    element={
-                        <div className="adm:p-8">
-                            <div className="adm:flex adm:items-center adm:justify-between">
-                                <h1 className="adm:text-[28px] adm:font-bold">Admin Dashboard</h1>
-
-                                <ThemeToggle />
-                            </div>
-                        </div>
-                    }
+                    path="login"
+                    element={<AdminLogin />}
                 />
+
+                <Route element={<AdminProtectedRoute />}>
+                    <Route
+                        index
+                        element={
+                            <div className="adm:p-8">
+                                <div className="adm:flex adm:items-center adm:justify-between">
+                                    <h1 className="adm:text-[28px] adm:font-bold">
+                                        Admin Dashboard
+                                    </h1>
+
+                                    <ThemeToggle />
+                                </div>
+                            </div>
+                        }
+                    />
+                </Route>
             </Routes>
         </AdminThemeProvider>
     );

@@ -14,6 +14,7 @@
     --adm-foreground: #040406;
     --adm-muted: #384649;
     --adm-border: #b8b8b8;
+    --adm-input-border: #E0E2E8;
 
     /* Semantic colors */
     --adm-success: #16a34a;
@@ -64,6 +65,7 @@
     --adm-foreground: #f5f6fd;
     --adm-muted: #b8b8b8;
     --adm-border: #454552;
+    --adm-input-border: #3D3D49;
 
     color-scheme: dark;
 }
