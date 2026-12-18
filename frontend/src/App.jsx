@@ -125,14 +125,8 @@ export default function App() {
             }
           />
           <Route path="courses/new" element={<CourseDetailsPricing />} />
-          <Route
-            path="courses/:courseId/edit"
-            element={<CourseDetailsPricing />}
-          />
-          <Route
-            path="courses/:courseId/curriculum"
-            element={<CurriculumBuilder />}
-          />
+          <Route path="courses/:courseId/edit" element={<CourseDetailsPricing />} />
+          <Route path="courses/:courseId/curriculum" element={<CurriculumBuilder />} />
           <Route path="courses/:courseId/videos" element={<VideoLessons />} />
           <Route
             path="courses/:courseId/projects"
