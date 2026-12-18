@@ -2,6 +2,7 @@
 
 namespace App\Services\Admin;
 
+use App\Models\Review;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -38,6 +39,14 @@ class UserQuery
 
         if (!empty($filters['role'])) {
             $query->where('role', $filters['role']);
+        }
+
+        if (($filters['role'] ?? null) === 'instructor' && isset($filters['min_rating'])) {
+            $query->whereIn('id', Review::query()
+                ->select('reviewable_id')
+                ->where('reviewable_type', (new User)->getMorphClass())
+                ->groupBy('reviewable_id')
+                ->havingRaw('AVG(rating) >= ?', [$filters['min_rating']]));
         }
 
         if (!empty($filters['status'])) {

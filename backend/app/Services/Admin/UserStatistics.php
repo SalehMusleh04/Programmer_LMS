@@ -7,9 +7,10 @@ use Illuminate\Support\Carbon;
 
 class UserStatistics
 {
-    public function get(): array
+    public function get(?string $role = null): array
     {
-        $counts = User::query()
+        $users = User::query()->when($role, fn ($query) => $query->where('role', $role));
+        $counts = (clone $users)
             ->selectRaw('status, COUNT(*) AS total')
             ->groupBy('status')
             ->pluck('total', 'status');
@@ -17,7 +18,7 @@ class UserStatistics
         // The application stores dates in UTC. Include today and the previous 29 days.
         $today = Carbon::today('UTC');
         $start = $today->copy()->subDays(29);
-        $registrations = User::query()
+        $registrations = $users
             ->where('created_at', '>=', $start)
             ->where('created_at', '<', $today->copy()->addDay())
             ->selectRaw('DATE(created_at) AS day, COUNT(*) AS total')

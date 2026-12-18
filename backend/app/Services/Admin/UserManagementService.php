@@ -7,10 +7,11 @@ use Illuminate\Support\Facades\DB;
 
 class UserManagementService
 {
-    public function ban(User $actor, int $userId): User
+    public function ban(User $actor, int $userId, ?string $role = null): User
     {
-        return DB::transaction(function () use ($actor, $userId) {
+        return DB::transaction(function () use ($actor, $userId, $role) {
             $user = User::query()
+                ->when($role, fn ($query) => $query->where('role', $role))
                 ->lockForUpdate()
                 ->findOrFail($userId);
 
@@ -27,10 +28,11 @@ class UserManagementService
         });
     }
 
-    public function unban(User $actor, int $userId): User
+    public function unban(User $actor, int $userId, ?string $role = null): User
     {
-        return DB::transaction(function () use ($actor, $userId) {
+        return DB::transaction(function () use ($actor, $userId, $role) {
             $user = User::query()
+                ->when($role, fn ($query) => $query->where('role', $role))
                 ->lockForUpdate()
                 ->findOrFail($userId);
 
@@ -80,6 +82,7 @@ class UserManagementService
 
         $latestApplication = $user->instructorApplications()
             ->orderByDesc('id')
+            ->lockForUpdate()
             ->first();
 
         return $latestApplication?->status === 'approved'

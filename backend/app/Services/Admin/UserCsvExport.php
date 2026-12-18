@@ -8,7 +8,7 @@ class UserCsvExport
 {
     public function __construct(private readonly UserQuery $userQuery) {}
 
-    public function download(array $filters): StreamedResponse
+    public function download(array $filters, string $filename = 'athar-users.csv'): StreamedResponse
     {
         return response()->streamDownload(function () use ($filters) {
             $output = fopen('php://output', 'w');
@@ -34,7 +34,7 @@ class UserCsvExport
             } finally {
                 fclose($output);
             }
-        }, 'athar-users.csv', [
+        }, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',

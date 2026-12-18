@@ -19,6 +19,18 @@ class UserReportingController extends Controller
 
     public function export(UserIndexRequest $request, UserCsvExport $export): StreamedResponse
     {
-        return $export->download($request->safe()->except(['page', 'per_page']));
+        $filters = $request->safe()->except(['page', 'per_page']);
+        $role = $request->route('account_role');
+        if ($role !== null) {
+            $filters['role'] = $role;
+        }
+
+        $filename = match ($role) {
+            'instructor' => 'athar-instructors.csv',
+            'student' => 'athar-students.csv',
+            default => 'athar-users.csv',
+        };
+
+        return $export->download($filters, $filename);
     }
 }
