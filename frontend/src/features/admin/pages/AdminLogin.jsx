@@ -1,10 +1,11 @@
 import { useSelector } from "react-redux";
 import { Navigate } from "react-router-dom";
-import { GraduationCap, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 
 import ThemeToggle from "../components/ThemeToggle";
 import AdminLoginPanel from "../components/AdminLoginPanel";
 import AdminLoginForm from "../components/AdminLoginForm";
+import BrandLogo from "../components/BrandLogo";
 
 import "../styles/admin-login.css";
 
@@ -23,13 +24,7 @@ export default function AdminLogin() {
     return (
         <main className="admin-login-page">
             <header className="admin-login-header">
-                <div className="admin-login-brand">
-                    <div className="admin-login-brand-icon">
-                        <GraduationCap aria-hidden="true" />
-                    </div>
-
-                    <span>Programmer LMS</span>
-                </div>
+                <BrandLogo className="admin-login-logo" />
 
                 <ThemeToggle />
             </header>

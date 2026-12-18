@@ -12,9 +12,9 @@ import "../styles/tailwind.css";
 import "../styles/admin.css";
 
 import { AdminThemeProvider } from "../context/AdminThemeProvider";
-import ThemeToggle from "../components/ThemeToggle";
 import AdminProtectedRoute from "./AdminProtectedRoute";
 import AdminLogin from "../pages/AdminLogin";
+import AdminLayout from "../layouts/AdminLayout";
 
 export default function AdminRoutes() {
     return (
@@ -26,20 +26,20 @@ export default function AdminRoutes() {
                 />
 
                 <Route element={<AdminProtectedRoute />}>
-                    <Route
-                        index
-                        element={
-                            <div className="adm:p-8">
-                                <div className="adm:flex adm:items-center adm:justify-between">
-                                    <h1 className="adm:text-[28px] adm:font-bold">
-                                        Admin Dashboard
-                                    </h1>
-
-                                    <ThemeToggle />
+                    <Route element={<AdminLayout />}>
+                        <Route
+                            index
+                            element={
+                                <div>
+                                    <div className="adm:flex adm:items-center adm:justify-between">
+                                        <h1 className="adm:text-[28px] adm:font-bold">
+                                            Admin Dashboard
+                                        </h1>
+                                    </div>
                                 </div>
-                            </div>
-                        }
-                    />
+                            }
+                        />
+                    </Route>
                 </Route>
             </Routes>
         </AdminThemeProvider>

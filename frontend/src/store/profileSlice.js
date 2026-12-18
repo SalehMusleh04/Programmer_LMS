@@ -42,6 +42,32 @@ export const fetchMyPayments = createAsyncThunk("profile/payments", async (_, { 
   }
 });
 
+
+
+
+// ----- certificates (step 7) -----
+
+export const fetchMyCertificates = createAsyncThunk("profile/certificates", async (_, { rejectWithValue }) => {
+  try {
+    const res = await api.get("/my-certificates");
+    return res.data;
+  } catch (err) {
+    return rejectWithValue(errorOf(err));
+  }
+});
+
+export const verifyCertificate = createAsyncThunk("profile/verifyCertificate", async (code, { rejectWithValue }) => {
+  try {
+    const res = await api.get(`/certificates/verify/${encodeURIComponent(code)}`);
+    return res.data;
+  } catch (err) {
+    return rejectWithValue(errorOf(err));
+  }
+});
+
+
+
+
 const profileSlice = createSlice({
   name: "profile",
   initialState: {
@@ -59,6 +85,17 @@ const profileSlice = createSlice({
     // payments tab
     payments: [],
     paymentsLoading: false,
+    
+
+        // certificates (step 7)
+    certificates: [],
+    inProgress: [],
+    certificatesLoading: false,
+    certificatesError: null,
+    // verify page
+    verified: null,
+    verifyLoading: false,
+    verifyError: null,
   },
   reducers: {
     clearProfileMessages: (state) => {
@@ -116,7 +153,37 @@ const profileSlice = createSlice({
         state.paymentsLoading = false;
         state.payments = action.payload;
       })
-      .addCase(fetchMyPayments.rejected, (state) => { state.paymentsLoading = false; });
+      .addCase(fetchMyPayments.rejected, (state) => { state.paymentsLoading = false; })
+
+            // ----- certificates -----
+      .addCase(fetchMyCertificates.pending, (state) => {
+        state.certificatesLoading = true;
+        state.certificatesError = null;
+      })
+      .addCase(fetchMyCertificates.fulfilled, (state, action) => {
+        state.certificatesLoading = false;
+        state.certificates = action.payload.certificates;
+        state.inProgress = action.payload.in_progress;
+      })
+      .addCase(fetchMyCertificates.rejected, (state, action) => {
+        state.certificatesLoading = false;
+        state.certificatesError = action.payload;
+      })
+
+      // ----- verify -----
+      .addCase(verifyCertificate.pending, (state) => {
+        state.verifyLoading = true;
+        state.verifyError = null;
+        state.verified = null;
+      })
+      .addCase(verifyCertificate.fulfilled, (state, action) => {
+        state.verifyLoading = false;
+        state.verified = action.payload;
+      })
+      .addCase(verifyCertificate.rejected, (state, action) => {
+        state.verifyLoading = false;
+        state.verifyError = action.payload;
+      });
   },
 });
 
