@@ -39,6 +39,9 @@ Route::middleware(['auth:sanctum', 'role:instructor'])
         Route::patch('/lessons/{lesson}', [CurriculumBuilderController::class, 'updateLesson']);
         Route::delete('/lessons/{lesson}', [CurriculumBuilderController::class, 'destroyLesson']);
 
+        Route::get('/courses/{course}/submissions', [\App\Http\Controllers\Api\Instructor\ProjectSubmissionController::class, 'index']);
+        Route::patch('/courses/{course}/submissions/{submission}', [\App\Http\Controllers\Api\Instructor\ProjectSubmissionController::class, 'review']);
+
         Route::get('/courses/{course}/projects', [CodingProjectsController::class, 'index']);
         Route::post('/courses/{course}/projects', [CodingProjectsController::class, 'store']);
         Route::get('/courses/{course}/projects/{project}', [CodingProjectsController::class, 'show']);
