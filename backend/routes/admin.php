@@ -1,11 +1,14 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\InstructorApplicationController;
 use App\Http\Controllers\Admin\UserController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')
     ->middleware(['auth:sanctum', 'not.banned', 'role:admin'])
     ->group(function () {
+
+        // User Management
         Route::get('/users', [UserController::class, 'index']);
 
         Route::get('/users/{id}', [UserController::class, 'show'])
@@ -16,4 +19,25 @@ Route::prefix('admin')
 
         Route::patch('/users/{id}/unban', [UserController::class, 'unban'])
             ->whereNumber('id');
+
+        // Instructor Applications Management
+        Route::get('/instructor-applications', [
+            InstructorApplicationController::class,
+            'index',
+        ]);
+
+        Route::get('/instructor-applications/{id}', [
+            InstructorApplicationController::class,
+            'show',
+        ])->whereNumber('id');
+
+        Route::patch('/instructor-applications/{id}/approve', [
+            InstructorApplicationController::class,
+            'approve',
+        ])->whereNumber('id');
+
+        Route::patch('/instructor-applications/{id}/reject', [
+            InstructorApplicationController::class,
+            'reject',
+        ])->whereNumber('id');
     });
