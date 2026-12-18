@@ -6,7 +6,7 @@ import { UserAvatar, UserBadge } from "./UserIdentity";
 import UserActionsMenu from "./UserActionsMenu";
 import { formatDate } from "../../utils/userManagement";
 
-export default function UsersTable({ list, selectedId, onOpen, onAction, update, reset, retry, searchPending, invalidDate }) {
+export default function UsersTable({ label = "Users", list, selectedId, onOpen, onAction, update, reset, retry, searchPending, invalidDate }) {
     const columns = useMemo(() => [
         { id: "user", header: "User", cell: ({ row: { original: user } }) => (
             <button className="athar-user-cell" type="button" onClick={(event) => { event.stopPropagation(); onOpen(user.id); }}>
@@ -21,13 +21,13 @@ export default function UsersTable({ list, selectedId, onOpen, onAction, update,
     ], [onOpen, onAction]);
 
     if (invalidDate) return null;
-    if (searchPending || list.loading || list.error) return <AdminDataState loading={searchPending || list.loading} error={list.error} retry={retry} />;
+    if (searchPending || list.loading || list.error) return <AdminDataState loading={searchPending || list.loading} loadingLabel={`Loading ${label.toLowerCase()}`} error={list.error} retry={retry} />;
     if (!list.data) return null;
     const { data, meta } = list.data;
     return <>
-        {!data.length ? <AdminDataState empty onReset={reset} /> : <>
+        {!data.length ? <AdminDataState empty message={`No ${label.toLowerCase()} found`} onReset={reset} /> : <>
             <div className="athar-desktop-table">
-                <AdminDataTable data={data} columns={columns} selectedId={selectedId} onOpen={onOpen} caption="User accounts" />
+                <AdminDataTable data={data} columns={columns} selectedId={selectedId} onOpen={onOpen} caption={label === "Users" ? "User accounts" : label} />
             </div>
             <div className="athar-mobile-users">
                 {data.map((user) => <article className="athar-mobile-user" key={user.id} data-selected={String(user.id) === String(selectedId)}>
@@ -40,6 +40,6 @@ export default function UsersTable({ list, selectedId, onOpen, onAction, update,
                 </article>)}
             </div>
         </>}
-        <AdminPagination meta={meta} onPage={(page) => update("page", page)} onPageSize={(size) => update("per_page", size)} />
+        <AdminPagination label={label} meta={meta} onPage={(page) => update("page", page)} onPageSize={(size) => update("per_page", size)} />
     </>;
 }

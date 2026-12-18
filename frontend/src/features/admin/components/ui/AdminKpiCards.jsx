@@ -41,6 +41,7 @@ export default function AdminKpiCards({
     return (
         <section
             className="athar-kpi-grid"
+            data-card-count={cards.length}
             aria-label={sectionLabel}
         >
             {cards.map(({ key, label, icon: Icon, filter }, index) => {

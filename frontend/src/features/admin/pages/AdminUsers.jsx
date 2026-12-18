@@ -15,6 +15,7 @@ import UsersKpis from "../components/users/UsersKpis";
 import UsersFilters from "../components/users/UsersFilters";
 import UsersTable from "../components/users/UsersTable";
 import UserDetailsSheet from "../components/users/UserDetailsSheet";
+import { STATUSES } from "../utils/userManagement";
 import "../styles/admin-users.css";
 
 const accountLabels = {
@@ -51,16 +52,18 @@ export default function AdminUsers({ scope = "users" }) {
                 </Button>
             </motion.header>
             <UsersKpis request={state.statistics} status={state.filters.status} onSelect={(value) => state.updateFilter("status", value)} retry={state.reload} label={title} />
-            <motion.section className="athar-panel athar-users-table-panel" aria-label="User listing" initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : .25 }}>
+            <motion.section className="athar-panel athar-users-table-panel" aria-label={`${title} listing`} initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : .25 }}>
                 <UsersFilters filters={state.filters} update={state.updateFilter} reset={state.resetFilters} invalidDate={state.invalidDate}
-                    showRoles={scope === "users"} searchLabel={`Search ${scope} by name, email or phone`} searchPlaceholder={`Search ${scope}...`}>
+                    tabOptions={scope === "users" ? undefined : [["", `All ${title}`], ...STATUSES.slice(1)]}
+                    tabField={scope === "users" ? "role" : "status"} showStatusSelect={scope === "users"}
+                    searchLabel={`Search ${scope} by name, email or phone`} searchPlaceholder={`Search ${scope}...`}>
                     {scope === "instructors" && <div className="athar-filter-field">
                         <span>Minimum rating</span>
                         <AdminSelect label="Minimum rating" value={state.filters.min_rating ?? ""} options={ratingOptions}
                             onChange={(value) => state.updateFilter("min_rating", value)} />
                     </div>}
                 </UsersFilters>
-                <UsersTable list={state.list} selectedId={id} onOpen={openUser} onAction={state.requestAction} update={state.updateFilter} reset={state.resetFilters} retry={state.reload} searchPending={state.searchPending} invalidDate={state.invalidDate} />
+                <UsersTable label={title} list={state.list} selectedId={id} onOpen={openUser} onAction={state.requestAction} update={state.updateFilter} reset={state.resetFilters} retry={state.reload} searchPending={state.searchPending} invalidDate={state.invalidDate} />
             </motion.section>
             <UserDetailsSheet open={!!id} onClose={closeUser} details={state.details} validId={state.validId} retry={state.reload} onAction={state.requestAction} busy={state.busy}
                 title={detailTitle} onDetailPage={state.updateDetailPage}>

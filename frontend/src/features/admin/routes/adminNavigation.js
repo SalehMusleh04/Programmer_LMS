@@ -72,12 +72,14 @@ export const adminNavigation = [
                 label: "Courses",
                 path: "/admin/courses",
                 icon: LibraryBig,
+                available: true,
             },
             {
                 id: "categories",
                 label: "Categories",
                 path: "/admin/categories",
                 icon: Layers,
+                available: true,
             },
             {
                 id: "reviews",

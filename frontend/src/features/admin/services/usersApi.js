@@ -22,9 +22,13 @@ export async function changeUserStatus(id, action, scope = "users") {
     return data.data;
 }
 
-export async function downloadUsers(filters, scope = "users") {
+export function downloadUsers(filters, scope = "users") {
+    return downloadAdminCsv(scope, queryParams(filters, true));
+}
+
+export async function downloadAdminCsv(scope, params) {
     const response = await api.get(`/admin/${scope}/export`, {
-        params: queryParams(filters, true),
+        params,
         responseType: "blob",
     });
     // Never download an HTML or JSON error response as a CSV.
