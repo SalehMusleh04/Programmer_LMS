@@ -24,7 +24,7 @@ export default function MyCertificates() {
     <div className="certs-page">
       <section className="courses-header">
         <h1>My certificates</h1>
-        <p>Finish all lessons and pass the final exam to earn a certificate.</p>
+        <p>Complete all lessons and pass the final exam if your course has one.</p>
       </section>
 
       {certificatesLoading && <p className="state-msg">Loading certificates...</p>}
@@ -79,7 +79,7 @@ export default function MyCertificates() {
                   <small>
                     {item.lessons_done ? "✓ Lessons done" : `${item.progress_percent}% of lessons`}
                     {" · "}
-                    {item.final_passed ? "✓ Final exam passed" : "Final exam not passed yet"}
+                    {!item.final_required ? "No final exam required" : item.final_passed ? "✓ Final exam passed" : "Final exam not passed yet"}
                   </small>
                 </div>
                 <Link to={`/courses/${item.course_id}/learn`} className="btn btn-teal btn-sm">Continue</Link>

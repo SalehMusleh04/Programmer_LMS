@@ -3,6 +3,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link, useParams } from "react-router-dom";
 import { completeLesson, fetchPlayer } from "../store/progressSlice";
 import "../style/learning.css";
+import StudentProjects from "../components/course/StudentProjects";
+import Reviews from "../components/reviews/Reviews";
+import api from "../api/axios";
 
 function youtubeId(value) { try { const url = new URL(value); const host = url.hostname.replace(/^www\./, ""); const id = host === "youtu.be" ? url.pathname.slice(1) : url.searchParams.get("v") || url.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1]; return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : ""; } catch { return ""; } }
 
@@ -11,11 +14,34 @@ export default function CoursePlayer() {
   const dispatch = useDispatch();
   const { data, loading, saving, error } = useSelector((state) => state.progress);
   const [selected, setSelected] = useState(null);
+  const [certificate, setCertificate] = useState(null);
+  const [certificateLoading, setCertificateLoading] = useState(false);
+  const [certificateError, setCertificateError] = useState(false);
+  const [certificateRetry, setCertificateRetry] = useState(0);
 
   useEffect(() => {
     setSelected(null);
     dispatch(fetchPlayer(courseId));
   }, [courseId, dispatch]);
+
+  useEffect(() => {
+    let active = true;
+    setCertificate(null);
+    setCertificateError(false);
+    if (!data || String(data.course.id) !== courseId || data.progress_percent !== 100) {
+      setCertificateLoading(false);
+      return () => { active = false; };
+    }
+    setCertificateLoading(true);
+    api.get("/my-certificates").then(({ data: result }) => {
+      if (active) setCertificate(result.certificates.find((item) => String(item.course.id) === courseId) || null);
+    }).catch(() => {
+      if (active) setCertificateError(true);
+    }).finally(() => {
+      if (active) setCertificateLoading(false);
+    });
+    return () => { active = false; };
+  }, [courseId, data?.course.id, data?.progress_percent, certificateRetry]);
 
   const lessons = data?.course.sections.flatMap((section) => section.lessons) || [];
   const lesson = lessons.find((item) => item.id === selected) || lessons[0];
@@ -39,11 +65,11 @@ export default function CoursePlayer() {
   return (
     <>
       <div className="learning-hero">
-        <Link to="/my-courses">? My courses</Link>
+        <Link to="/my-courses">← My courses</Link>
         <h1>{data.course.title}</h1>
 
         <div className="progress-label">
-          <span>Course progress</span>
+          <span>Lesson progress</span>
           <strong>{data.progress_percent}%</strong>
         </div>
 
@@ -51,6 +77,14 @@ export default function CoursePlayer() {
           max="100"
           value={data.progress_percent}
         />
+        <p>Lesson progress tracks completed lessons. To earn your certificate, complete every lesson and pass the final exam if your course has one.</p>
+        {certificate ? (
+          <a className="btn btn-white" href={certificate.pdf_url} target="_blank" rel="noreferrer">View certificate</a>
+        ) : certificateError ? (
+          <button className="btn btn-white" onClick={() => setCertificateRetry((value) => value + 1)}>Retry certificate check</button>
+        ) : (
+          <button className="btn btn-white" disabled>{certificateLoading ? "Checking certificate..." : "Certificate locked"}</button>
+        )}
       </div>
 
       <div className="learning-layout player-layout">
@@ -81,7 +115,7 @@ export default function CoursePlayer() {
               }
             >
               {data.completed_lessons.includes(lesson.id)
-                ? "Lesson completed ?"
+                ? "Lesson completed ✓"
                 : saving
                   ? "Saving..."
                   : "Mark lesson as completed"}
@@ -111,7 +145,7 @@ export default function CoursePlayer() {
                   onClick={() => setSelected(item.id)}
                 >
                   <span>
-                    {data.completed_lessons.includes(item.id) ? "? " : "? "}
+                    {data.completed_lessons.includes(item.id) ? "✓ " : "○ "}
                     {item.title}
                   </span>
                 </button>
@@ -119,6 +153,7 @@ export default function CoursePlayer() {
             </div>
           ))}
 
+          <StudentProjects courseId={courseId} projects={data.course.coding_projects || []} submissions={data.project_submissions || []} />
           <div className="learning-section">
             <h3>Quizzes & exams</h3>
 
@@ -138,7 +173,7 @@ export default function CoursePlayer() {
 
                   <small>
                     {quiz.passed
-                      ? "Passed ?"
+                      ? "Passed ✓"
                       : quiz.is_final
                         ? "Final exam"
                         : "Quiz"}
@@ -149,10 +184,11 @@ export default function CoursePlayer() {
               <p>No quizzes available yet.</p>
             )}
 
-            <small>Pass three quizzes to unlock the final exam.</small>
+            <small>Pass three quizzes to unlock the final exam. A certificate also requires all lessons and the final exam when available.</small>
           </div>
         </aside>
       </div>
+      {data.progress_percent === 100 && <Reviews type="courses" id={data.course.id} />}
     </>
   );
 }
