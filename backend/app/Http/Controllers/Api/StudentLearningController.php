@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\PublicCourseResource;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Lesson;
@@ -17,6 +18,12 @@ class StudentLearningController extends Controller
 {
     private function enrollment(Request $request, Course $course): Enrollment
     {
+        abort_unless(
+            $request->user()?->isStudent() && $request->user()->status === 'active',
+            403,
+        );
+        abort_unless(in_array($course->status, ['published', 'archived'], true), 404);
+
         return Enrollment::where('user_id', $request->user()->id)
             ->where('course_id', $course->id)
             ->firstOrFail();
@@ -27,12 +34,13 @@ class StudentLearningController extends Controller
         abort_unless($course->status === 'published', 404);
 
         $course->load([
-            'instructor:id,name',
+            'instructor:id,name,avatar',
             'category:id,name',
-            'sections.lessons:id,section_id,title,type,video_url,duration,order',
+            'sections:id,course_id,title,order',
+            'sections.lessons:id,section_id,title,type,duration,order',
         ]);
 
-        return $course;
+        return response()->json((new PublicCourseResource($course))->resolve());
     }
 
     public function index(Request $request)
