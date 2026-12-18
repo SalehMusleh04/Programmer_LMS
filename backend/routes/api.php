@@ -13,7 +13,9 @@ use App\Http\Controllers\Api\InstructorController;
 use App\Http\Controllers\Api\ProfileController;
 
 
-require __DIR__.'/admin.php';
+if (is_file(__DIR__.'/admin.php')) {
+    require __DIR__.'/admin.php';
+}
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login',    [AuthController::class, 'login'])->middleware('throttle:5,1');
