@@ -13,6 +13,8 @@ export default function Footer() {
         </div>
         <div className="footer-col">
           <h4>Explore</h4>
+          <Link to="/verify">Verify a certificate</Link>
+          
           <Link to="/courses">All courses</Link>
           <Link to="/courses?price=free">Free courses</Link>
         </div>
