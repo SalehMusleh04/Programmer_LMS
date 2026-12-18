@@ -2,7 +2,111 @@
 
 namespace App\Services\Instructor;
 
+use App\Models\Course;
+use App\Models\Lesson;
+use App\Models\Quiz;
+use App\Models\Section;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
 class AIQuizService
 {
-    // Feature services will be implemented here.
+    private const SOURCES = [
+        'course' => Course::class,
+        'section' => Section::class,
+        'lesson' => Lesson::class,
+    ];
+
+    // Scope both the current quiz and any replacement source to the authenticated owner.
+    private function scopeSource(Builder $query, User $owner, ?int $courseId): void
+    {
+        $courses = fn (Builder $courses) => $courses->where('instructor_id', $owner->id)
+            ->when($courseId, fn ($q) => $q->whereKey($courseId));
+
+        match ($query->getModel()::class) {
+            Course::class => $courses($query),
+            Section::class => $query->whereHas('course', $courses),
+            Lesson::class => $query->whereHas('section.course', $courses),
+        };
+    }
+
+    public function owned(User $owner, ?int $courseId = null): Builder
+    {
+        return Quiz::query()->where('is_ai_generated', true)
+            ->whereHasMorph('quizzable', array_values(self::SOURCES),
+                fn (Builder $source) => $this->scopeSource($source, $owner, $courseId))
+            ->withCount('attempts')
+            ->with(['quizzable' => function (MorphTo $source) {
+                $source->constrain([
+                    Course::class => fn ($query) => $query->select('id', 'title'),
+                    Section::class => fn ($query) => $query->select('id', 'title', 'course_id'),
+                    Lesson::class => fn ($query) => $query->select('id', 'title', 'section_id')
+                        ->with('section:id,course_id,title'),
+                ]);
+            }]);
+    }
+
+    public function save(User $owner, array $data, ?int $id = null): Quiz
+    {
+        return DB::transaction(function () use ($owner, $data, $id) {
+            $quiz = $id === null ? new Quiz : $this->owned($owner)->lockForUpdate()->findOrFail($id);
+            $source = self::SOURCES[$data['quizzable_type']]::query();
+            $this->scopeSource($source, $owner, null);
+            $source->findOrFail($data['quizzable_id']);
+
+            foreach (['available_from', 'available_until'] as $field) {
+                $data[$field] = isset($data[$field]) ? Carbon::parse($data[$field])->utc() : null;
+            }
+            $data['programming_language'] ??= null;
+            $data['question_types'] = array_map('intval', $data['question_types']);
+            $quiz->fill($data);
+            $quiz->is_ai_generated = true;
+
+            if ($quiz->exists && $quiz->isDirty(['quizzable_type', 'quizzable_id']) && $quiz->attempts()->exists()) {
+                abort(409, 'A quiz with attempts cannot be moved to a different source.');
+            }
+
+            if ($quiz->isDirty(['quizzable_type', 'quizzable_id', 'difficulty', 'questions_count',
+                'question_types', 'total_marks', 'programming_language'])) {
+                $quiz->generation_blueprint = null;
+            }
+
+            $this->checkPublication($quiz);
+            $quiz->save();
+
+            return $this->owned($owner)->findOrFail($quiz->id);
+        });
+    }
+
+    public function publish(User $owner, int $id, bool $published): Quiz
+    {
+        return DB::transaction(function () use ($owner, $id, $published) {
+            $quiz = $this->owned($owner)->lockForUpdate()->findOrFail($id);
+            $quiz->is_published = $published;
+            $this->checkPublication($quiz);
+            $quiz->save();
+
+            return $quiz;
+        });
+    }
+
+    private function checkPublication(Quiz $quiz): void
+    {
+        if ($quiz->is_published && $quiz->available_until?->isPast()) {
+            throw ValidationException::withMessages(['available_until' => 'The availability window has ended.']);
+        }
+    }
+
+    public function delete(User $owner, int $id): void
+    {
+        DB::transaction(function () use ($owner, $id) {
+            $quiz = $this->owned($owner)->lockForUpdate()->findOrFail($id);
+            abort_if($quiz->attempts()->exists(), 409, 'This quiz has attempts. Unpublish it instead.');
+            $quiz->delete();
+        });
+    }
 }
