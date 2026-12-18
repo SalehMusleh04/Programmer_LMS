@@ -86,4 +86,6 @@ class Course extends Model
     {
         return $this->hasMany(AiRecommendation::class);
     }
+
+    public function codingProjects(): HasMany { return $this->hasMany(CodingProject::class); }
 }

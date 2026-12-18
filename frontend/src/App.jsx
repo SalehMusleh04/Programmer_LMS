@@ -9,6 +9,10 @@ import Pending from "./pages/auth/Pending";
 import Overview from "./features/Instructor/pages/Overview";
 import InstructorLayout from "./features/Instructor/components/InstructorLayout";
 import MyCourses from "./features/Instructor/pages/MyCourses";
+import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPricing";
+import CurriculumBuilder from "./features/Instructor/pages/CurriculumBuilder";
+import VideoLessons from "./features/Instructor/pages/VideoLessons";
+import CodingProjects from "./features/Instructor/pages/CodingProjects";
 import MainLayout from "./components/layout/MainLayout";
 import Home from "./pages/Home";
 import Courses from "./pages/Courses";
@@ -26,6 +30,8 @@ const CourseDetails = lazy(() => import("./pages/CourseDetails"));
 const StudentCourses = lazy(() => import("./pages/StudentCourses"));
 const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));
 const StudentQuiz = lazy(() => import("./pages/StudentQuiz"));
+const AIQuiz = lazy(() => import("./features/Instructor/pages/AIQuiz"));
+const AdminRoutes = lazy(() => import("./features/admin/routes/AdminRoutes"));
 
 export default function App() {
   const dispatch = useDispatch();
@@ -67,13 +73,26 @@ export default function App() {
         <Route path="/instructor" element={<InstructorLayout />}>
           <Route index element={<Overview />} />
           <Route path="courses" element={<MyCourses />} />
+          <Route path="quizzes/*" element={
+            <Suspense fallback={<p className="state-msg">Loading quizzes…</p>}>
+              <AIQuiz />
+            </Suspense>
+          } />
           <Route path="courses/new" element={<CourseDetailsPricing />} />
           <Route path="courses/:courseId/edit" element={<CourseDetailsPricing />} />
+          <Route path="courses/:courseId/curriculum" element={<CurriculumBuilder />} />
+          <Route path="courses/:courseId/videos" element={<VideoLessons />} />
+          <Route path="courses/:courseId/projects" element={<CodingProjects />} />
         </Route>
       </Route>
-      <Route element={<ProtectedRoute roles={["admin"]} />}>
-        <Route path="/admin" element={<h1>Admin Dashboard</h1>} />
-      </Route>
+        <Route
+            path="/admin/*"
+            element={
+                <Suspense fallback={<p>Loading...</p>}>
+                    <AdminRoutes />
+                </Suspense>
+            }
+        />
     </Routes>
   );
 }
