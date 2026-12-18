@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 
 import "@fontsource/inter/latin-400.css";
@@ -15,7 +16,10 @@ import { AdminThemeProvider } from "../context/AdminThemeProvider";
 import AdminProtectedRoute from "./AdminProtectedRoute";
 import AdminLogin from "../pages/AdminLogin";
 import AdminLayout from "../layouts/AdminLayout";
-import AdminUsers from "../pages/AdminUsers";
+import { Spinner } from "../components/ui/Spinner";
+
+const AdminInstructorApplications = lazy(() => import("../pages/AdminInstructorApplications"));
+const AdminUsers = lazy(() => import("../pages/AdminUsers"));
 
 export default function AdminRoutes() {
     return (
@@ -28,7 +32,8 @@ export default function AdminRoutes() {
 
                 <Route element={<AdminProtectedRoute />}>
                     <Route element={<AdminLayout />}>
-                        <Route path="users" element={<AdminUsers />} />
+                        <Route path="instructor-applications" element={<Suspense fallback={<Spinner />}><AdminInstructorApplications /></Suspense>} />
+                        <Route path="users/:id?" element={<Suspense fallback={<Spinner />}><AdminUsers /></Suspense>} />
                         <Route
                             index
                             element={

@@ -38,12 +38,14 @@ export const adminNavigation = [
                 label: "Users",
                 path: "/admin/users",
                 icon: Users,
+                available: true,
             },
             {
                 id: "instructor-applications",
                 label: "Instructor Applications",
                 path: "/admin/instructor-applications",
                 icon: ClipboardCheck,
+                available: true,
             },
             {
                 id: "instructors",

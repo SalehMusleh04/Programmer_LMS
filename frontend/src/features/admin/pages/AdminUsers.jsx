@@ -1,33 +1,52 @@
-﻿import { useCallback, useEffect, useState } from "react";
-import api from "../../../api/axios";
-import "../styles/users.css";
+import { useCallback } from "react";
+import { createPortal } from "react-dom";
+import useAdminPortal from "../hooks/useAdminPortal";
+import { useNavigate, useParams } from "react-router-dom";
+import { Download } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { Toaster } from "sonner";
+import useAdminTheme from "../hooks/useAdminTheme";
+import useUserManagement from "../hooks/useUserManagement";
+import { Button } from "../components/ui/Button";
+import { Spinner } from "../components/ui/Spinner";
+import AdminConfirmDialog from "../components/ui/AdminConfirmDialog";
+import UsersKpis from "../components/users/UsersKpis";
+import UsersFilters from "../components/users/UsersFilters";
+import UsersTable from "../components/users/UsersTable";
+import UserDetailsSheet from "../components/users/UserDetailsSheet";
+import "../styles/admin-users.css";
 
 export default function AdminUsers() {
-  const [filters, setFilters] = useState({ search: "", role: "", status: "" });
-  const [page, setPage] = useState(1);
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [busy, setBusy] = useState(null);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
-  const load = useCallback(async (signal) => {
-    setLoading(true); setError("");
-    try { const result = await api.get("/admin/users", { params: { ...filters, page }, signal }); setData(result.data); }
-    catch (err) { if (err.code !== "ERR_CANCELED") setError(err.response?.data?.message || "Could not load users."); }
-    finally { if (!signal?.aborted) setLoading(false); }
-  }, [filters, page]);
-  useEffect(() => { const controller = new AbortController(); load(controller.signal); return () => controller.abort(); }, [load]);
-  const change = (event) => { setPage(1); setFilters({ ...filters, [event.target.name]: event.target.value }); };
-  const toggle = async (user) => {
-    const action = user.status === "banned" ? "unban" : "ban";
-    if (!window.confirm(`${action === "ban" ? "Ban" : "Unban"} ${user.name}?`)) return;
-    setBusy(user.id); setError(""); setMessage("");
-    try { await api.patch(`/admin/users/${user.id}/${action}`); setMessage("User status updated."); await load(); }
-    catch (err) { setError(err.response?.data?.message || "Could not update this user."); }
-    finally { setBusy(null); }
-  };
-  return <section className="admin-users"><h1>Users</h1><p>View accounts and manage access.</p><div className="admin-users-filters"><label>Search<input name="search" value={filters.search} onChange={change} placeholder="Name, email or phone" /></label><label>Role<select name="role" value={filters.role} onChange={change}><option value="">All roles</option><option value="student">Student</option><option value="instructor">Instructor</option><option value="admin">Admin</option></select></label><label>Status<select name="status" value={filters.status} onChange={change}><option value="">All statuses</option><option value="active">Active</option><option value="pending">Pending</option><option value="banned">Banned</option></select></label></div>
-    {error && <p role="alert">{error}</p>}{message && <p role="status">{message}</p>}{loading && <p>Loading users...</p>}
-    {!loading && data && <><div className="admin-users-list">{data.data.length ? data.data.map((user) => <article className="admin-user" key={user.id}><div><strong>{user.name}</strong><p>{user.email}</p><small>{user.role} · {user.status}</small></div>{user.role !== "admin" && <button disabled={busy !== null} onClick={() => toggle(user)}>{busy === user.id ? "Saving..." : user.status === "banned" ? "Unban" : "Ban"}</button>}</article>) : <p>No users found.</p>}</div><div className="admin-users-pagination"><button disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button><span>Page {data.meta.current_page} of {data.meta.last_page}</span><button disabled={page >= data.meta.last_page} onClick={() => setPage(page + 1)}>Next</button></div></>}
-  </section>;
+    const { id } = useParams();
+    const portal = useAdminPortal();
+    const navigate = useNavigate();
+    const { theme } = useAdminTheme();
+    const reduced = useReducedMotion();
+    const state = useUserManagement(id);
+    const openUser = useCallback((userId) => navigate(`/admin/users/${userId}`), [navigate]);
+    const closeUser = () => navigate("/admin/users", { replace: true });
+    const confirmation = <AdminConfirmDialog confirmation={state.confirmation} busy={state.busy}
+        onClose={state.dismissConfirmation} onConfirm={state.confirmAction} />;
+    const exportDisabled = state.exporting || state.searchPending || state.list.loading || !!state.list.error || !!state.invalidDate || !state.list.data?.meta?.total;
+
+    return (
+        <div className="athar-users-page">
+            <motion.header className="athar-panel athar-users-header" initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : .4 }}>
+                <div><h1 id="athar-users-heading" tabIndex={-1}>Users</h1><p>Manage platform accounts and access.</p></div>
+                <Button className="athar-export-button" disabled={exportDisabled} onClick={state.exportResults}>
+                    {state.exporting ? <Spinner /> : <Download size={18} />} {state.exporting ? "Exporting..." : "Export Users"}
+                </Button>
+            </motion.header>
+            <UsersKpis request={state.statistics} status={state.filters.status} onSelect={(value) => state.updateFilter("status", value)} retry={state.reload} />
+            <motion.section className="athar-panel athar-users-table-panel" aria-label="User listing" initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : .25 }}>
+                <UsersFilters filters={state.filters} update={state.updateFilter} reset={state.resetFilters} invalidDate={state.invalidDate} />
+                <UsersTable list={state.list} selectedId={id} onOpen={openUser} onAction={state.requestAction} update={state.updateFilter} reset={state.resetFilters} retry={state.reload} searchPending={state.searchPending} invalidDate={state.invalidDate} />
+            </motion.section>
+            <UserDetailsSheet open={!!id} onClose={closeUser} details={state.details} validId={state.validId} retry={state.reload} onAction={state.requestAction} busy={state.busy}>
+                {id && confirmation}
+            </UserDetailsSheet>
+            {!id && confirmation}
+            {portal && createPortal(<Toaster theme={theme} richColors position="bottom-right" closeButton />, portal)}
+        </div>
+    );
 }

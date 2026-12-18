@@ -7,13 +7,15 @@ use App\Http\Requests\Admin\UserIndexRequest;
 use App\Http\Resources\Admin\UserResource;
 use App\Models\User;
 use App\Services\Admin\UserManagementService;
+use App\Services\Admin\UserQuery;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class UserController extends Controller
 {
     public function __construct(
-        private readonly UserManagementService $userManagementService
+        private readonly UserManagementService $userManagementService,
+        private readonly UserQuery $userQuery,
     ) {}
 
     public function index(
@@ -21,56 +23,7 @@ class UserController extends Controller
     ): AnonymousResourceCollection {
         $filters = $request->validated();
 
-        $query = User::query();
-
-        $search = trim($filters['search'] ?? '');
-
-        if ($search !== '') {
-            $escapedSearch = str_replace(
-                ['!', '%', '_'],
-                ['!!', '!%', '!_'],
-                $search
-            );
-
-            $pattern = '%' . $escapedSearch . '%';
-
-            $query->where(function ($query) use ($pattern) {
-                $query->whereRaw(
-                    "name LIKE ? ESCAPE '!'",
-                    [$pattern]
-                )->orWhereRaw(
-                    "email LIKE ? ESCAPE '!'",
-                    [$pattern]
-                )->orWhereRaw(
-                    "phone LIKE ? ESCAPE '!'",
-                    [$pattern]
-                );
-            });
-        }
-
-        if (!empty($filters['role'])) {
-            $query->where('role', $filters['role']);
-        }
-
-        if (!empty($filters['status'])) {
-            $query->where('status', $filters['status']);
-        }
-
-        if (!empty($filters['registered_from'])) {
-            $query->whereDate(
-                'created_at',
-                '>=',
-                $filters['registered_from']
-            );
-        }
-
-        if (!empty($filters['registered_to'])) {
-            $query->whereDate(
-                'created_at',
-                '<=',
-                $filters['registered_to']
-            );
-        }
+        $query = $this->userQuery->filtered($filters);
 
         $users = $query
             ->orderByDesc('created_at')

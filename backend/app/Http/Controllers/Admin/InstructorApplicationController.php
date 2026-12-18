@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\InstructorApplicationIndexRequest;
 use App\Http\Requests\Admin\RejectInstructorApplicationRequest;
 use App\Http\Resources\Admin\InstructorApplicationResource;
 use App\Models\InstructorApplication;
+use App\Services\Admin\InstructorApplicationQuery;
 use App\Services\Admin\InstructorApplicationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -18,73 +19,17 @@ class InstructorApplicationController extends Controller
     ) {}
 
     public function index(
-        InstructorApplicationIndexRequest $request
+        InstructorApplicationIndexRequest $request,
+        InstructorApplicationQuery $applications
     ): AnonymousResourceCollection {
         $filters = $request->validated();
 
-        $query = InstructorApplication::query()
-            ->with(['user', 'reviewer']);
-
-        $search = trim($filters['search'] ?? '');
-
-        if ($search !== '') {
-            $escapedSearch = str_replace(
-                ['!', '%', '_'],
-                ['!!', '!%', '!_'],
-                $search
-            );
-
-            $pattern = '%'.$escapedSearch.'%';
-
-            $query->whereHas('user', function ($query) use ($pattern) {
-                $query->where(function ($query) use ($pattern) {
-                    $query->whereRaw(
-                        "name LIKE ? ESCAPE '!'",
-                        [$pattern]
-                    )->orWhereRaw(
-                        "email LIKE ? ESCAPE '!'",
-                        [$pattern]
-                    );
-                });
-            });
-        }
-
-        if (! empty($filters['status'])) {
-            $query->where('status', $filters['status']);
-        }
-
-        if (! empty($filters['specialization'])) {
-            $query->where(
-                'specialization',
-                $filters['specialization']
-            );
-        }
-
-        if (! empty($filters['submitted_from'])) {
-            $query->whereDate(
-                'created_at',
-                '>=',
-                $filters['submitted_from']
-            );
-        }
-
-        if (! empty($filters['submitted_to'])) {
-            $query->whereDate(
-                'created_at',
-                '<=',
-                $filters['submitted_to']
-            );
-        }
-
-        $applications = $query
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
+        $query = $applications->filtered($filters)->with(['user', 'reviewer']);
+        $page = $applications->newestFirst($query)
             ->paginate($filters['per_page'] ?? 15)
             ->appends($filters);
 
-        return InstructorApplicationResource::collection(
-            $applications
-        );
+        return InstructorApplicationResource::collection($page);
     }
 
     public function show(int $id): InstructorApplicationResource
