@@ -20,7 +20,8 @@ import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentFailed from "./pages/PaymentFailed";
 import InstructorPage from "./pages/InstructorPage";
 import Profile from "./pages/Profile";
-
+import MyCertificates from "./pages/MyCertificates";
+import VerifyCertificate from "./pages/VerifyCertificate";
 
 
 
@@ -43,50 +44,26 @@ export default function App() {
   return (
     <Routes>
       <Route element={<MainLayout />}>
-        <Route path="/courses" element={<Courses />} />
-        <Route
-          path="/courses/:courseId"
-          element={
-            <Suspense fallback={<p className="state-msg">Loading...</p>}>
-              <CourseDetails />
-            </Suspense>
-          }
-        />
-
-        <Route path="/instructors/:id" element={<InstructorPage />} />
+  
+      <Route path="/courses" element={<Courses />} />
+      <Route path="/courses/:courseId" element={<Suspense fallback={<p className="state-msg">Loading...</p>}><CourseDetails /></Suspense>} />
+      <Route path="/instructors/:id" element={<InstructorPage />} />
+      <Route path="/verify" element={<VerifyCertificate />} />
+      <Route path="/verify/:code" element={<VerifyCertificate />} />
         <Route path="/" element={<Home />} />
 
-        {/* student pages جوّا الـ layout كمان */}
-        <Route element={<ProtectedRoute roles={["student"]} />}>
-          <Route
-            path="/my-courses"
-            element={
-              <Suspense fallback={<p className="state-msg">Loading...</p>}>
-                <StudentCourses />
-              </Suspense>
-            }
-          />
-          <Route
-            path="/courses/:courseId/learn"
-            element={
-              <Suspense fallback={<p className="state-msg">Loading...</p>}>
-                <CoursePlayer />
-              </Suspense>
-            }
-          />
-          <Route
-            path="/courses/:courseId/quizzes/:quizId"
-            element={
-              <Suspense fallback={<p className="state-msg">Loading...</p>}>
-                <StudentQuiz />
-              </Suspense>
-            }
-          />
-          <Route path="/payment/success" element={<PaymentSuccess />} />
-          <Route path="/payment/failed" element={<PaymentFailed />} />
-          <Route path="/profile" element={<Profile />} />
-        </Route>
-      </Route>
+  {/* student pages جوّا الـ layout كمان */}
+  <Route element={<ProtectedRoute roles={["student"]} />}>
+    <Route path="/my-courses" element={<Suspense fallback={<p className="state-msg">Loading...</p>}><StudentCourses /></Suspense>} />
+    <Route path="/courses/:courseId/learn" element={<Suspense fallback={<p className="state-msg">Loading...</p>}><CoursePlayer /></Suspense>} />
+    <Route path="/courses/:courseId/quizzes/:quizId" element={<Suspense fallback={<p className="state-msg">Loading...</p>}><StudentQuiz /></Suspense>} />
+    <Route path="/payment/success" element={<PaymentSuccess />} />
+<Route path="/payment/failed" element={<PaymentFailed />} />
+<Route path="/profile" element={<Profile />} />
+<Route path="/my-certificates" element={<MyCertificates />} />
+  </Route>
+</Route>
+      <Route path="/admin/login" element={<Login isAdmin />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/pending" element={<Pending />} />

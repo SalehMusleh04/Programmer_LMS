@@ -11,7 +11,7 @@ use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\InstructorController;
 use App\Http\Controllers\Api\ProfileController;
-
+use App\Http\Controllers\Api\CertificateController;
 
 if (is_file(__DIR__.'/admin.php')) {
     require __DIR__.'/admin.php';
@@ -33,6 +33,8 @@ Route::get('/{type}/{id}/reviews', [ReviewController::class, 'index'])
 
 Route::get('/instructors/{id}', [InstructorController::class, 'show'])->whereNumber('id');
 Route::post('/stripe/webhook', [StripeWebhookController::class, 'handle']);
+Route::get('/certificates/verify/{code}', [CertificateController::class, 'verify']);
+Route::get('/certificates/{code}/pdf',    [CertificateController::class, 'pdf']);
 
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -67,6 +69,7 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
     Route::post('/profile',          [ProfileController::class, 'update']);
     Route::put('/profile/password',  [ProfileController::class, 'updatePassword']);
     Route::get('/profile/payments',  [ProfileController::class, 'payments']);
+    Route::get('/my-certificates', [CertificateController::class, 'index']);
 });
 
 require __DIR__.'/raghad.php';
