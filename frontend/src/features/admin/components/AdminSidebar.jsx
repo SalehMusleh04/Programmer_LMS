@@ -1,6 +1,7 @@
+import { useId } from "react";
 import { NavLink } from "react-router-dom";
 
-import { PanelLeftClose, PanelLeftOpen, LoaderCircle } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, LoaderCircle, X } from "lucide-react";
 
 import { motion, useReducedMotion } from "motion/react";
 
@@ -56,11 +57,18 @@ const itemVariants = {
 
 export default function AdminSidebar({
     collapsed = false,
+    drawer = false,
     onToggle,
+    onNavigate,
     onLogout,
     isLoggingOut = false,
+    toggleRef,
 }) {
-    const reducedMotion = useReducedMotion();
+    const prefersReducedMotion = useReducedMotion();
+
+    const reducedMotion = prefersReducedMotion || drawer;
+
+    const navigationId = useId();
 
     const overviewGroup = adminNavigation.find((group) => group.id === "overview");
 
@@ -122,6 +130,7 @@ export default function AdminSidebar({
             <NavLink
                 to={item.path}
                 end={item.end}
+                onClick={onNavigate}
                 aria-label={item.label}
                 title={collapsed ? item.label : undefined}
                 className={({ isActive }) => `admin-nav-item${isActive ? " is-active" : ""}`}
@@ -134,6 +143,7 @@ export default function AdminSidebar({
     return (
         <motion.aside
             className="admin-sidebar"
+            data-collapsed={collapsed}
             variants={reducedMotion ? undefined : sidebarVariants}
             initial={reducedMotion ? false : "hidden"}
             animate={reducedMotion ? undefined : "visible"}
@@ -142,15 +152,33 @@ export default function AdminSidebar({
                 {!collapsed && <h2 className="admin-nav-group-label">{overviewGroup?.label}</h2>}
 
                 <button
+                    ref={toggleRef}
                     type="button"
                     className="admin-sidebar-toggle"
                     onClick={onToggle}
-                    aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                    aria-expanded={!collapsed}
-                    aria-controls="admin-sidebar-navigation"
-                    title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                    aria-label={
+                        drawer
+                            ? "Close navigation"
+                            : collapsed
+                              ? "Expand sidebar"
+                              : "Collapse sidebar"
+                    }
+                    aria-expanded={drawer ? undefined : !collapsed}
+                    aria-controls={navigationId}
+                    title={
+                        drawer
+                            ? "Close navigation"
+                            : collapsed
+                              ? "Expand sidebar"
+                              : "Collapse sidebar"
+                    }
                 >
-                    {collapsed ? (
+                    {drawer ? (
+                        <X
+                            size={20}
+                            aria-hidden="true"
+                        />
+                    ) : collapsed ? (
                         <PanelLeftOpen
                             size={16}
                             aria-hidden="true"
@@ -165,7 +193,7 @@ export default function AdminSidebar({
             </div>
 
             <motion.nav
-                id="admin-sidebar-navigation"
+                id={navigationId}
                 className="admin-sidebar-nav"
                 aria-label="Admin navigation"
                 variants={reducedMotion ? undefined : navigationVariants}

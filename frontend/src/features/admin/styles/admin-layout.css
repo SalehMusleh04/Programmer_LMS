@@ -13,6 +13,8 @@
         var(--admin-sidebar-width)
         minmax(0, 1fr);
 
+    grid-template-rows: auto 1fr;
+
     align-items: start;
 
     min-height: 100vh;
@@ -41,7 +43,8 @@
     top: var(--admin-layout-gutter);
 
     min-width: 0;
-    max-height: calc(100dvh - var(--admin-layout-gutter) * 2);
+
+    max-height: calc(100dvh - var(--admin-layout-gutter) * 2 - 48px - var(--admin-layout-gap));
 
     padding: 12px;
 
@@ -251,13 +254,15 @@
     color: var(--adm-foreground);
 }
 
-.admin-root .admin-nav-logout:not(:disabled):hover {
-    background: rgb(220 38 38 / 8%);
-}
+@media (hover: hover) {
+    .admin-root .admin-nav-item.admin-nav-logout:not(:disabled):not(.is-active):hover {
+        background: rgb(220 38 38 / 8%);
+    }
 
-.admin-root .admin-nav-logout:not(:disabled):hover .admin-nav-icon {
-    background: rgb(220 38 38 / 12%);
-    color: var(--adm-danger, #dc2626);
+    .admin-root .admin-nav-logout:not(:disabled):hover .admin-nav-icon {
+        background: rgb(220 38 38 / 12%);
+        color: var(--adm-danger, #dc2626);
+    }
 }
 
 .admin-root .admin-nav-spinner {
@@ -280,65 +285,32 @@
         minmax(0, 1fr);
 }
 
-.admin-root .admin-layout[data-collapsed="true"] .admin-sidebar-toolbar {
+.admin-root .admin-sidebar[data-collapsed="true"] .admin-sidebar-toolbar {
     justify-content: center;
 }
 
-.admin-root .admin-layout[data-collapsed="true"] .admin-nav-item {
+.admin-root .admin-sidebar[data-collapsed="true"] .admin-nav-item {
     justify-content: center;
     padding-inline: 0;
 }
 
-.admin-root .admin-layout[data-collapsed="true"] .admin-nav-item:hover {
-    transform: none;
+@media (hover: hover) {
+    .admin-root
+        .admin-sidebar[data-collapsed="true"]
+        .admin-nav-item:not(.is-disabled):not(:disabled):hover {
+        transform: none;
+    }
 }
 
 .admin-root
-    .admin-layout[data-collapsed="true"]
+    .admin-sidebar[data-collapsed="true"]
     .admin-nav-item:not(.is-disabled):not(:disabled):active {
     transform: scale(0.97);
 }
 
 /* ========================================
-   Keyboard Accessibility
-======================================== */
-
-.admin-root .admin-sidebar-toggle:focus-visible,
-.admin-root .admin-nav-item:focus-visible {
-    outline: 2px solid var(--adm-primary);
-    outline-offset: 2px;
-}
-
-/* ========================================
-   Reduced Motion
-======================================== */
-
-@media (prefers-reduced-motion: reduce) {
-    .admin-root .admin-layout,
-    .admin-root .admin-sidebar-toggle,
-    .admin-root .admin-nav-item,
-    .admin-root .admin-nav-icon {
-        transition: none;
-    }
-
-    .admin-root .admin-nav-item:hover,
-    .admin-root .admin-nav-item:active,
-    .admin-root .admin-nav-icon,
-    .admin-root .admin-sidebar-toggle:active {
-        transform: none !important;
-    }
-
-    .admin-root .admin-nav-spinner {
-        animation: none;
-    }
-}
-/* ========================================
    Admin Header Layout
 ======================================== */
-
-.admin-root .admin-layout {
-    grid-template-rows: auto 1fr;
-}
 
 .admin-root .admin-header {
     display: grid;
@@ -415,9 +387,177 @@
 }
 
 /* ========================================
-   Sidebar Height Adjustment
+   Mobile Menu Trigger
 ======================================== */
 
-.admin-root .admin-sidebar {
-    max-height: calc(100dvh - var(--admin-layout-gutter) * 2 - 48px - var(--admin-layout-gap));
+.admin-root .admin-mobile-menu-trigger {
+    display: grid;
+    place-items: center;
+
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+
+    padding: 0;
+    border: 0;
+    border-radius: var(--adm-radius-sm);
+
+    background: transparent;
+    color: var(--adm-foreground);
+
+    cursor: pointer;
+
+    transition:
+        background-color 150ms ease,
+        transform 100ms ease;
+}
+
+@media (hover: hover) {
+    .admin-root .admin-mobile-menu-trigger:hover {
+        background: var(--adm-background);
+    }
+}
+
+.admin-root .admin-mobile-menu-trigger:active {
+    transform: scale(0.97);
+}
+
+/* ========================================
+   Keyboard Accessibility
+======================================== */
+
+.admin-root .admin-sidebar-toggle:focus-visible,
+.admin-root .admin-nav-item:focus-visible,
+.admin-root .admin-mobile-menu-trigger:focus-visible {
+    outline: 2px solid var(--adm-primary);
+    outline-offset: 2px;
+}
+
+/* ========================================
+   Tablet Layout
+   768px - 1023px
+======================================== */
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .admin-root .admin-layout {
+        --admin-layout-gap: 12px;
+    }
+
+    .admin-root .admin-layout,
+    .admin-root .admin-layout[data-collapsed="true"] {
+        grid-template-columns:
+            var(--admin-sidebar-collapsed-width)
+            minmax(0, 1fr);
+    }
+
+    .admin-root .admin-layout > .admin-sidebar .admin-sidebar-toggle {
+        width: 44px;
+        height: 44px;
+    }
+
+    .admin-root .admin-layout > .admin-sidebar .admin-nav-item {
+        min-height: 44px;
+    }
+}
+
+/* ========================================
+   Mobile Layout
+   Below 768px
+======================================== */
+
+@media (max-width: 767px) {
+    .admin-root .admin-layout {
+        --admin-layout-gap: 12px;
+        --admin-layout-gutter: 12px;
+    }
+
+    .admin-root .admin-layout,
+    .admin-root .admin-layout[data-collapsed="true"] {
+        grid-template-columns: minmax(0, 1fr);
+
+        transition: none;
+    }
+
+    .admin-root .admin-header {
+        grid-template-columns:
+            minmax(0, 1fr)
+            auto;
+
+        gap: 8px;
+    }
+
+    .admin-root .admin-header-brand {
+        justify-content: flex-start;
+
+        gap: 4px;
+        padding: 2px 6px 2px 2px;
+    }
+
+    .admin-root .admin-header-brand .admin-brand-logo {
+        min-width: 0;
+
+        width: auto;
+        height: auto;
+
+        max-width: min(110px, 100%);
+        max-height: 36px;
+    }
+
+    .admin-root .admin-header-actions {
+        gap: 8px;
+    }
+
+    .admin-root .admin-main-content {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .admin-root .admin-main-content h1 {
+        font-size: clamp(22px, 5vw, 28px);
+    }
+}
+
+/* ========================================
+   Small Mobile Screens
+   Below 360px
+======================================== */
+
+@media (max-width: 359px) {
+    .admin-root .admin-layout {
+        --admin-layout-gutter: 8px;
+    }
+
+    .admin-root .admin-header-actions {
+        gap: 4px;
+    }
+
+    .admin-root .admin-header-brand .admin-brand-logo {
+        max-width: 90px;
+    }
+}
+
+/* ========================================
+   Reduced Motion
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-root .admin-layout,
+    .admin-root .admin-sidebar-toggle,
+    .admin-root .admin-nav-item,
+    .admin-root .admin-nav-icon,
+    .admin-root .admin-mobile-menu-trigger {
+        transition: none;
+    }
+
+    .admin-root .admin-nav-item:hover,
+    .admin-root .admin-nav-item:active,
+    .admin-root .admin-nav-icon,
+    .admin-root .admin-sidebar-toggle:active,
+    .admin-root .admin-mobile-menu-trigger:active {
+        transform: none !important;
+    }
+
+    .admin-root .admin-nav-spinner {
+        animation: none;
+    }
 }

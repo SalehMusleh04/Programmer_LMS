@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Outlet } from "react-router-dom";
 
 import AdminHeader from "../components/AdminHeader";
 import AdminSidebar from "../components/AdminSidebar";
+import AdminMobileMenu from "../components/AdminMobileMenu";
 import AdminBreadcrumbs from "../components/AdminBreadcrumbs";
 
 import useAdminLogout from "../hooks/useAdminLogout";
+import useMediaQuery from "../hooks/useMediaQuery";
 
 import "../styles/admin-layout.css";
 
@@ -20,19 +22,51 @@ function getInitialSidebarState() {
 }
 
 export default function AdminLayout() {
-    const [collapsed, setCollapsed] = useState(getInitialSidebarState);
+    const [desktopCollapsed, setDesktopCollapsed] = useState(getInitialSidebarState);
+
+    const [drawerOpen, setDrawerOpen] = useState(false);
+
+    const menuButtonRef = useRef(null);
+    const sidebarToggleRef = useRef(null);
+
+    const isMobile = useMediaQuery("(max-width: 767px)");
+
+    const isCompact = useMediaQuery("(max-width: 1023px)");
+
+    const collapsed = isCompact || desktopCollapsed;
 
     const { handleLogout, isLoggingOut } = useAdminLogout();
 
-    function toggleSidebar() {
-        const nextCollapsed = !collapsed;
+    useEffect(() => {
+        const desktopMedia = window.matchMedia("(min-width: 1024px)");
 
-        setCollapsed(nextCollapsed);
+        function handleDesktopChange(event) {
+            if (event.matches) {
+                setDrawerOpen(false);
+            }
+        }
+
+        desktopMedia.addEventListener("change", handleDesktopChange);
+
+        return () => {
+            desktopMedia.removeEventListener("change", handleDesktopChange);
+        };
+    }, []);
+
+    function toggleSidebar() {
+        if (isCompact) {
+            setDrawerOpen(true);
+            return;
+        }
+
+        const nextCollapsed = !desktopCollapsed;
+
+        setDesktopCollapsed(nextCollapsed);
 
         try {
             localStorage.setItem(SIDEBAR_STORAGE_KEY, String(nextCollapsed));
         } catch {
-            // Sidebar remains usable without persistent storage.
+            // Sidebar remains usable without storage.
         }
     }
 
@@ -43,16 +77,23 @@ export default function AdminLayout() {
         >
             <AdminHeader
                 collapsed={collapsed}
+                isMobile={isMobile}
+                drawerOpen={isCompact && drawerOpen}
+                onOpenMenu={() => setDrawerOpen(true)}
+                menuButtonRef={menuButtonRef}
                 onLogout={handleLogout}
                 isLoggingOut={isLoggingOut}
             />
 
-            <AdminSidebar
-                collapsed={collapsed}
-                onToggle={toggleSidebar}
-                onLogout={handleLogout}
-                isLoggingOut={isLoggingOut}
-            />
+            {!isMobile && (
+                <AdminSidebar
+                    collapsed={collapsed}
+                    onToggle={toggleSidebar}
+                    toggleRef={sidebarToggleRef}
+                    onLogout={handleLogout}
+                    isLoggingOut={isLoggingOut}
+                />
+            )}
 
             <main
                 id="admin-main-content"
@@ -62,6 +103,14 @@ export default function AdminLayout() {
 
                 <Outlet />
             </main>
+
+            <AdminMobileMenu
+                open={isCompact && drawerOpen}
+                onOpenChange={setDrawerOpen}
+                onLogout={handleLogout}
+                isLoggingOut={isLoggingOut}
+                returnFocusRef={isMobile ? menuButtonRef : sidebarToggleRef}
+            />
         </div>
     );
 }
