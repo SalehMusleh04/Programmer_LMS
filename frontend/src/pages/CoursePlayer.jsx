@@ -5,6 +5,21 @@ import { completeLesson, fetchPlayer } from "../store/progressSlice";
 import PersonalizedQuizzes from "../features/Student/PersonalizedQuizzes";
 import "../style/learning.css";
 
+function youtubeId(value) {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.replace(/^www\./, "");
+    const id =
+      host === "youtu.be"
+        ? url.pathname.slice(1)
+        : url.searchParams.get("v") ||
+          url.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1];
+    return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : "";
+  } catch {
+    return "";
+  }
+}
+
 export default function CoursePlayer() {
   const { courseId } = useParams();
   return <CourseContent key={courseId} courseId={courseId} />;
@@ -12,30 +27,25 @@ export default function CoursePlayer() {
 
 function CourseContent({ courseId }) {
   const dispatch = useDispatch();
-  const { data, loading, saving, error } = useSelector((state) => state.progress);
+  const { data, loading, saving, error } = useSelector(
+    (state) => state.progress,
+  );
   const [selected, setSelected] = useState(null);
 
   useEffect(() => {
     dispatch(fetchPlayer(courseId));
   }, [courseId, dispatch]);
 
-  const lessons = data?.course.sections.flatMap((section) => section.lessons) || [];
+  const lessons =
+    data?.course.sections.flatMap((section) => section.lessons) || [];
   const lesson = lessons.find((item) => item.id === selected) || lessons[0];
 
   if (loading || (data && String(data.course.id) !== courseId)) {
-    return (
-      <p className="state-msg">
-        Loading course...
-      </p>
-    );
+    return <p className="state-msg">Loading course...</p>;
   }
 
   if (!data) {
-    return (
-      <p className="state-msg error">
-        {error || "Course unavailable."}
-      </p>
-    );
+    return <p className="state-msg error">{error || "Course unavailable."}</p>;
   }
 
   return (
@@ -49,10 +59,7 @@ function CourseContent({ courseId }) {
           <strong>{data.progress_percent}%</strong>
         </div>
 
-        <progress
-          max="100"
-          value={data.progress_percent}
-        />
+        <progress max="100" value={data.progress_percent} />
       </div>
 
       <div className="learning-layout player-layout">
@@ -60,28 +67,30 @@ function CourseContent({ courseId }) {
           <section className="learning-card">
             <h2>{lesson?.title || "No lessons yet"}</h2>
 
-            {lesson?.type === "video" && lesson.video_url && (
-              <video
-                className="learning-video"
-                controls
-                src={lesson.video_url}
-              >
-                Your browser does not support video.
-              </video>
-            )}
+            {lesson?.type === "video" &&
+              (youtubeId(lesson.video_url) ? (
+                <div className="learning-video youtube-player">
+                  <iframe
+                    title={lesson.title}
+                    src={`https://www.youtube-nocookie.com/embed/${youtubeId(lesson.video_url)}`}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              ) : (
+                <p className="state-msg error">
+                  This YouTube video URL is unavailable or cannot be embedded.
+                </p>
+              ))}
 
             {lesson?.content && (
-              <p className="lesson-content">
-                {lesson.content}
-              </p>
+              <p className="lesson-content">{lesson.content}</p>
             )}
 
             {lesson && (
               <button
                 className="btn btn-teal"
-                disabled={
-                  saving || data.completed_lessons.includes(lesson.id)
-                }
+                disabled={saving || data.completed_lessons.includes(lesson.id)}
                 onClick={() =>
                   dispatch(
                     completeLesson({
@@ -99,11 +108,7 @@ function CourseContent({ courseId }) {
               </button>
             )}
 
-            {error && (
-              <p className="state-msg error">
-                {error}
-              </p>
-            )}
+            {error && <p className="state-msg error">{error}</p>}
           </section>
           <PersonalizedQuizzes course={data.course} />
         </div>
