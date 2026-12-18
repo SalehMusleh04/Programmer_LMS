@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\PublicCourseResource;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Lesson;
@@ -17,6 +18,12 @@ class StudentLearningController extends Controller
 {
     private function enrollment(Request $request, Course $course): Enrollment
     {
+        abort_unless(
+            $request->user()?->isStudent() && $request->user()->status === 'active',
+            403,
+        );
+        abort_unless(in_array($course->status, ['published', 'archived'], true), 404);
+
         return Enrollment::where('user_id', $request->user()->id)
             ->where('course_id', $course->id)
             ->firstOrFail();
@@ -27,12 +34,12 @@ class StudentLearningController extends Controller
         abort_unless($course->status === 'published', 404);
 
         $course->load([
-            'instructor:id,name',
+            'instructor:id,name,avatar',
             'category:id,name',
-            'sections.lessons:id,section_id,title,type,video_url,duration,order',
+            'sections.lessons:id,section_id,title,type,duration,order',
         ]);
 
-        return $course;
+        return response()->json((new PublicCourseResource($course))->resolve());
     }
 
     public function index(Request $request)
@@ -94,7 +101,7 @@ class StudentLearningController extends Controller
     public function player(Request $request, Course $course)
     {
         $enrollment = $this->enrollment($request, $course);
-        $course->load(['sections.lessons']);
+        $course->load(['sections.lessons', 'codingProjects']);
 
         $completed = LessonProgress::where('user_id', $request->user()->id)
             ->where('is_completed', true)
@@ -124,6 +131,7 @@ class StudentLearningController extends Controller
             'course' => $course,
             'progress_percent' => $enrollment->progress_percent,
             'completed_lessons' => $completed,
+            'project_submissions' => DB::table('student_project_submissions')->where('user_id', $request->user()->id)->whereIn('project_id', $course->codingProjects->pluck('id'))->get(['project_id', 'submission_url', 'grade', 'feedback', 'reviewed_at', 'updated_at']),
             'quizzes' => $quizzes
                 ->map(fn ($quiz) => [
                     'id' => $quiz->id,
@@ -182,6 +190,18 @@ class StudentLearningController extends Controller
                 'lesson_id' => $lesson->id,
             ]);
         });
+    }
+
+    public function submitProject(Request $request, Course $course, \App\Models\CodingProject $project)
+    {
+        $this->enrollment($request, $course);
+        abort_unless($project->course_id === $course->id, 404);
+        $data = $request->validate(['submission_url' => ['required', 'url', 'max:2048', 'starts_with:https://']]);
+        DB::table('student_project_submissions')->updateOrInsert(
+            ['user_id' => $request->user()->id, 'project_id' => $project->id],
+            ['submission_url' => $data['submission_url'], 'grade' => null, 'feedback' => null, 'reviewed_at' => null, 'updated_at' => now(), 'created_at' => now()]
+        );
+        return response()->json(['project_id' => $project->id, 'submission_url' => $data['submission_url']]);
     }
 
     private function allowedQuiz(

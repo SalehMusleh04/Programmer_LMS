@@ -7,6 +7,7 @@ use App\Http\Requests\Instructor\CodingProjectRequest;
 use App\Models\CodingProject;
 use App\Models\Course;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CodingProjectsController extends Controller
 {
@@ -18,8 +19,16 @@ class CodingProjectsController extends Controller
 
     public function store(CodingProjectRequest $request, Course $course)
     {
-        $this->editable($course); $data = $request->validated(); $this->validatePlacement($data, $course);
-        return response()->json($course->codingProjects()->create($data)->load(['section:id,title', 'lesson:id,title']), 201);
+        $data = $request->validated();
+        $project = DB::transaction(function () use ($request, $course, $data) {
+            $lockedCourse = Course::query()->lockForUpdate()->findOrFail($course->id);
+            $this->editable($lockedCourse);
+            $this->validatePlacement($data, $lockedCourse);
+
+            return $lockedCourse->codingProjects()->create($data);
+        });
+
+        return response()->json($project->load(['section:id,title', 'lesson:id,title']), 201);
     }
 
     public function show(Course $course, CodingProject $project)
