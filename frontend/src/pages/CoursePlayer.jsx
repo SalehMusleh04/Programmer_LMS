@@ -2,23 +2,27 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useParams } from "react-router-dom";
 import { completeLesson, fetchPlayer } from "../store/progressSlice";
+import PersonalizedQuizzes from "../features/Student/PersonalizedQuizzes";
 import "../style/learning.css";
 
 export default function CoursePlayer() {
   const { courseId } = useParams();
+  return <CourseContent key={courseId} courseId={courseId} />;
+}
+
+function CourseContent({ courseId }) {
   const dispatch = useDispatch();
   const { data, loading, saving, error } = useSelector((state) => state.progress);
   const [selected, setSelected] = useState(null);
 
   useEffect(() => {
-    setSelected(null);
     dispatch(fetchPlayer(courseId));
   }, [courseId, dispatch]);
 
   const lessons = data?.course.sections.flatMap((section) => section.lessons) || [];
   const lesson = lessons.find((item) => item.id === selected) || lessons[0];
 
-  if (loading) {
+  if (loading || (data && String(data.course.id) !== courseId)) {
     return (
       <p className="state-msg">
         Loading course...
@@ -37,7 +41,7 @@ export default function CoursePlayer() {
   return (
     <>
       <div className="learning-hero">
-        <Link to="/my-courses">? My courses</Link>
+        <Link to="/my-courses">← My courses</Link>
         <h1>{data.course.title}</h1>
 
         <div className="progress-label">
@@ -52,54 +56,57 @@ export default function CoursePlayer() {
       </div>
 
       <div className="learning-layout player-layout">
-        <section className="learning-card">
-          <h2>{lesson?.title || "No lessons yet"}</h2>
+        <div className="student-lesson-column">
+          <section className="learning-card">
+            <h2>{lesson?.title || "No lessons yet"}</h2>
 
-          {lesson?.type === "video" && lesson.video_url && (
-            <video
-              className="learning-video"
-              controls
-              src={lesson.video_url}
-            >
-              Your browser does not support video.
-            </video>
-          )}
+            {lesson?.type === "video" && lesson.video_url && (
+              <video
+                className="learning-video"
+                controls
+                src={lesson.video_url}
+              >
+                Your browser does not support video.
+              </video>
+            )}
 
-          {lesson?.content && (
-            <p className="lesson-content">
-              {lesson.content}
-            </p>
-          )}
+            {lesson?.content && (
+              <p className="lesson-content">
+                {lesson.content}
+              </p>
+            )}
 
-          {lesson && (
-            <button
-              className="btn btn-teal"
-              disabled={
-                saving || data.completed_lessons.includes(lesson.id)
-              }
-              onClick={() =>
-                dispatch(
-                  completeLesson({
-                    courseId,
-                    lessonId: lesson.id,
-                  }),
-                )
-              }
-            >
-              {data.completed_lessons.includes(lesson.id)
-                ? "Lesson completed ?"
-                : saving
-                  ? "Saving..."
-                  : "Mark lesson as completed"}
-            </button>
-          )}
+            {lesson && (
+              <button
+                className="btn btn-teal"
+                disabled={
+                  saving || data.completed_lessons.includes(lesson.id)
+                }
+                onClick={() =>
+                  dispatch(
+                    completeLesson({
+                      courseId,
+                      lessonId: lesson.id,
+                    }),
+                  )
+                }
+              >
+                {data.completed_lessons.includes(lesson.id)
+                  ? "Lesson completed ✓"
+                  : saving
+                    ? "Saving..."
+                    : "Mark lesson as completed"}
+              </button>
+            )}
 
-          {error && (
-            <p className="state-msg error">
-              {error}
-            </p>
-          )}
-        </section>
+            {error && (
+              <p className="state-msg error">
+                {error}
+              </p>
+            )}
+          </section>
+          <PersonalizedQuizzes course={data.course} />
+        </div>
 
         <aside className="learning-card">
           <h2>Course content</h2>
@@ -117,7 +124,7 @@ export default function CoursePlayer() {
                   onClick={() => setSelected(item.id)}
                 >
                   <span>
-                    {data.completed_lessons.includes(item.id) ? "? " : "? "}
+                    {data.completed_lessons.includes(item.id) ? "✓ " : "○ "}
                     {item.title}
                   </span>
                 </button>
@@ -144,7 +151,7 @@ export default function CoursePlayer() {
 
                   <small>
                     {quiz.passed
-                      ? "Passed ?"
+                      ? "Passed ✓"
                       : quiz.is_final
                         ? "Final exam"
                         : "Quiz"}
@@ -152,7 +159,7 @@ export default function CoursePlayer() {
                 </div>
               ))
             ) : (
-              <p>No quizzes available yet.</p>
+              <p>No standard quizzes available yet.</p>
             )}
 
             <small>Pass three quizzes to unlock the final exam.</small>

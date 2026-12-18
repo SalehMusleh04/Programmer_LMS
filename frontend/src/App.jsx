@@ -25,6 +25,7 @@ const CourseDetails = lazy(() => import("./pages/CourseDetails"));
 const StudentCourses = lazy(() => import("./pages/StudentCourses"));
 const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));
 const StudentQuiz = lazy(() => import("./pages/StudentQuiz"));
+const StudentAIQuiz = lazy(() => import("./pages/StudentAIQuiz"));
 const AIQuiz = lazy(() => import("./features/Instructor/pages/AIQuiz"));
 const AdminRoutes = lazy(() => import("./features/admin/routes/AdminRoutes"));
 
@@ -76,6 +77,14 @@ export default function App() {
             element={
               <Suspense fallback={<p className="state-msg">Loading...</p>}>
                 <StudentQuiz />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/courses/:courseId/ai-quizzes/:quizId/attempts/:attemptId"
+            element={
+              <Suspense fallback={<p className="state-msg">Loading attempt…</p>}>
+                <StudentAIQuiz />
               </Suspense>
             }
           />
