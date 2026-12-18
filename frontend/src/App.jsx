@@ -15,7 +15,7 @@ import Courses from "./pages/Courses";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentFailed from "./pages/PaymentFailed";
 import InstructorPage from "./pages/InstructorPage";
-
+import Profile from "./pages/Profile";
 import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPricing";
 
 
@@ -52,6 +52,7 @@ export default function App() {
     <Route path="/courses/:courseId/quizzes/:quizId" element={<Suspense fallback={<p className="state-msg">Loading...</p>}><StudentQuiz /></Suspense>} />
     <Route path="/payment/success" element={<PaymentSuccess />} />
 <Route path="/payment/failed" element={<PaymentFailed />} />
+<Route path="/profile" element={<Profile />} />
 
   </Route>
 </Route>
