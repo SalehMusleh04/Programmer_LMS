@@ -28,13 +28,18 @@ export default function Navbar() {
       <nav className={`navbar-links ${menuOpen ? "open" : ""}`} onClick={() => setMenuOpen(false)}>
         <NavLink to="/" end>Home</NavLink>
         <NavLink to="/courses">Courses</NavLink>
+        {user?.role === "instructor" && user.status === "active" && (
+          <NavLink to="/instructor/quizzes">AI Quizzes</NavLink>
+        )}
         {user?.role === "student" && <NavLink to="/my-certificates">Certificates</NavLink>}
 
         <div className="navbar-actions">
           {user ? (
             <>
               <Link to="/profile" className="navbar-user">
-                <span className="avatar">{user.name?.[0]?.toUpperCase()}</span>
+                <span className="avatar">
+  {user.avatar_url ? <img src={user.avatar_url} alt="" /> : user.name?.[0]?.toUpperCase()}
+</span>
                 {user.name}
               </Link>
               <button className="btn btn-outline btn-sm" onClick={handleLogout}>Logout</button>
