@@ -41,6 +41,9 @@ class QuizQuestionGenerator
         answer is the complete working program, different from the starter or faulty program.
         For every program_tests field design a stdin/stdout task. Specify the input and output formats
         in question_text. Read stdin without prompts, print only the requested output, no hardcoded inputs.
+        For Python fill_code and debug_code keep the stdin reader and print call in the shown code.
+        Blank only the operation, never the I/O. Do not use a fixed expression or assignment with no output.
+        Trace the complete reference program on BOTH selected inputs before specifying the outputs.
         Select an input_pair from stdin_pairs. Give the exact normal_stdout for the FIRST input and
         boundary_stdout for the SECOND. Omit normal_stdin and boundary_stdin unless using custom.
         For custom give two distinct inputs in normal_stdin and boundary_stdin.

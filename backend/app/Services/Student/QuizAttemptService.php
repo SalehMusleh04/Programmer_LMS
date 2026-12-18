@@ -46,8 +46,7 @@ class QuizAttemptService
         // Historical fixed quizzes predate published_at. AI results must have been released.
         return $student->quizAttempts()->whereIn('quiz_id', $preliminary)
             ->where('passed', true)
-            ->where(fn ($q) => $q->whereNotNull('published_at')
-                ->orWhereHas('quiz', fn ($quiz) => $quiz->where('is_ai_generated', false)))
+            ->released()
             ->distinct()->count('quiz_id') >= 3;
     }
 
@@ -71,7 +70,7 @@ class QuizAttemptService
         $quizzes = $this->visible($student, $course)->orderBy('id')->get();
         $unlocked = ! $quizzes->contains('quizzable_type', 'course') || $this->unlocked($student, $course);
         $history = $student->quizAttempts()->whereIn('quiz_id', $quizzes->modelKeys())
-            ->orderByDesc('attempt_number')->get(['id', 'quiz_id', 'updated_at', 'expires_at', 'status'])
+            ->orderByDesc('attempt_number')->get(['id', 'quiz_id', 'attempt_number', 'updated_at', 'expires_at', 'status'])
             ->groupBy('quiz_id');
 
         return $quizzes->map(function (Quiz $quiz) use ($history, $unlocked) {
@@ -92,6 +91,9 @@ class QuizAttemptService
                 'questions_count', 'total_marks', 'duration_minutes', 'max_attempts', 'pass_score',
                 'available_from', 'available_until', 'programming_language']) + [
                     'attempts_used' => $used,
+                    'results' => $attempts->filter(fn ($a) => in_array($this->status($a),
+                        ['submitted', 'grading', 'expired', 'pending_review', 'completed'], true))
+                        ->map(fn ($a) => $a->only(['id', 'attempt_number']))->values(),
                     'active_attempt_id' => $active ? $last->id : null,
                     'locked_reason' => $reason,
                 ];

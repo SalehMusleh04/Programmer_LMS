@@ -7,6 +7,8 @@ import Icon from "../components/InstructorIcon";
 import { EmptyQuizArt, LoadState, QuizBack, QuizStatus, SectionTitle, Summary } from "../components/QuizUI";
 import QuizForm from "../components/QuizForm";
 import QuizBlueprint from "../components/QuizBlueprint";
+import QuizGrading from "../components/QuizGrading";
+import QuizReview from "./QuizReview";
 import "../styles/aiQuiz.css";
 
 function loadCourses(_, signal) {
@@ -156,6 +158,7 @@ function QuizDetails({ initial, courses }) {
     </div>
     {notice && <p className="q-notice" role="status">{notice}</p>}
     {error && <p className="q-alert" role="alert">{error}</p>}
+    <QuizGrading quizId={quiz.id} />
     <QuizBlueprint quiz={quiz} courseId={courseId} />
     <div className="q-columns">
       <section className="q-panel q-pad">
@@ -214,6 +217,7 @@ export default function AIQuiz() {
       <Route path="new" element={<QuizForm courses={courses} />} />
       <Route path=":quizId" element={<QuizRoute key="details" courses={courses} />} />
       <Route path=":quizId/edit" element={<QuizRoute key="edit" courses={courses} edit />} />
+      <Route path=":quizId/attempts/:attemptId/review" element={<QuizReview />} />
       <Route path="*" element={<Navigate replace to={quizPath} />} />
     </Routes>
   </main>;

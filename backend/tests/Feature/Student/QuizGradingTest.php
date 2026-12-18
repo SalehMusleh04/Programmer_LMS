@@ -102,6 +102,9 @@ class QuizGradingTest extends TestCase
         }
         $rows = [];
         foreach (['2', '0', "2\n", '1'] as $n => $output) {
+            if ($this->mode === 'mismatch' && count($this->batches) <= 2 && $n === 1) {
+                $output = 'inconsistent reference';
+            }
             $status = match ($this->mode) {
                 'stuck' => 1,
                 'internal' => 13,
@@ -156,6 +159,93 @@ class QuizGradingTest extends TestCase
         $this->postJson($this->instructor.'/retry')->assertConflict();
     }
 
+    public function test_python_function_without_driver_is_called_only_for_matching_integer_inputs(): void
+    {
+        $q = $this->attempt->questions()->where('type', 'fill_code')->firstOrFail();
+        $q->update([
+            'starter_code' => 'def multiply(a, b): ___ a*b',
+            'correct_answer' => ['value' => 'return'],
+            'student_answer' => ['value' => 'return'],
+            'test_cases' => [['stdin' => '1 2', 'expected_stdout' => '2'], ['stdin' => '-1 0', 'expected_stdout' => '0']],
+        ]);
+        $this->attempt->questions()->where('type', 'debug_code')->firstOrFail()->update([
+            'student_answer' => ['value' => 'def echo_number(n): return n'],
+        ]);
+        $this->postJson($this->url.'/submit', ['answers' => []])->assertOk();
+        $this->drain();
+        foreach ([0, 2] as $index) {
+            $this->assertStringContainsString('print(multiply(*map(int, _lms_sys.stdin.read().split())))',
+                base64_decode($this->batches[0][$index]['source_code']));
+        }
+        $this->assertSame('def echo_number(n): return n', base64_decode($this->batches[2][2]['source_code']));
+    }
+
+    public function test_literal_python_examples_use_stdin_without_changing_the_saved_code(): void
+    {
+        $fill = $this->attempt->questions()->where('type', 'fill_code')->firstOrFail();
+        $starter = "a = 5\nb = 2\nprint(a ___ b)";
+        $fill->update([
+            'starter_code' => $starter,
+            'test_cases' => [['stdin' => '1 1', 'expected_stdout' => '2'], ['stdin' => '0 0', 'expected_stdout' => '0']],
+        ]);
+        $debug = $this->attempt->questions()->where('type', 'debug_code')->firstOrFail();
+        $debug->update([
+            'starter_code' => "x = 7\nprint(x %/ 4)",
+            'correct_answer' => ['value' => "x = 7\nprint(x % 4)"],
+            'student_answer' => ['value' => "x=7\r\nprint(x % 4)"],
+            'test_cases' => [['stdin' => '6', 'expected_stdout' => '2'], ['stdin' => '0', 'expected_stdout' => '0']],
+        ]);
+        $this->postJson($this->url.'/submit', ['answers' => []])->assertOk();
+        $this->drain();
+        foreach ([0, 2] as $i) {
+            $this->assertStringContainsString("(a, b,) = map(int, _lms_sys.stdin.read().split())\nprint(a + b)",
+                base64_decode($this->batches[0][$i]['source_code']));
+            $this->assertStringContainsString("(x,) = map(int, _lms_sys.stdin.read().split())\nprint(x % 4)",
+                base64_decode($this->batches[2][$i]['source_code']));
+        }
+        $this->assertSame($starter, $fill->fresh()->starter_code);
+        $this->assertSame($debug->student_answer, $debug->fresh()->student_answer);
+    }
+
+    public function test_contradictory_outputs_require_individual_marks_and_explicit_approval_even_for_auto_release(): void
+    {
+        $this->mode = 'mismatch';
+        $this->postJson($this->url.'/submit', ['answers' => []])->assertOk();
+        $this->drain();
+        $this->assertCount(3, $this->batches);
+        $this->assertNull($this->attempt->fresh()->published_at);
+        $this->getJson($this->url.'/result')->assertAccepted()->assertJsonPath('status', 'pending_review')
+            ->assertJsonMissingPath('score')->assertJsonMissingPath('questions')->assertDontSee('reference_mismatch');
+        $ids = $this->attempt->questions()->whereNull('auto_marks')->pluck('id')->all();
+        $this->assertCount(2, $ids);
+        Sanctum::actingAs($this->teacher);
+        $this->getJson($this->instructor)->assertJsonMissingPath('score')->assertJsonPath('requires_review', true)
+            ->assertJsonPath('questions.4.grading.state', 'manual_review')->assertJsonPath('questions.4.needs_manual_mark', true)
+            ->assertJsonPath('questions.6.auto_marks', '1.00')->assertJsonPath('can_retry', false)->assertDontSee('private');
+        $this->postJson($this->instructor.'/retry')->assertConflict();
+        $review = str_replace('/grading', '/review', $this->instructor);
+        $version = $this->getJson($review)->assertJsonPath('unmarked_question_ids', $ids)
+            ->assertJsonPath('can_edit', true)->assertJsonPath('can_approve', false)->assertJsonMissingPath('score')->json('version');
+        $first = $this->patchJson($review, ['version' => $version, 'questions' => [
+            ['question_id' => $ids[0], 'override_marks' => 0],
+        ]])->assertOk()->assertJsonPath('unmarked_question_ids', [$ids[1]])->assertJsonMissingPath('score')->json('version');
+        $this->postJson($review.'/approve', ['version' => $first])->assertConflict();
+        $this->postJson($review.'/publish', ['version' => $first])->assertConflict();
+        $second = $this->patchJson($review, ['version' => $first, 'questions' => [
+            ['question_id' => $ids[1], 'override_marks' => 1.5],
+        ]])->assertOk()->assertJsonPath('earned_marks', '10.50')->assertJsonPath('score', 75)
+            ->assertJsonPath('can_approve', true)->assertJsonPath('can_publish', false)->json('version');
+        $approved = $this->postJson($review.'/approve', ['version' => $second])->assertOk()->json('version');
+        $this->assertNull($this->attempt->fresh()->published_at);
+        $published = $this->postJson($review.'/publish', ['version' => $approved])->assertOk()->json('version');
+        $this->patchJson($review, ['version' => $published, 'confirm_published' => true, 'questions' => [
+            ['question_id' => $ids[0], 'override_marks' => null],
+        ]])->assertUnprocessable();
+        Sanctum::actingAs($this->student);
+        $this->getJson($this->url.'/result')->assertOk()->assertJsonPath('score', 75)
+            ->assertJsonPath('questions.4.earned_marks', '0.00')->assertJsonPath('questions.5.earned_marks', '1.50');
+    }
+
     public function test_expiry_and_review_policy_do_not_disclose_unpublished_grades(): void
     {
         $snapshot = $this->attempt->config_snapshot;
@@ -189,13 +279,41 @@ class QuizGradingTest extends TestCase
         $this->getJson($this->instructor)->assertNotFound();
         $this->postJson($this->instructor.'/retry')->assertNotFound();
         Sanctum::actingAs($this->teacher);
-        $this->getJson($this->instructor)->assertOk()->assertJsonPath('questions.4.grading.reason', 'judge_not_configured');
+        $this->getJson($this->instructor)->assertOk()->assertJsonPath('can_retry', true)
+            ->assertJsonPath('questions.4.grading.reason', 'judge_not_configured');
         config(['services.judge0.token' => 'only-for-tests']);
         $this->mode = 'compile';
         $this->postJson($this->instructor.'/retry')->assertAccepted();
         $this->postJson($this->instructor.'/retry')->assertConflict();
         $this->drain();
         $this->assertSame('8.00', $this->attempt->fresh()->earned_marks);
+    }
+
+    public function test_attempt_lists_are_scoped_and_exclude_open_attempts_and_private_grading_data(): void
+    {
+        $list = '/api/instructor/quizzes/'.$this->attempt->quiz_id.'/attempts';
+        $catalog = '/api/courses/'.$this->attempt->config_snapshot['course_id'].'/ai-quizzes';
+        $this->getJson($list)->assertForbidden();
+        $this->getJson($catalog)->assertJsonCount(0, 'quizzes.0.results');
+        Sanctum::actingAs($this->teacher);
+        $this->getJson($list)->assertJsonPath('total', 0);
+        Sanctum::actingAs($this->student);
+        $this->postJson($this->url.'/submit', ['answers' => []])->assertOk();
+        $this->getJson($catalog)->assertJsonPath('quizzes.0.results.0.id', $this->attempt->id)
+            ->assertJsonPath('quizzes.0.results.0.attempt_number', 1)
+            ->assertJsonMissingPath('quizzes.0.results.0.score');
+        Sanctum::actingAs(User::factory()->create(['role' => 'instructor', 'status' => 'active']));
+        $this->getJson($list)->assertNotFound();
+        Sanctum::actingAs($this->teacher);
+        $this->getJson($list)->assertOk()->assertJsonPath('data.0.student_name', $this->student->name)
+            ->assertJsonPath('data.0.id', $this->attempt->id)->assertDontSee('private')->assertDontSee('hidden input')
+            ->assertJsonMissingPath('data.0.config_snapshot');
+        $this->getJson($this->instructor)->assertJsonPath('can_retry', false);
+        $this->travel(6)->minutes();
+        $this->getJson($this->instructor)->assertJsonPath('can_retry', true);
+        Sanctum::actingAs($this->student);
+        $this->getJson($this->url.'/result')->assertAccepted()->assertJsonPath('delayed', true)
+            ->assertJsonMissingPath('questions');
     }
 
     public function test_transient_outage_is_retried_with_no_grade_or_leaks(): void

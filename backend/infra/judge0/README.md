@@ -16,15 +16,24 @@ A separate Ubuntu 22.04 VM can also use the two Linux files directly. Copy them 
 
 ## Grading API
 
+Students can open an attempt result from the course quiz list, including after exhausting their attempts. The result page checks for updates for up to 90 seconds and stops early when grading is delayed, review is required or the result is published.
+
+In **Instructor → AI Quizzes**, open the quiz title and expand a row in **Student attempts**. **Retry grading** resumes a blocked attempt or one with no grading activity for five minutes. Check the release policy in the confirmation dialog. The original attempt settings determine whether grades become visible automatically. If no worker is running, start `php artisan queue:listen database --sleep=2 --tries=1 --timeout=75` in a dedicated terminal in `backend`.
+
 All paths require the matching active Sanctum role. Submission and expiry queue grading exactly once on the transition to a closed attempt. Existing closed attempts can be queued by their instructor after five minutes.
 
 | Method | Endpoint | Response |
 | --- | --- | --- |
+| GET | /api/instructor/quizzes/{quiz}/attempts?page=1 | Submitted attempts for the owning instructor, ten per page |
 | GET | /api/courses/{course}/ai-quizzes/{quiz}/attempts/{attempt}/result | 409 before submission, 202 while grading or awaiting approval, 200 with published marks |
 | GET | /api/instructor/quizzes/{quiz}/attempts/{attempt}/grading | Per-question automatic marks and safe case outcomes, including a reason when blocked |
 | POST | /api/instructor/quizzes/{quiz}/attempts/{attempt}/grading/retry | 202 for blocked or stale grading, 409 for active or finalized work |
 
 MCQ and Boolean answers use strict values. Block order must match exactly. Output comparison normalizes line endings and ignores one final newline. Blank answers get zero. Fill, write and debug questions run two equally weighted tests for the reference and the student's program. A faulty reference, unsupported language or unavailable sandbox blocks publication. A compile error or runtime error in the student's code counts as a failed case only after the reference passes. Grades use the original attempt configuration and the same rounded integer percentage as fixed quizzes.
+
+For a single Python function with simple positional parameters, a return value and no input or output driver, the grader can append a call inside Judge0. Each test must supply exactly one integer per parameter. In Python fill and debug questions, one or two leading integer assignments shared with the starter can be bound to matching test inputs when the expected outputs differ. Only execution copies change. Programs that handle their own input keep it.
+
+When both reference runs succeed but a saved expectation disagrees, grading continues on the remaining questions and the attempt waits for [manual marking and explicit publication](../../docs/quiz-review-api.md). A reference execution error still pauses grading for diagnosis and retry.
 
 Supported CE mappings include Python 3, JavaScript, TypeScript, Java, PHP, C, C++, C#, Go, Ruby and Rust. The smoke test covers Python. Verify other language runtimes and resource limits in the guest before assigning them.
 

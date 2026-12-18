@@ -8,6 +8,7 @@ use App\Models\Quiz;
 use App\Models\Section;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -48,6 +49,13 @@ class AIQuizService
                         ->with('section:id,course_id,title'),
                 ]);
             }]);
+    }
+
+    public function submittedAttempts(User $owner, int $quiz): HasMany
+    {
+        return $this->owned($owner)->findOrFail($quiz)->attempts()
+            ->whereIn('status', ['submitted', 'expired', 'grading', 'pending_review', 'completed'])
+            ->whereNotNull('config_snapshot')->whereNotNull('submitted_at');
     }
 
     public function save(User $owner, array $data, ?int $id = null): Quiz

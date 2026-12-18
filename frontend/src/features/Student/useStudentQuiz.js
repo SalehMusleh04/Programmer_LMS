@@ -29,12 +29,15 @@ export function useStudentQuiz(path) {
     const { signal } = controller;
     let timer;
     let interval = 2500;
+    const until = Date.now() + 90000;
     async function read() {
       try {
         const { data } = await api.get(path, { signal, timeout: 15000 });
         if (signal.aborted) return;
-        setResult({ path, revision, data, receivedAt: Date.now() });
-        if (data.status === "generating") {
+        const checking = path.endsWith("/result") && !data.delayed && Date.now() < until
+          && ["submitted", "expired", "grading"].includes(data.status);
+        setResult({ path, revision, data, checking, receivedAt: Date.now() });
+        if (data.status === "generating" || checking) {
           timer = setTimeout(read, interval);
           interval = Math.min(interval + 500, 8000);
         }

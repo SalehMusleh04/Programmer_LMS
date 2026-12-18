@@ -3,6 +3,7 @@ import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Clock3, Code2, Sparkles } from "lucide-react";
 import { attemptsPath, useStudentQuiz } from "../features/Student/useStudentQuiz";
 import QuizInput from "../features/Student/QuizInput";
+import QuizResult from "../features/Student/QuizResult";
 import useQuizAnswers, { answerValue, isProgram } from "../features/Student/useQuizAnswers";
 import { questionTypes } from "../features/quizTypes";
 import "../style/learning.css";
@@ -17,19 +18,18 @@ const failures = {
   provider_unavailable: "Question generation is temporarily unavailable. Try again later.",
 };
 
-function AttemptMessage({ status, reason, coursePath }) {
+function AttemptMessage({ status, reason, coursePath, path, number }) {
+  if (["submitted", "expired", "grading", "pending_review", "completed"].includes(status)) {
+    return <QuizResult path={path} coursePath={coursePath} number={number} expired={status === "expired"} />;
+  }
   const preparing = status === "generating";
   const failed = status === "failed";
-  const submitted = status === "submitted";
-  const expired = status === "expired";
   return <section className="learning-card sq-message" role={failed ? "alert" : "status"}>
     {preparing && <Sparkles size={32} aria-hidden="true" />}
     <h2>{preparing ? "Preparing your questions" : failed ? "Couldn’t prepare the quiz"
-      : submitted ? "Quiz submitted" : expired ? "Time’s up" : "This attempt has ended"}</h2>
+      : "This attempt has ended"}</h2>
     {preparing && <p>Your timer starts when all questions are ready. This page will update automatically.</p>}
     {failed && <p>{failures[reason] ?? "Please try again later."} This didn’t count as an attempt.</p>}
-    {submitted && <p>Your answers have been submitted. Results are pending.</p>}
-    {expired && <p>Your attempt has closed. Only answers saved before the deadline count.</p>}
     {!preparing && <Link className="btn btn-teal" to={coursePath}>View course</Link>}
   </section>;
 }
@@ -71,6 +71,7 @@ function Viewer({ attempt, receivedAt, coursePath, path, refresh }) {
     useQuizAnswers(path, questions, receivedAt + duration);
   const [seconds, setSeconds] = useState(() => Math.ceil(duration / 1000));
   useEffect(() => {
+    if (closed) return;
     function tick() {
       const left = Math.ceil((duration - (Date.now() - receivedAt)) / 1000);
       setSeconds(left);
@@ -85,7 +86,7 @@ function Viewer({ attempt, receivedAt, coursePath, path, refresh }) {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", tick);
     };
-  }, [duration, receivedAt]);
+  }, [duration, receivedAt, closed]);
 
   useEffect(() => {
     if (seconds <= 0 && !closed && !submitting) refresh();
@@ -93,7 +94,7 @@ function Viewer({ attempt, receivedAt, coursePath, path, refresh }) {
 
   if (closed) return <>
     <QuizHeading title={quiz.title} coursePath={coursePath} />
-    <AttemptMessage status={closed} coursePath={coursePath} />
+    <AttemptMessage status={closed} coursePath={coursePath} path={path} number={attempt.attempt_number} />
   </>;
   if (seconds <= 0) return <p role="status">Checking submission…</p>;
 
@@ -204,7 +205,7 @@ function Attempt({ path, coursePath }) {
     {data && <>
       {data.status === "in_progress"
         ? <Viewer path={path} refresh={retry} attempt={data} receivedAt={receivedAt} coursePath={coursePath} />
-        : <AttemptMessage status={data.status} reason={data.reason} coursePath={coursePath} />}
+        : <AttemptMessage status={data.status} reason={data.reason} coursePath={coursePath} path={path} number={data.attempt_number} />}
     </>}
   </div>;
 }
