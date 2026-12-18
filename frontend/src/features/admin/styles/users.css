@@ -1,0 +1,6 @@
+﻿.admin-users { color: #16324f; } .admin-users h1 { font-size: 28px; font-weight: 700; } .admin-users > p { margin: 8px 0 20px; color: #64748b; }
+.admin-users-filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin: 22px 0; } .admin-users-filters label { display: grid; gap: 6px; font-weight: 600; font-size: 13px; }
+.admin-users input, .admin-users select { width: 100%; padding: 10px; border: 1px solid #dbe3eb; border-radius: 10px; background: white; }
+.admin-users-list { display: grid; gap: 12px; } .admin-user { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px; border: 1px solid #e2e8f0; border-radius: 14px; background: white; } .admin-user p, .admin-user small { color: #64748b; overflow-wrap: anywhere; }
+.admin-user button, .admin-users-pagination button { padding: 8px 16px; border: 1px solid #2f7f8f; border-radius: 9px; color: #2f7f8f; } .admin-users button:disabled { opacity: .5; } .admin-users-pagination { display: flex; align-items: center; justify-content: center; gap: 15px; margin-top: 20px; }
+@media (max-width: 640px) { .admin-users-filters { grid-template-columns: 1fr; } .admin-user { align-items: flex-start; } }

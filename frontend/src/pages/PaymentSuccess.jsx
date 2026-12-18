@@ -44,7 +44,7 @@ export default function PaymentSuccess() {
           <h1>You're enrolled! 🎉</h1>
           <p>This course is free. You can start learning right now.</p>
           <div className="pay-actions">
-            <Link to={`/courses/${freeCourseId}`} className="btn btn-teal">Start learning</Link>
+            <Link to={`/courses/${freeCourseId}/learn`} className="btn btn-teal">Start learning</Link>
             <Link to="/courses" className="btn btn-outline">Browse more</Link>
           </div>
         </div>
@@ -82,7 +82,7 @@ export default function PaymentSuccess() {
             </div>
 
             <div className="pay-actions">
-              <Link to={`/courses/${current.course?.id}`} className="btn btn-teal">Start learning</Link>
+              <Link to={`/courses/${current.course?.id}/learn`} className="btn btn-teal">Start learning</Link>
               <Link to="/courses" className="btn btn-outline">Browse more</Link>
             </div>
           </>
@@ -94,7 +94,7 @@ export default function PaymentSuccess() {
             <h1>Payment failed</h1>
             <p>Your payment didn't go through. You were not charged.</p>
             <div className="pay-actions">
-              <Link to={`/courses/${current.course?.id}`} className="btn btn-peach">Try again</Link>
+              <Link to={`/courses/${current.course?.id}/learn`} className="btn btn-peach">Try again</Link>
             </div>
           </>
         )}

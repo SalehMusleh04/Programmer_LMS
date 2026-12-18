@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Api\Instructor;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Instructor\CourseDetailsPricingRequest;
 use App\Models\Course;
+use App\Models\Lesson;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use App\Services\Instructor\CurriculumDeletionGuard;
 
 class CourseDetailsPricingController extends Controller
 {
@@ -43,10 +46,29 @@ class CourseDetailsPricingController extends Controller
 
     public function destroy(Course $course)
     {
-        $this->ensureOwner($course);
-        abort_if($course->status !== 'draft' || $course->enrollments()->exists() || $course->payments()->exists(), 409, 'This course is protected and cannot be deleted.');
-        $thumbnail = $course->thumbnail;
-        $course->delete();
+        $thumbnail = DB::transaction(function () use ($course) {
+            $lockedCourse = Course::query()->lockForUpdate()->findOrFail($course->id);
+            $this->ensureOwner($lockedCourse);
+            abort_if($lockedCourse->status !== 'draft', 409, 'Published and archived courses cannot be deleted. Archive published courses to preserve lifetime access.');
+
+            $sectionIds = $lockedCourse->sections()
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->pluck('id');
+            $lessonIds = Lesson::query()
+                ->whereIn('section_id', $sectionIds->isEmpty() ? [-1] : $sectionIds)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->pluck('id');
+
+            app(CurriculumDeletionGuard::class)->assertCourseCanBeDeleted($lockedCourse, $sectionIds, $lessonIds);
+
+            $thumbnail = $lockedCourse->thumbnail;
+            $lockedCourse->delete();
+
+            return $thumbnail;
+        });
+
         if ($thumbnail && ! str_starts_with($thumbnail, 'http')) Storage::disk('public')->delete($thumbnail);
         return response()->noContent();
     }

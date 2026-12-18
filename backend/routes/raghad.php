@@ -26,6 +26,8 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
         'complete',
     ]);
 
+    Route::post('/courses/{course}/projects/{project}/submission', [StudentLearningController::class, 'submitProject']);
+
     Route::get('/courses/{course}/quizzes/{quiz}', [
         StudentLearningController::class,
         'quiz',

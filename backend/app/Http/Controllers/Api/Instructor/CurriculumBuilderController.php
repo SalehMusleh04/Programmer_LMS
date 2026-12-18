@@ -7,6 +7,7 @@ use App\Http\Requests\Instructor\CurriculumRequest;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Section;
+use App\Services\Instructor\CurriculumDeletionGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -21,8 +22,15 @@ class CurriculumBuilderController extends Controller
 
     public function storeSection(CurriculumRequest $request, Course $course)
     {
-        $this->editable($course);
-        $section = DB::transaction(fn () => $course->sections()->create(['title' => trim($request->validated()['title']), 'order' => (int) $course->sections()->max('order') + 1]));
+        $section = DB::transaction(function () use ($request, $course) {
+            $lockedCourse = Course::query()->lockForUpdate()->findOrFail($course->id);
+            $this->editable($lockedCourse);
+
+            return $lockedCourse->sections()->create([
+                'title' => trim($request->validated()['title']),
+                'order' => (int) $lockedCourse->sections()->max('order') + 1,
+            ]);
+        });
         return response()->json($section->load('lessons'), 201);
     }
 
@@ -35,9 +43,15 @@ class CurriculumBuilderController extends Controller
 
     public function destroySection(Section $section)
     {
-        $this->editable($section->course);
-        abort_if($section->lessons()->exists(), 409, 'Move or remove the lessons before deleting this section.');
-        $section->delete();
+        DB::transaction(function () use ($section) {
+            $course = Course::query()->lockForUpdate()->findOrFail($section->course_id);
+            $lockedSection = Section::query()->lockForUpdate()->findOrFail($section->id);
+
+            $this->editable($course);
+            abort_unless($lockedSection->course_id === $course->id, 404);
+            app(CurriculumDeletionGuard::class)->assertSectionCanBeDeleted($lockedSection);
+            $lockedSection->delete();
+        });
         return response()->noContent();
     }
 
@@ -51,8 +65,19 @@ class CurriculumBuilderController extends Controller
 
     public function storeLesson(CurriculumRequest $request, Section $section)
     {
-        $this->editable($section->course); $data = $request->validated();
-        $lesson = DB::transaction(fn () => $section->lessons()->create([...collect($data)->only(['title', 'type', 'video_url', 'content', 'duration'])->all(), 'order' => (int) $section->lessons()->max('order') + 1]));
+        $data = $request->validated();
+        $lesson = DB::transaction(function () use ($section, $data) {
+            $course = Course::query()->lockForUpdate()->findOrFail($section->course_id);
+            $lockedSection = Section::query()->lockForUpdate()->findOrFail($section->id);
+
+            $this->editable($course);
+            abort_unless($lockedSection->course_id === $course->id, 404);
+
+            return $lockedSection->lessons()->create([
+                ...collect($data)->only(['title', 'type', 'video_url', 'content', 'duration'])->all(),
+                'order' => (int) $lockedSection->lessons()->max('order') + 1,
+            ]);
+        });
         return response()->json($lesson, 201);
     }
 
@@ -64,9 +89,20 @@ class CurriculumBuilderController extends Controller
 
     public function destroyLesson(Lesson $lesson)
     {
-        $this->editable($lesson->section->course);
-        abort_if($lesson->progress()->exists() || $lesson->quizzes()->whereHas('attempts')->exists(), 409, 'This lesson has learning or assessment history and cannot be deleted.');
-        $lesson->delete(); return response()->noContent();
+        $courseId = Section::query()->whereKey($lesson->section_id)->value('course_id');
+        abort_if($courseId === null, 404);
+
+        DB::transaction(function () use ($lesson, $courseId) {
+            $course = Course::query()->lockForUpdate()->findOrFail($courseId);
+            $lockedSection = Section::query()->lockForUpdate()->findOrFail($lesson->section_id);
+            $lockedLesson = Lesson::query()->lockForUpdate()->findOrFail($lesson->id);
+
+            $this->editable($course);
+            abort_unless($lockedSection->course_id === $course->id && $lockedLesson->section_id === $lockedSection->id, 404);
+            app(CurriculumDeletionGuard::class)->assertLessonCanBeDeleted($lockedLesson);
+            $lockedLesson->delete();
+        });
+        return response()->noContent();
     }
 
     public function reorderLessons(Request $request, Section $section)
