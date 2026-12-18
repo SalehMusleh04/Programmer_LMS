@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -65,6 +66,22 @@ class QuizAttempt extends Model
     public function questions(): HasMany
     {
         return $this->hasMany(QuizAttemptQuestion::class, 'attempt_id')->orderBy('order');
+    }
+
+    public function gradingIsStale(): bool
+    {
+        $cutoff = now()->subMinutes(5);
+
+        return $this->updated_at->lte($cutoff)
+            && ! $this->questions()->where('updated_at', '>', $cutoff)->exists();
+    }
+
+    // Traditional quizzes predate publication. AI attempts must be explicitly released.
+    public function scopeReleased(Builder $query): Builder
+    {
+        return $query->where(fn ($q) => $q
+            ->where(fn ($released) => $released->where('status', 'completed')->where('published_at', '<=', now()))
+            ->orWhereHas('quiz', fn ($quiz) => $quiz->where('is_ai_generated', false)));
     }
 
     public function reviewer(): BelongsTo

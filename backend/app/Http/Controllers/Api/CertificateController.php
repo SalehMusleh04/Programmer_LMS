@@ -100,6 +100,7 @@ class CertificateController extends Controller
         if ($finalQuizIds->isEmpty()) return 100;
 
         $best = QuizAttempt::where('user_id', $user->id)
+            ->released()
             ->whereIn('quiz_id', $finalQuizIds)
             ->where('passed', true)
             ->max('score');

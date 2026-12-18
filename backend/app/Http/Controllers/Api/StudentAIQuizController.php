@@ -9,6 +9,7 @@ use App\Services\Student\QuizAnswerService;
 use App\Services\Student\QuizAttemptService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class StudentAIQuizController extends Controller
 {
@@ -35,19 +36,27 @@ class StudentAIQuizController extends Controller
 
     public function result(Request $request, int $course, int $quiz, int $attempt): JsonResponse
     {
-        $record = $this->attempts->find($request->user(), $course, $quiz, $attempt);
+        // Read the total and breakdown together even during a published correction.
+        return DB::transaction(fn () => $this->presentResult(
+            $this->attempts->find($request->user(), $course, $quiz, $attempt)
+        ));
+    }
+
+    private function presentResult(QuizAttempt $record): JsonResponse
+    {
         abort_if(! $record->submitted_at, 409, 'This attempt has not been submitted.');
         $data = $record->only(['id', 'status', 'submitted_at']);
         $published = $record->status === 'completed' && $record->published_at?->lte(now());
         if ($published) {
-            $data += $record->only(['earned_marks', 'score', 'passed', 'published_at']);
+            $data += $record->only(['earned_marks', 'score', 'passed', 'published_at', 'instructor_feedback']);
             $data += array_intersect_key($record->config_snapshot['settings'], array_flip(['total_marks', 'pass_score']));
-            $data['questions'] = $record->questions()->get(['id', 'order', 'type', 'marks', 'auto_marks', 'override_marks'])
-                ->map(fn ($q) => $q->only(['id', 'order', 'type', 'marks']) + [
+            $data['questions'] = $record->questions()->get(['id', 'order', 'type', 'marks', 'auto_marks', 'override_marks', 'instructor_feedback'])
+                ->map(fn ($q) => $q->only(['id', 'order', 'type', 'marks', 'instructor_feedback']) + [
                     'earned_marks' => $q->override_marks ?? $q->auto_marks,
                 ]);
-        } elseif ($record->status === 'grading') {
-            $data['delayed'] = $record->questions()->where('grading_results->state', 'blocked')->exists();
+        } elseif (in_array($record->status, ['submitted', 'expired', 'grading'], true)) {
+            $data['delayed'] = $record->gradingIsStale()
+                || $record->questions()->where('grading_results->state', 'blocked')->exists();
         }
 
         return response()->json($data, $published ? 200 : 202)->header('Cache-Control', 'private, no-store');

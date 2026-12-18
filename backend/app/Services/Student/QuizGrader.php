@@ -31,6 +31,9 @@ final class QuizGrader
             'id', 'attempt_id', 'type', 'marks', 'grading_results', 'student_answer', 'correct_answer',
         ]);
         foreach ($questions as $question) {
+            if ($question->manualGrading()) {
+                continue;
+            }
             if (($question->grading_results['state'] ?? null) === 'blocked') {
                 return null;
             }
@@ -121,6 +124,13 @@ final class QuizGrader
 
         $work = $q->grading_results;
         if (! isset($work['tokens'])) {
+            if (in_array(strtolower(trim($language)), ['python', 'python3', 'python 3', 'py'], true)) {
+                $reference = $this->pythonProgram($reference, $tests);
+                $solution = $this->pythonProgram($solution, $tests);
+                if (in_array($q->type, ['fill_code', 'debug_code'], true)) {
+                    [$reference, $solution] = $this->bindPythonExamples($q->starter_code ?? '', $reference, $solution, $tests);
+                }
+            }
             $tokens = $this->judge->submit($language, $reference, $solution, $tests);
             $q->update(['grading_results' => ['state' => 'running', 'tokens' => $tokens, 'started' => now()->timestamp]]);
 
@@ -134,11 +144,23 @@ final class QuizGrader
             return 2;
         }
 
+        foreach (array_keys($tests) as $i) {
+            if ($results[$i]['status'] !== 3) {
+                return $this->block($q, 'reference_failed');
+            }
+        }
         $outcomes = [];
         foreach ($tests as $i => $test) {
             $expected = $this->output($test['expected_stdout']);
-            if ($results[$i]['status'] !== 3 || $this->output($results[$i]['output']) !== $expected) {
-                return $this->block($q, 'reference_failed');
+            if ($this->output($results[$i]['output']) !== $expected) {
+                // The reference ran, but its output disagrees with the saved rubric.
+                // Do not assign zero, substitute expected outputs or stop the remaining work.
+                $q->update(['grading_results' => ['state' => 'manual_review', 'reason' => 'reference_mismatch']]);
+                Log::warning('Quiz question needs manual grading.', [
+                    'attempt_id' => $q->attempt_id, 'question_id' => $q->id, 'reason' => 'reference_mismatch',
+                ]);
+
+                return 0;
             }
             $run = $results[$i + count($tests)];
             $outcomes[] = match ($run['status']) {
@@ -153,6 +175,87 @@ final class QuizGrader
         $this->record($q, $passed, count($tests), ['outcome' => 'tested', 'cases' => $outcomes]);
 
         return 0;
+    }
+
+    // Some generated Python snippets start with one or two literal example inputs.
+    // Only bind unchanged starter assignments for varying integer test cases.
+    private function bindPythonExamples(string $starter, string $reference, string $solution, array $tests): array
+    {
+        if ($this->output($tests[0]['expected_stdout']) === $this->output($tests[1]['expected_stdout'])
+            || preg_match('/\binput\s*\(|\bstdin\b/', $reference) || ! preg_match('/\bprint\s*\(/', $reference)) {
+            return [$reference, $solution];
+        }
+        $inputs = preg_split('/\s+/', trim($tests[0]['stdin']));
+        $count = count($inputs);
+        if ($count > 2 || ! $this->integerInputs($tests, $count)) {
+            return [$reference, $solution];
+        }
+
+        [$examples] = $this->exampleAssignments($starter, $count);
+        [$constants, $body] = $this->exampleAssignments($reference, $count);
+        if (! $examples || $examples !== $constants) {
+            return [$reference, $solution];
+        }
+
+        $names = implode(', ', array_keys($examples));
+        $driver = "import sys as _lms_sys\n($names,) = map(int, _lms_sys.stdin.read().split())\n";
+        [$studentConstants, $studentBody] = $this->exampleAssignments($solution, $count);
+        if ($studentConstants === $examples && ! preg_match('/\binput\s*\(|\bstdin\b/', $solution)) {
+            $solution = $driver.$studentBody;
+        }
+
+        return [$driver.$body, $solution];
+    }
+
+    private function exampleAssignments(string $source, int $count): array
+    {
+        $lines = preg_split('/\r?\n/', $source, $count + 1);
+        $pattern = '/^([a-zA-Z_]\w*)\h*=\h*([+-]?\d+)\h*$/D';
+        $examples = [];
+        $body = array_pop($lines);
+        foreach ($lines as $line) {
+            if (! preg_match($pattern, $line, $match)) {
+                return [[], $source];
+            }
+            $examples[$match[1]] = $match[2];
+        }
+        if (count($examples) !== $count || preg_match($pattern, strtok($body, "\r\n") ?: '')) {
+            return [[], $source];
+        }
+
+        return [$examples, $body];
+    }
+
+    // Some snapshots ask for a single function, without a stdin/stdout driver.
+    // Only adapt unambiguous integer arguments. Leave full scripts untouched.
+    private function pythonProgram(string $source, array $tests): string
+    {
+        $code = trim(str_replace("\r\n", "\n", $source));
+        if (! preg_match('/\Adef ([a-zA-Z_]\w*)\(([^()\n]*)\)[ \t]*:/', $code, $match) || preg_match('/\n\S/', $code)
+            || ! preg_match('/\breturn\b/', $code) || preg_match('/\b(input|print)\s*\(|\bstdin\b/', $code)) {
+            return $source;
+        }
+        $args = array_map('trim', explode(',', $match[2]));
+        if (array_filter($args, fn ($arg) => ! preg_match('/^[a-zA-Z_]\w*$/D', $arg))) {
+            return $source;
+        }
+        if (! $this->integerInputs($tests, count($args))) {
+            return $source;
+        }
+
+        return $source."\n\nimport sys as _lms_sys\nprint(".$match[1]."(*map(int, _lms_sys.stdin.read().split())))\n";
+    }
+
+    private function integerInputs(array $tests, int $count): bool
+    {
+        foreach ($tests as $test) {
+            $values = preg_split('/\s+/', trim($test['stdin']));
+            if (count($values) !== $count || array_filter($values, fn ($s) => ! preg_match('/^[+-]?\d+$/D', $s))) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function block(QuizAttemptQuestion $q, string $reason): ?int
@@ -183,21 +286,28 @@ final class QuizGrader
             if ($total <= 0 || count($rows) !== ($settings['questions_count'] ?? 0)
                 || (int) round($rows->sum('marks') * 100) !== $total
                 || ! isset($settings['pass_score'], $settings['requires_review'])
-                || $rows->contains(fn ($q) => $q->auto_marks === null)) {
+                || $rows->contains(fn ($q) => $q->auto_marks === null && ! $q->manualGrading())) {
                 throw new GradingUnavailable('invalid_snapshot');
             }
 
             // Carry half-cents between two-case questions instead of rounding every half up.
             $halfCents = $earned = 0;
             foreach ($rows as $row) {
-                $result = $row->grading_results;
-                $maximum = (int) round((float) $row->marks * 100);
-                $halfCents += intdiv(2 * $maximum * $result['passed'], $result['total']);
+                if ($row->manualGrading()) {
+                    continue;
+                }
+                $halfCents += $row->automaticHalfCents();
                 $cents = intdiv($halfCents + 1, 2) - $earned;
                 if ((int) round((float) $row->auto_marks * 100) !== $cents) {
                     $row->update(['auto_marks' => $cents / 100]);
                 }
                 $earned += $cents;
+            }
+
+            if ($rows->contains(fn ($q) => $q->manualGrading())) {
+                $locked->update(['status' => 'pending_review', 'published_at' => null]);
+
+                return;
             }
 
             // Match traditional quizzes: round the percentage once, then compare it to pass_score.
