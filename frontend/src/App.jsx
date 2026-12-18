@@ -26,6 +26,7 @@ import CourseDetailsPricing from "./features/Instructor/pages/CourseDetailsPrici
 import CurriculumBuilder from "./features/Instructor/pages/CurriculumBuilder";
 import VideoLessons from "./features/Instructor/pages/VideoLessons";
 import CodingProjects from "./features/Instructor/pages/CodingProjects";
+import ProjectSubmissions from "./features/Instructor/pages/ProjectSubmissions";
 
 const CourseDetails = lazy(() => import("./pages/CourseDetails"));
 const StudentCourses = lazy(() => import("./pages/StudentCourses"));
@@ -119,6 +120,7 @@ export default function App() {
                     <Route path="courses/:courseId/curriculum" element={<CurriculumBuilder />} />
                     <Route path="courses/:courseId/videos" element={<VideoLessons />} />
                     <Route path="courses/:courseId/projects" element={<CodingProjects />} />
+                    <Route path="courses/:courseId/submissions" element={<ProjectSubmissions />} />
                 </Route>
             </Route>
 
