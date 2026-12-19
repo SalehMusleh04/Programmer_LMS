@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\AdminAiController;
+use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\ReviewModerationController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\InstructorApplicationController;
 use App\Http\Controllers\Admin\InstructorApplicationReportingController;
@@ -12,6 +15,26 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('admin')
     ->middleware(['auth:sanctum', 'not.banned', 'role:admin'])
     ->group(function () {
+        Route::get('/payments', [PaymentController::class, 'index']);
+        Route::get('/payments/statistics', [PaymentController::class, 'statistics']);
+        Route::get('/payments/course-options', [PaymentController::class, 'courseOptions']);
+        Route::get('/payments/export', [PaymentController::class, 'export'])->middleware('throttle:10,1');
+        Route::get('/payments/{id}', [PaymentController::class, 'show'])->whereNumber('id');
+
+        Route::get('/reviews', [ReviewModerationController::class, 'index']);
+        Route::get('/reviews/statistics', [ReviewModerationController::class, 'statistics']);
+        Route::get('/reviews/{id}', [ReviewModerationController::class, 'show'])->whereNumber('id');
+        Route::patch('/reviews/{id}/visibility', [ReviewModerationController::class, 'visibility'])->whereNumber('id');
+        Route::post('/reviews/{id}/analysis', [ReviewModerationController::class, 'analysis'])->whereNumber('id')->middleware('throttle:6,1');
+
+        Route::get('/ai/connection', [AdminAiController::class, 'connection']);
+        Route::put('/ai/connection', [AdminAiController::class, 'saveConnection'])->middleware('throttle:6,1');
+        Route::post('/ai/connection/test', [AdminAiController::class, 'testConnection'])->middleware('throttle:4,1');
+        Route::get('/ai/models', [AdminAiController::class, 'models'])->middleware('throttle:12,1');
+        Route::get('/ai/review-moderation', [AdminAiController::class, 'moderation']);
+        Route::put('/ai/review-moderation', [AdminAiController::class, 'saveModeration']);
+        Route::post('/ai/review-moderation/test-prompt', [AdminAiController::class, 'testPrompt'])->middleware('throttle:4,1');
+        Route::get('/ai/review-moderation/usage', [AdminAiController::class, 'usage']);
 
         // User Management
         Route::get('/users', [UserController::class, 'index']);

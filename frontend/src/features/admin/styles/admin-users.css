@@ -8,6 +8,11 @@
     --athar-green: #166534;
     --athar-amber: #92400e;
     --athar-red: #991b1b;
+    --athar-ring-success: #528021;
+    --athar-ring-danger: #b43e50;
+    --athar-ring-pending: #94611d;
+    --athar-ring-neutral: #626e80;
+    --athar-ring-info: var(--adm-info);
 }
 .admin-root[data-admin-theme="dark"] {
     --athar-soft: #2d2d3a;
@@ -18,6 +23,11 @@
     --athar-green: #86efac;
     --athar-amber: #fcd34d;
     --athar-red: #fca5a5;
+    --athar-ring-success: var(--adm-primary);
+    --athar-ring-danger: #f38c9b;
+    --athar-ring-pending: #e2b572;
+    --athar-ring-neutral: #aab5c6;
+    --athar-ring-info: #8ab4ff;
 }
 .admin-root .athar-users-page {
     display: grid;
@@ -93,16 +103,19 @@
         background 200ms,
         color 200ms,
         box-shadow 200ms;
-    --athar-kpi-color: var(--athar-green);
+    --athar-kpi-color: var(--athar-ring-info);
 }
-.admin-root .athar-kpi[data-kpi="pending"] {
-    --athar-kpi-color: var(--adm-warning);
+.admin-root .athar-kpi:is([data-kpi="pending"], [data-kpi="draft"]) {
+    --athar-kpi-color: var(--athar-ring-pending);
 }
-.admin-root .athar-kpi[data-kpi="banned"] {
-    --athar-kpi-color: var(--adm-danger);
+.admin-root .athar-kpi:is([data-kpi="banned"], [data-kpi="rejected"]) {
+    --athar-kpi-color: var(--athar-ring-danger);
 }
-.admin-root .athar-kpi[data-kpi="active"] {
-    --athar-kpi-color: var(--adm-success);
+.admin-root .athar-kpi:is([data-kpi="active"], [data-kpi="paid"], [data-kpi="approved"], [data-kpi="published"]) {
+    --athar-kpi-color: var(--athar-ring-success);
+}
+.admin-root .athar-kpi:is([data-kpi="hidden"], [data-kpi="unused"], [data-kpi="archived"]) {
+    --athar-kpi-color: var(--athar-ring-neutral);
 }
 .admin-root .athar-kpi[aria-pressed="true"] {
     background: var(--adm-primary);

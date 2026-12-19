@@ -34,7 +34,6 @@ export const adminNavigation = [
         items: [
             {
                 id: "users",
-                available: true,
                 label: "Users",
                 path: "/admin/users",
                 icon: Users,
@@ -83,6 +82,7 @@ export const adminNavigation = [
             },
             {
                 id: "reviews",
+                available: true,
                 label: "Reviews",
                 path: "/admin/reviews",
                 icon: MessageSquare,
@@ -95,6 +95,7 @@ export const adminNavigation = [
         items: [
             {
                 id: "payments",
+                available: true,
                 label: "Payments",
                 path: "/admin/payments",
                 icon: CreditCard,

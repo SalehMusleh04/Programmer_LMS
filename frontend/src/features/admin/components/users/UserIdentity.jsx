@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { avatarSource } from "../../services/usersApi";
-import { titleCase } from "../../utils/userManagement";
+import AdminStatusBadge from "../ui/AdminStatusBadge";
 
 export function UserAvatar({ user, large = false }) {
     const source = avatarSource(user.avatar);
@@ -12,5 +12,5 @@ export function UserAvatar({ user, large = false }) {
 }
 
 export function UserBadge({ value }) {
-    return <span className="athar-user-badge" data-value={value}><span className="athar-badge-dot" aria-hidden="true" />{titleCase(value)}</span>;
+    return <AdminStatusBadge value={value} />;
 }

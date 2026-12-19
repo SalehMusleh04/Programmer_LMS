@@ -8,6 +8,7 @@ use App\Models\CourseResource;
 use App\Models\Lesson;
 use App\Models\LessonProgress;
 use App\Models\Quiz;
+use App\Models\Review;
 use App\Models\Section;
 use App\Models\Certificate;
 use Illuminate\Support\Collection;
@@ -85,7 +86,7 @@ class CurriculumDeletionGuard
     {
         abort_if($course->enrollments()->lockForUpdate()->value('id') !== null, 409, 'This course has enrollment history and cannot be deleted. Archive it to preserve lifetime access.');
         abort_if($course->payments()->lockForUpdate()->value('id') !== null, 409, 'This course has payment history and cannot be deleted.');
-        abort_if($course->reviews()->lockForUpdate()->value('id') !== null, 409, 'This course has student reviews and cannot be deleted.');
+        abort_if($course->reviews()->withoutGlobalScope(Review::VISIBILITY_SCOPE)->lockForUpdate()->value('id') !== null, 409, 'This course has student reviews and cannot be deleted.');
         abort_if($course->aiRecommendations()->lockForUpdate()->value('id') !== null, 409, 'This course has student recommendation history and cannot be deleted.');
 
         if (Schema::hasTable('certificates')) {
