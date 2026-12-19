@@ -18,6 +18,8 @@ use App\Models\Review;
 use App\Models\Section;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -39,7 +41,143 @@ class CourseDetailsPricingTest extends TestCase
         $this->instructor = User::factory()->create(['role' => 'instructor', 'status' => 'active']);
         $this->student = User::factory()->create(['role' => 'student', 'status' => 'active']);
         $this->category = Category::create(['name' => 'Programming', 'slug' => 'programming-'.Str::lower(Str::random(8))]);
+        Storage::fake('public');
         Sanctum::actingAs($this->instructor);
+    }
+
+    public function test_title_only_draft_can_be_created_then_completed_without_a_thumbnail(): void
+    {
+        $created = $this->postJson('/api/instructor/courses', ['title' => 'Title-only draft'])->assertCreated();
+        $courseId = $created->json('id');
+        $this->assertDatabaseHas('courses', ['id' => $courseId, 'title' => 'Title-only draft', 'status' => 'draft', 'price' => '0.00']);
+
+        $this->putJson("/api/instructor/courses/{$courseId}", [
+            'title' => 'Completed draft title',
+            'description' => 'Description saved after the initial draft.',
+            'category_id' => $this->category->id,
+            'level' => 'intermediate',
+            'price' => 24.99,
+        ])->assertOk();
+
+        $this->assertDatabaseHas('courses', [
+            'id' => $courseId,
+            'title' => 'Completed draft title',
+            'description' => 'Description saved after the initial draft.',
+            'category_id' => $this->category->id,
+            'level' => 'intermediate',
+            'price' => '24.99',
+            'thumbnail' => null,
+        ]);
+    }
+
+    public function test_thumbnail_upload_is_persisted_retrievable_and_safely_replaced(): void
+    {
+        $course = $this->course('Thumbnail workflow');
+        $first = $this->postJson("/api/instructor/courses/{$course->id}/thumbnail", [
+            'thumbnail' => UploadedFile::fake()->create('first.png', 150, 'image/png'),
+        ])->assertOk();
+        $oldPath = $first->json('thumbnail');
+        Storage::disk('public')->assertExists($oldPath);
+        $this->assertStringStartsWith('courses/thumbnails/', $oldPath);
+        $this->assertStringEndsWith('/storage/'.$oldPath, $first->json('url'));
+        $this->assertDatabaseHas('courses', ['id' => $course->id, 'thumbnail' => $oldPath]);
+        $this->getJson("/api/instructor/courses/{$course->id}")->assertOk()->assertJsonPath('thumbnail_url', $first->json('url'));
+
+        $this->postJson("/api/instructor/courses/{$course->id}/thumbnail", [
+            'thumbnail' => UploadedFile::fake()->create('not-an-image.txt', 5, 'text/plain'),
+        ])->assertUnprocessable();
+        $this->assertDatabaseHas('courses', ['id' => $course->id, 'thumbnail' => $oldPath]);
+        Storage::disk('public')->assertExists($oldPath);
+
+        $second = $this->postJson("/api/instructor/courses/{$course->id}/thumbnail", [
+            'thumbnail' => UploadedFile::fake()->create('second.webp', 180, 'image/webp'),
+        ])->assertOk();
+        $newPath = $second->json('thumbnail');
+        $this->assertNotSame($oldPath, $newPath);
+        $this->assertDatabaseHas('courses', ['id' => $course->id, 'thumbnail' => $newPath]);
+        Storage::disk('public')->assertExists($newPath);
+        Storage::disk('public')->assertMissing($oldPath);
+    }
+
+    public function test_thumbnail_upload_rejects_oversized_images_and_never_accepts_a_client_path(): void
+    {
+        $course = $this->course('Thumbnail validation');
+        $this->postJson("/api/instructor/courses/{$course->id}/thumbnail", [
+            'thumbnail' => UploadedFile::fake()->create('too-large.png', 3073, 'image/png'),
+        ])->assertUnprocessable();
+        $this->putJson("/api/instructor/courses/{$course->id}", [
+            'title' => $course->title,
+            'thumbnail' => 'C:\\Users\\Orange\\Desktop\\image.png',
+        ])->assertUnprocessable();
+        $this->assertDatabaseHas('courses', ['id' => $course->id, 'thumbnail' => null]);
+    }
+
+    public function test_course_creation_persists_the_submitted_details_and_returns_to_the_catalog(): void
+    {
+        $response = $this->postJson('/api/instructor/courses', [
+            'title' => 'Persisted course details',
+            'description' => 'This description must be saved with the initial course request.',
+            'category_id' => $this->category->id,
+            'level' => 'advanced',
+            'price' => 79.50,
+        ])->assertCreated();
+
+        $courseId = $response->json('id');
+        $this->assertDatabaseHas('courses', [
+            'id' => $courseId,
+            'instructor_id' => $this->instructor->id,
+            'title' => 'Persisted course details',
+            'description' => 'This description must be saved with the initial course request.',
+            'category_id' => $this->category->id,
+            'level' => 'advanced',
+            'price' => '79.50',
+            'status' => 'draft',
+        ]);
+
+        $this->getJson('/api/instructor/courses')->assertOk()->assertJsonPath('courses.data.0.id', $courseId);
+        $this->getJson("/api/instructor/courses/{$courseId}")->assertOk()->assertJsonPath('can_edit', true);
+    }
+
+    public function test_course_creation_saves_sections_and_youtube_lessons_as_one_curriculum(): void
+    {
+        $response = $this->postJson('/api/instructor/courses', [
+            'title' => 'Course with curriculum',
+            'category_id' => $this->category->id,
+            'sections' => [
+                ['title' => 'Getting started', 'lessons' => [
+                    ['title' => 'Welcome', 'type' => 'video', 'video_url' => 'https://youtu.be/AbCdEfGh123', 'duration' => 6],
+                    ['title' => 'First program', 'type' => 'video', 'video_url' => 'https://www.youtube.com/watch?v=ZyXwVuTs987', 'duration' => 12],
+                ]],
+                ['title' => 'Next steps', 'lessons' => [
+                    ['title' => 'Practice', 'type' => 'video', 'video_url' => 'https://youtube.com/shorts/QwErTyUi789'],
+                ]],
+            ],
+        ])->assertCreated();
+
+        $courseId = $response->json('id');
+        $sectionIds = \App\Models\Section::query()->where('course_id', $courseId)->orderBy('order')->pluck('id');
+        $this->assertCount(2, $sectionIds);
+        $this->assertDatabaseHas('sections', ['course_id' => $courseId, 'title' => 'Getting started', 'order' => 1]);
+        $this->assertDatabaseHas('sections', ['course_id' => $courseId, 'title' => 'Next steps', 'order' => 2]);
+        $this->assertDatabaseHas('lessons', ['section_id' => $sectionIds[0], 'title' => 'Welcome', 'video_url' => 'https://www.youtube.com/watch?v=AbCdEfGh123', 'order' => 1]);
+        $this->assertDatabaseHas('lessons', ['section_id' => $sectionIds[0], 'title' => 'First program', 'video_url' => 'https://www.youtube.com/watch?v=ZyXwVuTs987', 'order' => 2]);
+        $this->assertDatabaseHas('lessons', ['section_id' => $sectionIds[1], 'title' => 'Practice', 'video_url' => 'https://www.youtube.com/watch?v=QwErTyUi789', 'order' => 1]);
+        $this->assertSame(3, \App\Models\Course::query()->findOrFail($courseId)->lessons()->count());
+    }
+
+    public function test_invalid_video_url_prevents_partial_course_and_curriculum_creation(): void
+    {
+        $this->postJson('/api/instructor/courses', [
+            'title' => 'Invalid curriculum draft',
+            'category_id' => $this->category->id,
+            'sections' => [['title' => 'Section', 'lessons' => [[
+                'title' => 'Not YouTube', 'type' => 'video', 'video_url' => 'https://example.com/watch?v=AbCdEfGh123',
+            ]]]],
+        ])->assertUnprocessable()->assertJsonValidationErrors('sections.0.lessons.0.video_url');
+
+        $this->assertDatabaseMissing('courses', ['title' => 'Invalid curriculum draft']);
+        $this->assertDatabaseCount('sections', 0);
+        $this->assertDatabaseCount('lessons', 0);
     }
 
     public function test_empty_draft_course_can_be_deleted_without_orphaning_morph_targets(): void

@@ -221,6 +221,32 @@ class CurriculumBuilderTest extends TestCase
         $this->assertDatabaseHas('lessons', ['id' => $this->lesson->id, 'section_id' => $this->section->id]);
     }
 
+    public function test_reading_lessons_require_and_persist_content_and_video_hosts_are_validated(): void
+    {
+        $this->postJson("/api/instructor/sections/{$this->section->id}/lessons", [
+            'title' => 'Empty reading',
+            'type' => 'reading',
+        ])->assertUnprocessable()->assertJsonValidationErrors('content');
+
+        $reading = $this->postJson("/api/instructor/sections/{$this->section->id}/lessons", [
+            'title' => 'Laravel database notes',
+            'type' => 'reading',
+            'content' => 'Sections contain lessons, and each lesson remains linked to its original section.',
+        ])->assertCreated()->json();
+        $this->assertDatabaseHas('lessons', [
+            'id' => $reading['id'],
+            'section_id' => $this->section->id,
+            'type' => 'reading',
+            'content' => 'Sections contain lessons, and each lesson remains linked to its original section.',
+        ]);
+
+        $this->postJson("/api/instructor/sections/{$this->section->id}/lessons", [
+            'title' => 'Invalid video host',
+            'type' => 'video',
+            'video_url' => 'https://not-youtube.example/?v=AbCdEfGh123',
+        ])->assertUnprocessable()->assertJsonValidationErrors('video_url');
+    }
+
     private function quizFor(Course|Section|Lesson $source): Quiz
     {
         return Quiz::create([
