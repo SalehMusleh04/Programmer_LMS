@@ -2,6 +2,7 @@ import { Outlet } from "react-router-dom";
 import InstructorHeader from "./InstructorHeader";
 import InstructorSidebar from "./InstructorSidebar";
 import "../styles/instructor.css";
+import "../styles/instructorDashboard.css";
 
 export default function InstructorLayout() {
   return (
