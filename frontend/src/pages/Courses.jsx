@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { fetchCourses, fetchCategories } from "../store/coursesSlice";
 import CourseCard from "../components/course/CourseCard";
 import "../style/courses.css";
@@ -16,6 +16,7 @@ const SORTS = [
 
 export default function Courses() {
   const dispatch = useDispatch();
+  const location = useLocation();
   const { list, meta, listLoading, listError, categories } = useSelector((state) => state.courses);
 
   // The URL is the "source of truth" for filters: /courses?search=react&level=beginner&page=2
@@ -25,7 +26,11 @@ export default function Courses() {
   const urlSearch = searchParams.get("search") ?? "";
 
   const [search, setSearch] = useState(urlSearch); // what the user is typing
-  const [showFilters, setShowFilters] = useState(false); // mobile only
+  const [showFilters, setShowFilters] = useState(location.hash === "#categories"); // mobile only
+
+  useEffect(() => {
+    if (location.hash === "#categories") setShowFilters(true);
+  }, [location.hash]);
 
   // change one filter in the URL (and go back to page 1)
   const updateParam = (key, value) => {
@@ -114,7 +119,7 @@ export default function Courses() {
             {hasFilters && <button className="link-btn" onClick={clearFilters}>Clear all</button>}
           </div>
 
-          <div className="filter-group">
+          <div className="filter-group" id="categories">
             <h4>Category</h4>
             <label>
               <input type="radio" name="category" checked={current.category === ""} onChange={() => updateParam("category", "")} />
@@ -205,7 +210,7 @@ export default function Courses() {
 
           {!listLoading && !listError && list.length === 0 && (
             <div className="empty">
-              <span>🔍</span>
+              
               <h3>No courses found</h3>
               <p>Try another word or remove some filters.</p>
               {hasFilters && <button className="btn btn-teal btn-sm" onClick={clearFilters}>Clear filters</button>}

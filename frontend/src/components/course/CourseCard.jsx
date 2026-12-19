@@ -2,7 +2,6 @@ import CourseEnrollmentPrice from "./CourseEnrollmentPrice";
 import { Link } from "react-router-dom";
 import StarRating from "./StarRating";
 import "../../style/course-card.css";
-import BuyButton from "../course/BuyButton";
 
 export default function CourseCard({ course }) {
   return (
@@ -34,7 +33,7 @@ export default function CourseCard({ course }) {
         </div>
 
         <div className="course-footer">
-          <span className="course-students">👥 {course.students_count} students</span>
+          <span className="course-students">{course.students_count} students</span>
           <CourseEnrollmentPrice course={course} />
         </div>
 
