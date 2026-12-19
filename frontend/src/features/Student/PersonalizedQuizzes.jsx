@@ -60,6 +60,11 @@ function QuizEntry({ quiz, courseId, source, now, refresh }) {
         <span>{quiz.attempts_used} of {quiz.max_attempts} attempts used</span>
       </div>
       {locked && <p className="sq-lock"><LockKeyhole size={15} aria-hidden="true" />{locked}</p>}
+      {quiz.results?.length > 0 && <div className="sq-history">
+        {quiz.results.map(result => <Link key={result.id} to={attempts + "/" + result.id}>
+          Attempt {result.attempt_number} result <ArrowRight size={14} aria-hidden="true" />
+        </Link>)}
+      </div>}
       {!locked && quiz.available_until && <small>Closes {dateLabel(quiz.available_until)}</small>}
     </div>
     {!locked && !error && (quiz.active_attempt_id

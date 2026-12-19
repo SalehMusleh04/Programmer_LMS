@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\Instructor\AIQuizController;
 use App\Http\Controllers\Api\StudentAIQuizController;
 use App\Http\Controllers\Api\Instructor\QuizGradingController;
+use App\Http\Controllers\Api\Instructor\QuizReviewController;
 
 use App\Http\Controllers\Api\CertificateController;
 use App\Http\Controllers\Api\InstructorApplicationController;
@@ -54,10 +55,17 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::middleware(['auth:sanctum', 'not.banned', 'role:instructor'])->prefix('instructor')->group(function () {
+    Route::get('/quizzes/{quiz}/attempts', [QuizGradingController::class, 'index'])->whereNumber('quiz');
     Route::get('/quizzes/{quiz}/attempts/{attempt}/grading', [QuizGradingController::class, 'show'])
         ->whereNumber(['quiz', 'attempt']);
     Route::post('/quizzes/{quiz}/attempts/{attempt}/grading/retry', [QuizGradingController::class, 'retry'])
         ->whereNumber(['quiz', 'attempt'])->middleware('throttle:5,1,quiz-grade');
+    Route::prefix('/quizzes/{quiz}/attempts/{attempt}/review')->whereNumber(['quiz', 'attempt'])->group(function () {
+        Route::get('/', [QuizReviewController::class, 'show']);
+        Route::patch('/', [QuizReviewController::class, 'update']);
+        Route::post('/approve', [QuizReviewController::class, 'approve']);
+        Route::post('/publish', [QuizReviewController::class, 'publish']);
+    });
     Route::get('/quizzes/{quiz}/blueprint', [AIQuizController::class, 'blueprint'])->whereNumber('quiz');
     Route::post('/quizzes/{quiz}/blueprint', [AIQuizController::class, 'generateBlueprint'])
         ->whereNumber('quiz')->middleware('throttle:5,1');
