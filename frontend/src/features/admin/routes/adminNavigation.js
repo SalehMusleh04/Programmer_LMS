@@ -79,6 +79,7 @@ export const adminNavigation = [
                 label: "Course Submissions",
                 path: "/admin/course-submissions",
                 icon: FileCheck2,
+                available: true,
             },
             {
                 id: "categories",
