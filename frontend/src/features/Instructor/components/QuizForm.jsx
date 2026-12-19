@@ -22,7 +22,7 @@ function SourceSelect({ label, items, value, onChange }) {
   return <label className="q-field">{label}
     <select required value={value} onChange={e => onChange(e.target.value)}>
       <option value="">Choose a {label.toLowerCase()}</option>
-      {items.map(item => <option key={item.id} value={item.id} disabled={item.quiz_source_editable === false}>{item.title}{item.quiz_source_editable === false ? " · start a revision to edit" : ""}</option>)}
+      {items.map(item => <option key={item.id} value={item.id} disabled={item.quiz_source_editable === false}>{item.title}{item.quiz_source_editable === false ? " Â· start a revision to edit" : ""}</option>)}
     </select>
     {!items.length && <small>No {label.toLowerCase()}s available.</small>}
   </label>;
@@ -191,11 +191,11 @@ export default function QuizForm({ quiz, courses }) {
           ["Max attempts", form.max_attempts || 0], ["Results", form.requires_review ? "After review" : "Automatic"],
         ]} />
         {error && <p className="q-alert" role="alert">{error}</p>}
-        {invalidCount && <p className="q-alert">Adjust the question mix to 1–100 questions.</p>}
+        {invalidCount && <p className="q-alert">Adjust the question mix to 1â€“100 questions.</p>}
         {invalidDates && <p className="q-alert">Check the availability dates.</p>}
         <fieldset className="q-actions" disabled={Boolean(saving || unavailable || invalidCount || invalidDates)}>
           <button className={"q-btn" + (quiz ? " primary" : "")} type="submit" value="save">
-            {saving ? "Saving…" : quiz ? "Save changes" : "Save draft"}
+            {saving ? "Savingâ€¦" : quiz ? "Save changes" : "Save draft"}
           </button>
           {!quiz && <button className="q-btn primary" type="submit" value="publish">Publish quiz</button>}
         </fieldset>

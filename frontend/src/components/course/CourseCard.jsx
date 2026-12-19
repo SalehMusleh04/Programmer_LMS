@@ -1,6 +1,7 @@
 import CourseEnrollmentPrice from "./CourseEnrollmentPrice";
 import { Link } from "react-router-dom";
 import StarRating from "./StarRating";
+import CourseThumbnail from "./CourseThumbnail";
 import "../../style/course-card.css";
 
 export default function CourseCard({ course }) {
