@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Facades\Schema;
 
 class Review extends Model
 {
@@ -16,7 +17,11 @@ class Review extends Model
     protected static function booted(): void
     {
         static::addGlobalScope(self::VISIBILITY_SCOPE,
-            fn (Builder $query) => $query->where($query->qualifyColumn('is_hidden'), false));
+            function (Builder $query): void {
+                if (Schema::hasColumn('reviews', 'is_hidden')) {
+                    $query->where($query->qualifyColumn('is_hidden'), false);
+                }
+            });
     }
 
     protected $table = 'reviews';

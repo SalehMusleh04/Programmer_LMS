@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchInstructorCourses } from "../api/coursesApi";
 
-export function useCourses(params) {
+export function useCourses(params, reloadKey = 0) {
   const [state, setState] = useState({ loading: true, data: null, error: null });
   const query = new URLSearchParams(params).toString();
 
@@ -16,7 +16,7 @@ export function useCourses(params) {
         }
       });
     return () => controller.abort();
-  }, [query]);
+  }, [query, reloadKey]);
 
   return state;
 }
