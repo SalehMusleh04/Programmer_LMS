@@ -5,6 +5,7 @@ import { fetchMe } from "./store/authSlice";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import MainLayout from "./components/layout/MainLayout";
+import UserAuthTheme from "./components/layout/UserAuthTheme";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import Pending from "./pages/auth/Pending";
@@ -112,8 +113,8 @@ export default function App() {
       </Route>
 
       <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/pending" element={<Pending />} />
+      <Route path="/register" element={<UserAuthTheme><Register /></UserAuthTheme>} />
+      <Route path="/pending" element={<UserAuthTheme><Pending /></UserAuthTheme>} />
 
       <Route element={<ProtectedRoute roles={["instructor"]} />}>
         <Route path="/instructor" element={<InstructorLayout />}>

@@ -1,0 +1,12 @@
+.admin-root .member-login-register { margin: 24px 0 0; color: var(--adm-muted); font-size: 13px; text-align: center; }
+.admin-root .member-login-register a { color: var(--adm-foreground); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.admin-root .member-login-error { margin: 0; padding: 12px; border: 1px solid #eeb2b2; border-radius: 8px; background: #fff0f0; color: #a32323; font-size: 13px; }
+.admin-root[data-admin-theme="dark"] .member-login-error { background: #3d272b; color: #ffd0d0; border-color: #814b50; }
+.admin-root .user-auth-theme { position: relative; min-height: 100vh; background: var(--adm-background); color: var(--adm-foreground); }
+.admin-root .user-auth-theme-toggle { position: absolute; top: 20px; right: 20px; z-index: 2; }
+.admin-root[data-admin-theme="dark"] .user-auth-theme .auth-page { background: var(--adm-background); }
+.admin-root[data-admin-theme="dark"] .user-auth-theme .auth-card { background: var(--adm-surface); color: var(--adm-foreground); }
+.admin-root[data-admin-theme="dark"] .user-auth-theme .auth-card h2 { color: var(--adm-foreground); }
+.admin-root[data-admin-theme="dark"] .user-auth-theme .auth-card p { color: var(--adm-muted); }
+.admin-root[data-admin-theme="dark"] .user-auth-theme .auth-card input, .admin-root[data-admin-theme="dark"] .user-auth-theme .auth-card select { background: var(--adm-background); border-color: var(--adm-input-border); color: var(--adm-foreground); }
+.admin-root[data-admin-theme="dark"] .user-auth-theme .auth-card a { color: var(--adm-primary); }

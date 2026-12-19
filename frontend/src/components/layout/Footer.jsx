@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import atharLogo from "../../features/admin/assets/branding/athar-logo-merged-dark.svg";
 
 export default function Footer() {
   return (
@@ -6,8 +7,7 @@ export default function Footer() {
       <div className="footer-inner">
         <div>
           <Link to="/" className="navbar-logo">
-            <span className="logo-mark">{"</>"}</span>
-            Programmer
+            <img src={atharLogo} alt="Athar" className="site-brand-logo" />
           </Link>
           <p className="footer-text">Learn programming step by step with real instructors.</p>
         </div>
@@ -24,7 +24,7 @@ export default function Footer() {
           <Link to="/register">Register</Link>
         </div>
       </div>
-      <p className="footer-copy">© {new Date().getFullYear()} Programmer LMS</p>
+      <p className="footer-copy">© {new Date().getFullYear()} Athar</p>
     </footer>
   );
 }

@@ -24,7 +24,7 @@ export default function InstructorPage() {
   if (instructorError) {
     return (
       <div className="empty">
-        <span>👤</span>
+        
         <h3>Instructor not found</h3>
         <p>This instructor doesn't exist or is not active.</p>
         <Link to="/courses" className="btn btn-teal btn-sm">Browse courses</Link>
@@ -46,7 +46,7 @@ export default function InstructorPage() {
         <div className="instructor-info">
           <span className="hero-badge">Instructor</span>
           <h1>{instructor.name}</h1>
-          <p className="instructor-joined">Teaching on Programmer since {joined}</p>
+          <p className="instructor-joined">Teaching on Athar since {joined}</p>
           {stats.courses_rating > 0 && (
             <div className="instructor-rating">
               <StarRating value={stats.courses_rating} size={18} />

@@ -42,7 +42,7 @@ export default function BuyButton({ course, isEnrolled = false }) {
         {checkoutLoading ? "Please wait..." : isFree ? "Enroll for free" : `Buy now · $${course.price}`}
       </button>
       {checkoutError && <p className="buy-error">{checkoutError.message}</p>}
-      {!isFree && <small className="buy-note">🔒 Secure payment with Stripe</small>}
+      {!isFree && <small className="buy-note">Secure payment with Stripe</small>}
     </div>
   );
 }
