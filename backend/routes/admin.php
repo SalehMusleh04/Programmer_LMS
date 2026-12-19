@@ -1,6 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminProfileController;
+use App\Http\Controllers\Admin\AnalyticsReportController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DashboardInsightsController;
 use App\Http\Controllers\Admin\AdminAiController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ReviewModerationController;
@@ -15,6 +19,26 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('admin')
     ->middleware(['auth:sanctum', 'not.banned', 'role:admin'])
     ->group(function () {
+        Route::get('/profile', [AdminProfileController::class, 'show']);
+        Route::post('/profile', [AdminProfileController::class, 'update'])->middleware('throttle:10,1');
+        Route::put('/profile/password', [AdminProfileController::class, 'password'])->middleware('throttle:6,1');
+        Route::get('/dashboard', DashboardController::class);
+        Route::get('/dashboard/insights', [DashboardInsightsController::class, 'show']);
+        Route::get('/dashboard/insights/settings', [DashboardInsightsController::class, 'settings']);
+        Route::put('/dashboard/insights/settings', [DashboardInsightsController::class, 'save'])->middleware('throttle:6,1');
+        Route::post('/dashboard/insights/generate', [DashboardInsightsController::class, 'generate'])->middleware('throttle:4,1,dashboard-insights');
+        Route::post('/dashboard/insights/refresh', [DashboardInsightsController::class, 'refresh'])->middleware('throttle:4,1,dashboard-insights');
+        Route::post('/dashboard/insights/test', [DashboardInsightsController::class, 'test'])->middleware('throttle:4,1,dashboard-insights');
+        Route::get('/reports/options/{entity}', [AnalyticsReportController::class, 'options'])
+            ->whereIn('entity', ['categories', 'instructors', 'courses']);
+        Route::get('/reports/users', [AnalyticsReportController::class, 'users']);
+        Route::get('/reports/users/export', [AnalyticsReportController::class, 'exportUsers'])->middleware('throttle:10,1');
+        Route::get('/reports/ai', [AnalyticsReportController::class, 'ai']);
+        Route::get('/reports/ai/export', [AnalyticsReportController::class, 'exportAi'])->middleware('throttle:10,1');
+        Route::get('/reports/{report}', [AnalyticsReportController::class, 'detail'])
+            ->whereIn('report', ['instructors', 'courses', 'financial', 'learning']);
+        Route::get('/reports/{report}/export', [AnalyticsReportController::class, 'exportDetail'])
+            ->whereIn('report', ['instructors', 'courses', 'financial', 'learning'])->middleware('throttle:10,1');
         Route::get('/payments', [PaymentController::class, 'index']);
         Route::get('/payments/statistics', [PaymentController::class, 'statistics']);
         Route::get('/payments/course-options', [PaymentController::class, 'courseOptions']);

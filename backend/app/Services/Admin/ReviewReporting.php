@@ -58,8 +58,32 @@ class ReviewReporting
         ];
     }
 
+    public static function hidingEvents(Review $review): array
+    {
+        return array_values(array_filter($review->moderation_data['history'] ?? [], fn ($event) =>
+            ($event['is_hidden'] ?? false) && ($event['previous_hidden'] ?? null) === false));
+    }
+
+    public static function needsHiddenReview(Review $review, array $hides): bool
+    {
+        return $review->is_hidden && (end($hides)['source'] ?? null) === 'ai'
+            && $review->moderation_status !== 'failed' && empty($review->moderation_data['admin_decision']);
+    }
     private function queue(Builder $query, string $queue): Builder
     {
+        if ($queue === 'hidden_human') {
+            $query->where('is_hidden', true)->where('moderation_status', '!=', 'failed');
+            $ids = [];
+            foreach ((clone $query)->setEagerLoads([])->whereNotNull('moderation_data')
+                ->select(['id', 'is_hidden', 'moderation_status', 'moderation_data'])->lazyById(250) as $review) {
+                if (self::needsHiddenReview($review, self::hidingEvents($review))) {
+                    $ids[] = $review->id;
+                }
+            }
+
+            return $query->whereIntegerInRaw('id', $ids);
+        }
+
         return $queue === 'awaiting'
             ? $query->whereIn('moderation_status', ['pending', 'analyzing'])
             : $query->where('moderation_status', 'flagged')->where('moderation_data->analysis->needs_human', true);

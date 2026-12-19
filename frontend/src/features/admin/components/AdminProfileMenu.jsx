@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { avatarSource } from "../services/usersApi";
 
 import { ChevronDown, ChevronRight, UserRound, LogOut, LoaderCircle } from "lucide-react";
 
@@ -10,6 +12,9 @@ import "../styles/admin-profile-menu.css";
 export default function AdminProfileMenu({ onLogout, isLoggingOut }) {
     const user = useSelector((state) => state.auth.user);
 
+    const navigate = useNavigate();
+    const profileRef = useRef(null);
+    const avatar = avatarSource(user?.avatar_url);
     const [open, setOpen] = useState(false);
     const [active, setActive] = useState(null);
 
@@ -58,7 +63,7 @@ export default function AdminProfileMenu({ onLogout, isLoggingOut }) {
 
     useEffect(() => {
         if (open) {
-            logoutRef.current?.focus();
+            profileRef.current?.focus();
         }
     }, [open]);
 
@@ -74,7 +79,9 @@ export default function AdminProfileMenu({ onLogout, isLoggingOut }) {
             if (!open) {
                 setOpen(true);
             } else {
-                logoutRef.current?.focus();
+                const target = event.key === 'Home' ? profileRef : event.key === 'End' ? logoutRef :
+                    document.activeElement === profileRef.current ? logoutRef : profileRef;
+                target.current?.focus();
             }
         }
     }
@@ -119,7 +126,7 @@ export default function AdminProfileMenu({ onLogout, isLoggingOut }) {
                     className="admin-profile-avatar"
                     aria-hidden="true"
                 >
-                    {initials}
+                    {avatar ? <img src={avatar} alt="" /> : initials}
                 </span>
 
                 <span className="admin-profile-trigger-info">
@@ -176,7 +183,7 @@ export default function AdminProfileMenu({ onLogout, isLoggingOut }) {
                                 className="admin-profile-avatar admin-profile-avatar-large"
                                 aria-hidden="true"
                             >
-                                {initials}
+                                {avatar ? <img src={avatar} alt="" /> : initials}
                             </span>
 
                             <div className="admin-profile-summary-info">
@@ -196,12 +203,7 @@ export default function AdminProfileMenu({ onLogout, isLoggingOut }) {
                             onPointerLeave={() => setActive(null)}
                         >
                             <button
-                                type="button"
-                                role="menuitem"
-                                aria-disabled="true"
-                                tabIndex={-1}
-                                className="admin-profile-item is-disabled"
-                                title="Not available yet"
+                                ref={profileRef} type="button" role="menuitem" className="admin-profile-item" onClick={() => { closeMenu(); navigate("/admin/profile"); }}
                             >
                                 <UserRound
                                     size={16}

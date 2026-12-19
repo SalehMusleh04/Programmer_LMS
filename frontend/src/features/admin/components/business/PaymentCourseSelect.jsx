@@ -7,7 +7,7 @@ import { paymentCourses } from "../../services/paymentsApi";
 import AdminDataState from "../ui/AdminDataState";
 import { Input } from "../ui/Input";
 
-export default function PaymentCourseSelect({ value, onChange }) {
+export default function PaymentCourseSelect({ value, onChange, loadOptions = paymentCourses, label = "Course", allLabel = "All courses", emptyLabel = "No courses have payments" }) {
     const container = useAdminPortal();
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState("");
@@ -17,10 +17,10 @@ export default function PaymentCourseSelect({ value, onChange }) {
     const list = useRef(null);
     // The attempt changes the loader identity after an error.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    const loader = useCallback((signal) => paymentCourses(search, value, signal), [search, value, attempt]);
+    const loader = useCallback((signal) => loadOptions(search, value, signal), [search, value, attempt, loadOptions]);
     const request = useAdminRequest(loader, open || Boolean(value));
     const selected = request.data?.find((course) => String(course.id) === String(value));
-    const title = value ? selected?.title ?? (String(selection?.id) === String(value) ? selection.title : `Course #${value}`) : "All courses";
+    const title = value ? selected?.title ?? (String(selection?.id) === String(value) ? selection.title : label + " #" + value) : allLabel;
     const options = request.data ?? [];
 
     function move(event) {
@@ -45,28 +45,28 @@ export default function PaymentCourseSelect({ value, onChange }) {
     }
 
     return <div className="athar-filter-field">
-        <span>Course</span>
+        <span>{label}</span>
         <Popover.Root open={open} onOpenChange={(next) => { setOpen(next); if (!next) setSearch(""); }}>
-            <Popover.Trigger className="athar-field-trigger athar-course-trigger" aria-label={`Course: ${title}`}>
+            <Popover.Trigger className="athar-field-trigger athar-course-trigger" aria-label={label + ": " + title}>
                 <span>{title}</span><ChevronDown size={16} aria-hidden="true" />
             </Popover.Trigger>
             <Popover.Portal container={container}>
                 <Popover.Content className="athar-select-content athar-course-options" align="start" sideOffset={6}
-                    aria-label="Choose course" onKeyDown={move} onOpenAutoFocus={(event) => { event.preventDefault(); input.current?.focus(); }}>
+                    aria-label={"Choose " + label.toLowerCase()} onKeyDown={move} onOpenAutoFocus={(event) => { event.preventDefault(); input.current?.focus(); }}>
                     <div className="athar-course-search"><Search size={16} aria-hidden="true" />
-                        <Input ref={input} aria-label="Search course options" placeholder="Search courses…" value={search}
+                        <Input ref={input} aria-label={"Search " + label.toLowerCase() + " options"} placeholder="Search options…" value={search}
                             onChange={(event) => setSearch(event.target.value)} maxLength={120} /></div>
-                    <AdminDataState {...request} retry={() => setAttempt((current) => current + 1)} loadingLabel="Loading course options" />
-                    <div role="listbox" aria-label="Course options" ref={list} className="athar-course-option-list">
+                    <AdminDataState {...request} retry={() => setAttempt((current) => current + 1)} loadingLabel="Loading options" />
+                    <div role="listbox" aria-label={label + " options"} ref={list} className="athar-course-option-list">
                         {!search.trim() && <button className="athar-select-option" type="button" role="option" aria-selected={!value} onClick={() => choose(null)}>
-                            All courses {!value && <Check size={16} aria-hidden="true" />}
+                            {allLabel} {!value && <Check size={16} aria-hidden="true" />}
                         </button>}
                         {options.map((course) => <button className="athar-select-option" type="button" role="option" key={course.id}
                             aria-selected={String(course.id) === String(value)} onClick={() => choose(course)}>
                             {course.title} {String(course.id) === String(value) && <Check size={16} aria-hidden="true" />}
                         </button>)}
                     </div>
-                    {!request.loading && !request.error && !options.length && <p role="status">{search ? "No matching courses" : "No courses have payments"}</p>}
+                    {!request.loading && !request.error && !options.length && <p role="status">{search ? "No matching options" : emptyLabel}</p>}
                 </Popover.Content>
             </Popover.Portal>
         </Popover.Root>

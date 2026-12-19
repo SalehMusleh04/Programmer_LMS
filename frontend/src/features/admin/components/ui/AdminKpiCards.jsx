@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from "motion/react";
+import useAdminTheme from "../../hooks/useAdminTheme";
+import { motion } from "motion/react";
 import CountUpModule from "react-countup";
 import {
     Area,
@@ -17,7 +18,7 @@ const CountUp = CountUpModule.default ?? CountUpModule;
 export default function AdminKpiCards({
     request, status, onSelect, retry, cards, sectionLabel, trendLabel, trend, population, filterLabel = population, radialTooltip = false,
 }) {
-    const reduced = useReducedMotion();
+    const { reducedMotion: reduced } = useAdminTheme();
     const [hasAnimated, setHasAnimated] = useState(false);
     const stats = request.data;
     const animate = !reduced && !hasAnimated;

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { EyeOff, MessageSquare, Star } from "lucide-react";
 import AdminPageHeader from "../components/ui/AdminPageHeader";
 import AdminKpiCards from "../components/ui/AdminKpiCards";
@@ -25,7 +25,9 @@ const statuses = [["", "All AI statuses"], ...["pending", "analyzing", "clear", 
 export default function AdminReviews() {
     const { id } = useParams();
     const navigate = useNavigate();
-    const state = useAdminReporting({ initial, scopeKeys: ["from", "to", "target"], list: listReviews, details: reviewDetails, statistics: reviewStats, id });
+    const [params] = useSearchParams();
+    const kickoff = { ...initial, queue: params.get("queue") === "hidden_human" ? "hidden_human" : "", visibility: params.get("visibility") === "hidden" ? "hidden" : "", status: params.get("status") === "failed" ? "failed" : "" };
+    const state = useAdminReporting({ initial: kickoff, scopeKeys: ["from", "to", "target"], list: listReviews, details: reviewDetails, statistics: reviewStats, id });
     const [range, setRange] = useState("7");
     const [settingsOpen, setSettingsOpen] = useState(false);
     const [connectionTrigger, setConnectionTrigger] = useState(null);
@@ -97,7 +99,7 @@ export default function AdminReviews() {
                     <ReportSelect label="Visibility" value={state.filters.visibility} options={[["", "All reviews"], ["visible", "Visible"], ["hidden", "Hidden"]]}
                         onChange={(value) => state.update("visibility", value)} />
                     <ReportSelect label="AI status" value={state.filters.status} options={statuses} onChange={(value) => state.update("status", value)} />
-                    <ReportSelect label="Queue" value={state.filters.queue} options={[["", "All queues"], ["awaiting", "Awaiting analysis"], ["human", "Needs human review"]]}
+                    <ReportSelect label="Queue" value={state.filters.queue} options={[["", "All queues"], ["awaiting", "Awaiting analysis"], ["human", "Needs human review"], ["hidden_human", "AI-hidden reviews needing human review"]]}
                         onChange={(value) => openQueue(value)} />
                     <ReportSelect label="Sort" value={state.filters.sort} options={[["newest", "Newest first"], ["oldest", "Oldest first"], ["highest", "Highest rating"], ["lowest", "Lowest rating"]]}
                         onChange={(value) => state.update("sort", value)} />

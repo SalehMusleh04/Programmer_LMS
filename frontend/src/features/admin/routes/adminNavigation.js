@@ -105,6 +105,7 @@ export const adminNavigation = [
                 label: "Reports",
                 path: "/admin/reports",
                 icon: ChartNoAxesCombined,
+                available: true,
             },
         ],
     },
@@ -117,6 +118,7 @@ export const adminNavigation = [
                 label: "My Profile",
                 path: "/admin/profile",
                 icon: UserRound,
+                available: true,
             },
             {
                 id: "logout",
