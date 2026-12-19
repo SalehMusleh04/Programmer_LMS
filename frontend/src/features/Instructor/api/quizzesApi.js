@@ -27,6 +27,45 @@ export function getQuiz(id, signal) {
   return api.get(root + "/" + id, { signal }).then(dataOf);
 }
 
+export function listAttempts(key, signal) {
+  const [quizId, page] = key.split(":");
+  return api.get(root + "/" + quizId + "/attempts", { params: { page }, signal, timeout: 15000 }).then(dataOf);
+}
+
+const attemptPath = (quizId, attemptId) => root + "/" + quizId + "/attempts/" + attemptId;
+
+export function getGrading(quizId, attemptId, signal) {
+  return api.get(attemptPath(quizId, attemptId) + "/grading", { signal, timeout: 15000 }).then(dataOf);
+}
+
+export function retryGrading(quizId, attemptId) {
+  return api.post(attemptPath(quizId, attemptId) + "/grading/retry", {}, { timeout: 15000 }).then(dataOf);
+}
+
+export function getReview(quizId, attemptId, signal) {
+  return api.get(attemptPath(quizId, attemptId) + "/review", { signal, timeout: 20000 }).then(dataOf);
+}
+
+export function saveReview(quizId, attemptId, updates) {
+  return api.patch(attemptPath(quizId, attemptId) + "/review", updates, { timeout: 20000 }).then(dataOf);
+}
+
+export function approveReview(quizId, attemptId, version) {
+  return api.post(attemptPath(quizId, attemptId) + "/review/approve", { version }, { timeout: 20000 }).then(dataOf);
+}
+
+export function publishReview(quizId, attemptId, version) {
+  return api.post(attemptPath(quizId, attemptId) + "/review/publish", { version }, { timeout: 20000 }).then(dataOf);
+}
+
+export function getBlueprint(id, signal) {
+  return api.get(root + "/" + id + "/blueprint", { signal }).then(dataOf);
+}
+
+export function generateBlueprint(id, regenerate) {
+  return api.post(root + "/" + id + "/blueprint", { regenerate }, { timeout: 60000 }).then(dataOf);
+}
+
 export function saveQuiz(id, config) {
   return (id ? api.put(root + "/" + id, config) : api.post(root, config)).then(dataOf);
 }

@@ -6,11 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Instructor\AIQuizRequest;
 use App\Services\Instructor\AIQuizService;
 use App\Services\Instructor\CourseRevisionService;
+use App\Services\Instructor\QuizBlueprintService;
 use Illuminate\Http\Request;
 
 class AIQuizController extends Controller
 {
-    public function __construct(private readonly AIQuizService $quizzes) {}
+    public function __construct(private readonly AIQuizService $quizzes)
+    {
+    }
 
     public function sources(Request $request, int $course, CourseRevisionService $revisions)
     {
@@ -44,6 +47,18 @@ class AIQuizController extends Controller
     public function show(Request $request, int $quiz)
     {
         return $this->quizzes->owned($request->user())->findOrFail($quiz);
+    }
+
+    public function blueprint(Request $request, int $quiz, QuizBlueprintService $blueprints)
+    {
+        return $blueprints->inspect($request->user(), $quiz);
+    }
+
+    public function generateBlueprint(Request $request, int $quiz, QuizBlueprintService $blueprints)
+    {
+        $request->validate(['regenerate' => ['sometimes', 'boolean']]);
+
+        return $blueprints->generate($request->user(), $quiz, $request->boolean('regenerate'));
     }
 
     public function store(AIQuizRequest $request)

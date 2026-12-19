@@ -1,14 +1,7 @@
-export const quizPath = "/instructor/quizzes";
+import { questionTypes } from "../quizTypes";
 
-export const questionTypes = {
-  mcq: "Multiple choice",
-  true_false: "True or false",
-  predict_output: "Predict code output",
-  fill_code: "Fill in the code",
-  write_code: "Write code",
-  debug_code: "Debug the code",
-  arrange_blocks: "Arrange code blocks",
-};
+export { questionTypes };
+export const quizPath = "/instructor/quizzes";
 
 export function toLocalTime(value) {
   if (!value) return "";

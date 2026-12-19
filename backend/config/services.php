@@ -14,6 +14,12 @@ return [
     |
     */
 
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-3.1-flash-lite'),
+        'ca_bundle' => env('GEMINI_CA_BUNDLE'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
@@ -43,5 +49,10 @@ return [
     ],
 
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
+
+    'judge0' => [
+        'port' => env('JUDGE0_PORT', 2358),
+        'token' => env('JUDGE0_TOKEN'),
+    ],
 
 ];

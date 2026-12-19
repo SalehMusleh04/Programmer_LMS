@@ -6,12 +6,15 @@ use App\Http\Controllers\Api\Instructor\OverviewController;
 use App\Http\Controllers\Api\Instructor\CourseDetailsPricingController;
 use App\Http\Controllers\Api\Instructor\CurriculumBuilderController;
 use App\Http\Controllers\Api\Instructor\CodingProjectsController;
+use App\Http\Controllers\Api\Instructor\StudentsController;
+use App\Http\Controllers\Api\Instructor\ReviewsController;
+use App\Http\Controllers\Api\Instructor\InstructorProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Instructor\ResourcesFilesController;
 use App\Http\Controllers\Api\Instructor\CourseSubmissionController;
 use App\Http\Controllers\Api\Instructor\EarningsController;
 
-Route::middleware(['auth:sanctum','role:instructor'])->prefix('instructor/courses/{course}/resources')->controller(ResourcesFilesController::class)->group(function () {
+Route::middleware(['auth:sanctum', 'role:instructor'])->prefix('instructor/courses/{course}/resources')->controller(ResourcesFilesController::class)->group(function () {
     Route::get('/', 'index');
     Route::post('/', 'save');
     Route::get('/{resource}', 'show');
@@ -19,7 +22,7 @@ Route::middleware(['auth:sanctum','role:instructor'])->prefix('instructor/course
     Route::delete('/{resource}', 'destroy');
     Route::get('/{resource}/download', 'download');
 });
-Route::middleware(['auth:sanctum','role:student'])->prefix('courses/{course}/resources')->controller(ResourcesFilesController::class)->group(function () {
+Route::middleware(['auth:sanctum', 'role:student'])->prefix('courses/{course}/resources')->controller(ResourcesFilesController::class)->group(function () {
     Route::get('/', 'index');
     Route::get('/{resource}/download', 'download');
 });
@@ -42,6 +45,10 @@ Route::middleware(['auth:sanctum', 'role:instructor'])
         Route::post('/courses/{course}/revisions', [CourseSubmissionController::class, 'beginRevision']);
         Route::post('/courses/{course}/submit', [CourseSubmissionController::class, 'submit']);
 
+        Route::get('/students', [StudentsController::class, 'index']);
+        Route::get('/reviews', [ReviewsController::class, 'index']);
+
+
         Route::get('/courses/{course}/quiz-sources', [AIQuizController::class, 'sources'])->whereNumber('course');
         Route::get('/quizzes', [AIQuizController::class, 'index']);
         Route::post('/quizzes', [AIQuizController::class, 'store']);
@@ -60,9 +67,18 @@ Route::middleware(['auth:sanctum', 'role:instructor'])
         Route::patch('/lessons/{lesson}', [CurriculumBuilderController::class, 'updateLesson']);
         Route::delete('/lessons/{lesson}', [CurriculumBuilderController::class, 'destroyLesson']);
 
+        Route::get('/courses/{course}/submissions', [\App\Http\Controllers\Api\Instructor\ProjectSubmissionController::class, 'index']);
+        Route::patch('/courses/{course}/submissions/{submission}', [\App\Http\Controllers\Api\Instructor\ProjectSubmissionController::class, 'review']);
+
         Route::get('/courses/{course}/projects', [CodingProjectsController::class, 'index']);
         Route::post('/courses/{course}/projects', [CodingProjectsController::class, 'store']);
         Route::get('/courses/{course}/projects/{project}', [CodingProjectsController::class, 'show']);
         Route::patch('/courses/{course}/projects/{project}', [CodingProjectsController::class, 'update']);
         Route::delete('/courses/{course}/projects/{project}', [CodingProjectsController::class, 'destroy']);
+
+
+        Route::get('/profile', [InstructorProfileController::class, 'show']);
+    Route::post('/profile', [InstructorProfileController::class, 'update']); // POST لأن 
+    Route::put('/profile/email', [InstructorProfileController::class, 'updateEmail']);
+    Route::put('/profile/password', [InstructorProfileController::class, 'updatePassword']);
     });

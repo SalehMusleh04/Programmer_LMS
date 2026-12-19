@@ -38,24 +38,28 @@ export const adminNavigation = [
                 label: "Users",
                 path: "/admin/users",
                 icon: Users,
+                available: true,
             },
             {
                 id: "instructor-applications",
                 label: "Instructor Applications",
                 path: "/admin/instructor-applications",
                 icon: ClipboardCheck,
+                available: true,
             },
             {
                 id: "instructors",
                 label: "Instructors",
                 path: "/admin/instructors",
                 icon: GraduationCap,
+                available: true,
             },
             {
                 id: "students",
                 label: "Students",
                 path: "/admin/students",
                 icon: BookOpen,
+                available: true,
             },
         ],
     },
@@ -68,6 +72,7 @@ export const adminNavigation = [
                 label: "Courses",
                 path: "/admin/courses",
                 icon: LibraryBig,
+                available: true,
             },
             {
                 id: "course-submissions",
@@ -80,9 +85,11 @@ export const adminNavigation = [
                 label: "Categories",
                 path: "/admin/categories",
                 icon: Layers,
+                available: true,
             },
             {
                 id: "reviews",
+                available: true,
                 label: "Reviews",
                 path: "/admin/reviews",
                 icon: MessageSquare,
@@ -95,6 +102,7 @@ export const adminNavigation = [
         items: [
             {
                 id: "payments",
+                available: true,
                 label: "Payments",
                 path: "/admin/payments",
                 icon: CreditCard,

@@ -1,0 +1,95 @@
+/* ===== Instructor / Students page ===== */
+.students-page {
+  --s-teal: var(--teal, #2f7f8f);
+  --s-teal-dark: var(--teal-dark, #1f5f6c);
+  --s-teal-light: var(--teal-light, #e3f1f3);
+  --s-peach: var(--peach, #f0b99a);
+  --s-peach-light: var(--peach-light, #fdeee5);
+  --s-peach-dark: var(--peach-dark, #e49b74);
+  --s-navy: var(--navy, #16324f);
+  --s-text: var(--text, #334155);
+  --s-muted: var(--muted, #64748b);
+  --s-border: var(--border, #e2e8f0);
+  --s-radius: var(--radius, 18px);
+  --s-shadow: var(--shadow, 0 10px 30px rgba(22, 50, 79, 0.08));
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---------- header ---------- */
+.students-page .page-header h1 {
+  margin: 0;
+  font-size: 28px;
+  color: var(--s-navy);
+}
+.students-page .page-header p {
+  margin: 6px 0 0;
+  color: var(--s-muted);
+  font-size: 14px;
+}
+
+/* ---------- table ---------- */
+.students-page .students-table-wrap {
+  overflow-x: auto;
+  background: #fff;
+  border-radius: var(--s-radius);
+  box-shadow: var(--s-shadow);
+}
+.students-page .students-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.students-page .students-table th {
+  padding: 14px 20px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--s-muted);
+  background: #f8fafc;
+  border-bottom: 1px solid var(--s-border);
+}
+.students-page .students-table td {
+  padding: 16px 20px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--s-border);
+}
+.students-page .students-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.students-page .students-table tbody tr {
+  color: var(--s-navy);
+}
+.students-page .students-table tbody tr:hover {
+  background: #f8fbfc;
+}
+
+.students-page .students-table th:first-child { width: 38%; }
+.il-summary { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); margin: 0; padding: 20px 0; }
+.il-summary > div { padding: 0 clamp(12px,2vw,26px); }
+.il-summary > div + div { border-left: 1px solid var(--s-border); }
+.il-summary dt, .il-progress { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #52647b; }
+.il-summary dt svg { color: var(--il-ink); flex: none; }
+.il-summary dd { margin: 6px 0 0; font-size: 28px; line-height: 1.25; font-weight: 700; color: var(--s-navy); }
+.students-page .course-row { display: grid; align-items: center; grid-template-columns: minmax(0,1fr) minmax(144px,36%); gap: 14px; padding: 4px 0; }
+.students-page .course-row + .course-row { margin-top: 10px; padding-top: 14px; border-top: 1px dashed var(--s-border); }
+.students-page .course-title { font-size: 14px; color: var(--s-navy); }
+.students-page .course-title small { display: block; margin-top: 5px; font-size: 12px; }
+.il-progress { justify-content: space-between; flex-wrap: wrap; }
+.il-progress strong { color: var(--il-ink); }
+@media (max-width: 1000px) {
+  .il-summary { grid-template-columns: 1fr 1fr; row-gap: 18px; }
+  .il-summary > div:nth-child(3) { border: none; }
+  .il-summary dd { font-size: 23px; }
+  .students-page .course-row { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 620px) {
+  .students-page .students-table :is(tbody, tr, td) { display: block; }
+  .students-page .students-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .students-page .students-table td { padding: 14px; }
+  .students-page .students-table td:first-child { border-bottom: 0; background: #f7fafb; }
+  .il-summary dt { font-size: 12px; gap: 4px; }
+}

@@ -31,6 +31,7 @@ export default function Navbar() {
         {user?.role === "instructor" && user.status === "active" && (
           <NavLink to="/instructor/quizzes">AI Quizzes</NavLink>
         )}
+        {user?.role === "student" && <NavLink to="/my-courses">My Courses</NavLink>}
         {user?.role === "student" && <NavLink to="/my-certificates">Certificates</NavLink>}
 
         <div className="navbar-actions">

@@ -13,6 +13,7 @@ export default function CourseDetails() {
   const [course, setCourse] = useState(null);
   const [enrolled, setEnrolled] = useState(false);
   const [error, setError] = useState("");
+  const [enrollmentStatus, setEnrollmentStatus] = useState("idle");
 
   useEffect(() => {
     setCourse(null);
@@ -25,16 +26,18 @@ export default function CourseDetails() {
       .catch(() => setError("Course could not be found."));
 
     if (user?.role === "student") {
+      setEnrollmentStatus("loading");
       api
         .get("/my-courses")
         .then((response) => {
+          setEnrollmentStatus("ready");
           setEnrolled(
             response.data.some(
               (enrollment) => String(enrollment.course_id) === courseId,
             ),
           );
         })
-        .catch(() => {});
+        .catch(() => setEnrollmentStatus("error"));
     }
   }, [courseId, user]);
 
@@ -98,7 +101,7 @@ export default function CourseDetails() {
           <h2>{Number(course.price) ? `$${course.price}` : "Free"}</h2>
           <p>Learn at your own pace and track your progress.</p>
 
-          {enrolled ? (
+          {enrollmentStatus === "loading" ? <p>Checking enrollment...</p> : enrollmentStatus === "error" ? <p role="alert">Unable to check enrollment. Please refresh the page.</p> : enrolled ? (
             <Link
               className="btn btn-teal"
               to={`/courses/${courseId}/learn`}

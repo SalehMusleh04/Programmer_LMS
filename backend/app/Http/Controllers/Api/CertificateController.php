@@ -41,6 +41,7 @@ class CertificateController extends Controller
                     'title'            => $enrollment->course->title,
                     'progress_percent' => $enrollment->progress_percent,
                     'lessons_done'     => (bool) $enrollment->completed_at,
+                    'final_required'   => $enrollment->course->quizzes()->exists(),
                     'final_passed'     => $finalScore !== null,
                 ];
             }
@@ -99,6 +100,7 @@ class CertificateController extends Controller
         if ($finalQuizIds->isEmpty()) return 100;
 
         $best = QuizAttempt::where('user_id', $user->id)
+            ->released()
             ->whereIn('quiz_id', $finalQuizIds)
             ->where('passed', true)
             ->max('score');

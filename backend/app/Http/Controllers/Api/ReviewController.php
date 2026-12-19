@@ -9,6 +9,7 @@ use App\Models\Review;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ReviewController extends Controller
 {
@@ -44,7 +45,7 @@ class ReviewController extends Controller
                 'distribution' => $distribution,
             ],
             'reviews'    => $reviews,
-            'my_review'  => $user ? $this->format($target->reviews()->where('user_id', $user->id)->first()) : null,
+            'my_review'  => $user ? $this->format($target->reviews()->withoutGlobalScope(Review::VISIBILITY_SCOPE)->where('user_id', $user->id)->first()) : null,
             'can_review' => $user ? $this->canReview($user, $target) : false,
         ]);
     }
@@ -56,7 +57,7 @@ class ReviewController extends Controller
         $user   = $request->user();
 
         if (! $this->canReview($user, $target)) {
-            return response()->json(['message' => 'You can only review courses you are enrolled in.'], 403);
+            return response()->json(['message' => 'Complete the course before leaving a review.'], 403);
         }
 
         $data = $request->validate([
@@ -65,24 +66,45 @@ class ReviewController extends Controller
         ]);
 
         // one review per student per course/instructor (same as the unique index in the migration)
-        $review = $target->reviews()->updateOrCreate(
-            ['user_id' => $user->id],
-            $data
-        );
+        $review = DB::transaction(function () use ($target, $user, $data) {
+            $query = $target->reviews()->withoutGlobalScope(Review::VISIBILITY_SCOPE);
+            $review = (clone $query)->where('user_id', $user->id)->lockForUpdate()->first();
+            if (!$review) {
+                $review = $query->createOrFirst(['user_id' => $user->id], $data);
+                if ($review->wasRecentlyCreated) {
+                    return $review;
+                }
+                $review = $query->whereKey($review->id)->lockForUpdate()->firstOrFail();
+            }
+
+            $review->fill($data);
+            if ($review->isDirty(['rating', 'comment'])) {
+                $moderation = ($review->moderation_data ?? []) + ['version' => 1, 'revision' => 1, 'history' => []];
+                $moderation['revision']++;
+                unset($moderation['analysis']);
+                $review->forceFill(['moderation_status' => 'pending', 'moderation_data' => $moderation])->save();
+            }
+
+            return $review;
+        }, 3);
 
         return response()->json($this->format($review->load('user:id,name,avatar')), $review->wasRecentlyCreated ? 201 : 200);
     }
 
     // DELETE /api/reviews/{review}  (only the owner)
-    public function destroy(Request $request, Review $review)
+    public function destroy(Request $request, string $review)
     {
-        if ($review->user_id !== $request->user()->id) {
-            return response()->json(['message' => 'You can only delete your own review.'], 403);
-        }
+        abort_unless(ctype_digit($review), 404);
 
-        $review->delete();
+        return DB::transaction(function () use ($request, $review) {
+            $record = Review::withoutGlobalScope(Review::VISIBILITY_SCOPE)->lockForUpdate()->findOrFail($review);
+            if ($record->user_id !== $request->user()->id) {
+                return response()->json(['message' => 'You can only delete your own review.'], 403);
+            }
+            $record->delete();
 
-        return response()->json(['message' => 'Review deleted.']);
+            return response()->json(['message' => 'Review deleted.']);
+        }, 3);
     }
 
     // ---------- helpers ----------
@@ -97,16 +119,17 @@ class ReviewController extends Controller
         };
     }
 
-    // course: must be enrolled in it / instructor: must be enrolled in one of their courses
+    // course: completed enrollment / instructor: completed enrollment in one of their courses
     private function canReview(User $user, Model $target): bool
     {
         if (! $user->isStudent()) return false;
 
         if ($target instanceof Course) {
-            return Enrollment::where('user_id', $user->id)->where('course_id', $target->id)->exists();
+            return Enrollment::where('user_id', $user->id)->where('course_id', $target->id)->whereNotNull('completed_at')->exists();
         }
 
         return Enrollment::where('user_id', $user->id)
+            ->whereNotNull('completed_at')
             ->whereHas('course', fn ($q) => $q->where('instructor_id', $target->id))
             ->exists();
     }

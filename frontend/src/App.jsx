@@ -27,16 +27,21 @@ import CodingProjects from "./features/Instructor/pages/CodingProjects";
 import ResourcesFiles from "./features/Instructor/pages/ResourcesFiles";
 import SubmitForApproval from "./features/Instructor/pages/SubmitForApproval";
 import Earnings from "./features/Instructor/pages/Earnings";
+import ProjectSubmissions from "./features/Instructor/pages/ProjectSubmissions";
+import Students from "./features/Instructor/pages/Students";
+import Reviews from "./features/Instructor/pages/Reviews";
+import InstructorProfile from "./features/Instructor/pages/InstructorProfile";
 
 const CourseDetails = lazy(() => import("./pages/CourseDetails"));
 const StudentCourses = lazy(() => import("./pages/StudentCourses"));
 const CoursePlayer = lazy(() => import("./pages/CoursePlayer"));
 const StudentQuiz = lazy(() => import("./pages/StudentQuiz"));
+const StudentAIQuiz = lazy(() => import("./pages/StudentAIQuiz"));
 const AIQuiz = lazy(() => import("./features/Instructor/pages/AIQuiz"));
 const AdminRoutes = lazy(() => import("./features/admin/routes/AdminRoutes"));
 
-const PageLoader = ({ children }) => (
-  <Suspense fallback={<p className="state-msg">Loading...</p>}>
+const PageLoader = ({ children, label = "Loading..." }) => (
+  <Suspense fallback={<p className="state-msg">{label}</p>}>
     {children}
   </Suspense>
 );
@@ -52,30 +57,52 @@ export default function App() {
   return (
     <Routes>
       <Route element={<MainLayout />}>
-        {/* Public catalogue and informational pages */}
         <Route path="/" element={<Home />} />
         <Route path="/courses" element={<Courses />} />
         <Route
           path="/courses/:courseId"
-          element={<PageLoader><CourseDetails /></PageLoader>}
+          element={
+            <PageLoader>
+              <CourseDetails />
+            </PageLoader>
+          }
         />
         <Route path="/instructors/:id" element={<InstructorPage />} />
         <Route path="/verify" element={<VerifyCertificate />} />
         <Route path="/verify/:code" element={<VerifyCertificate />} />
 
-        {/* Student learning and account pages */}
         <Route element={<ProtectedRoute roles={["student"]} />}>
           <Route
             path="/my-courses"
-            element={<PageLoader><StudentCourses /></PageLoader>}
+            element={
+              <PageLoader>
+                <StudentCourses />
+              </PageLoader>
+            }
           />
           <Route
             path="/courses/:courseId/learn"
-            element={<PageLoader><CoursePlayer /></PageLoader>}
+            element={
+              <PageLoader>
+                <CoursePlayer />
+              </PageLoader>
+            }
           />
           <Route
             path="/courses/:courseId/quizzes/:quizId"
-            element={<PageLoader><StudentQuiz /></PageLoader>}
+            element={
+              <PageLoader>
+                <StudentQuiz />
+              </PageLoader>
+            }
+          />
+          <Route
+            path="/courses/:courseId/ai-quizzes/:quizId/attempts/:attemptId"
+            element={
+              <PageLoader label="Loading attempt…">
+                <StudentAIQuiz />
+              </PageLoader>
+            }
           />
           <Route path="/payment/success" element={<PaymentSuccess />} />
           <Route path="/payment/failed" element={<PaymentFailed />} />
@@ -84,12 +111,10 @@ export default function App() {
         </Route>
       </Route>
 
-      {/* Authentication and pending instructor approval pages */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/pending" element={<Pending />} />
 
-      {/* Instructor workspace; all child routes share its layout and role guard */}
       <Route element={<ProtectedRoute roles={["instructor"]} />}>
         <Route path="/instructor" element={<InstructorLayout />}>
           <Route index element={<Overview />} />
@@ -97,7 +122,7 @@ export default function App() {
           <Route
             path="quizzes/*"
             element={
-              <PageLoader>
+              <PageLoader label="Loading quizzes…">
                 <AIQuiz />
               </PageLoader>
             }
@@ -110,10 +135,16 @@ export default function App() {
           <Route path="courses/:courseId/resources" element={<ResourcesFiles />} />
           <Route path="courses/:courseId/submit" element={<SubmitForApproval />} />
           <Route path="earnings" element={<Earnings />} />
+          <Route
+            path="courses/:courseId/submissions"
+            element={<ProjectSubmissions />}
+          />
+          <Route path="students" element={<Students />} />
+          <Route path="reviews" element={<Reviews />} />
+          <Route path="profile" element={<InstructorProfile />} />
         </Route>
       </Route>
 
-      {/* AdminRoutes owns /admin/login and the protected /admin dashboard tree */}
       <Route
         path="/admin/*"
         element={

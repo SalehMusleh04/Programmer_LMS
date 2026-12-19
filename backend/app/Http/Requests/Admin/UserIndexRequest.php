@@ -15,13 +15,21 @@ class UserIndexRequest extends FormRequest
 
     public function rules(): array
     {
+        $role = $this->route('account_role');
+
         return [
             'search' => ['nullable', 'string', 'max:255'],
 
-            'role' => [
+            'role' => $role ? ['prohibited'] : [
                 'nullable',
                 Rule::in(['admin', 'instructor', 'student']),
             ],
+
+            ...match ($role) {
+                'instructor' => ['min_rating' => ['nullable', 'numeric', 'between:1,5']],
+                'student' => ['min_rating' => ['prohibited']],
+                default => [],
+            },
 
             'status' => [
                 'nullable',

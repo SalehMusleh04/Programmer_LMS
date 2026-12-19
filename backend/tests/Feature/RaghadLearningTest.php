@@ -27,6 +27,23 @@ class RaghadLearningTest extends TestCase
         $this->getJson('/api/my-courses/analytics')->assertOk()->assertJsonPath('enrolled_courses', 0)->assertJsonPath('average_progress', 0);
     }
 
+    public function test_media_privacy_and_project_submission(): void
+    {
+        $course = Course::where('title', 'Web Development Fundamentals')->firstOrFail();
+        $course->lessons()->firstOrFail()->update(['video_url' => 'https://example.com/private-video']);
+        $project = \App\Models\CodingProject::create(['course_id' => $course->id, 'title' => 'Practice']);
+        $this->getJson("/api/courses/{$course->id}")->assertOk()->assertJsonMissing(['video_url' => 'https://example.com/private-video']);
+        $url = "/api/courses/{$course->id}/projects/{$project->id}/submission";
+        $this->postJson($url, ['submission_url' => 'https://example.com/solution'])->assertUnauthorized();
+        Sanctum::actingAs(User::factory()->create(['role' => 'student', 'status' => 'active']));
+        $this->postJson($url, ['submission_url' => 'https://example.com/solution'])->assertNotFound();
+        Sanctum::actingAs(User::where('email', 'raghad.student@example.com')->firstOrFail());
+        $this->getJson("/api/courses/{$course->id}/player")->assertOk()->assertJsonFragment(['video_url' => 'https://example.com/private-video']);
+        $this->postJson($url, ['submission_url' => 'http://example.com/solution'])->assertUnprocessable();
+        $this->postJson($url, ['submission_url' => 'https://example.com/solution'])->assertOk();
+        $this->getJson("/api/courses/{$course->id}/player")->assertJsonFragment(['submission_url' => 'https://example.com/solution']);
+    }
+
     public function test_progress_and_completion(): void
     {
         $student = User::where('email', 'raghad.student@example.com')->firstOrFail();

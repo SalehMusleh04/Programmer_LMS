@@ -11,7 +11,7 @@ import "../../style/reviews.css";
 export default function Reviews({ type, id }) {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
-  const { summary, list, meta, canReview, myReview, loading, error } = useSelector((state) => state.reviews);
+  const { summary, list, meta, canReview, loading, error } = useSelector((state) => state.reviews);
 
   useEffect(() => {
     dispatch(fetchReviews({ type, id }));
@@ -46,10 +46,10 @@ export default function Reviews({ type, id }) {
         </div>
       </div>
 
-      {/* ---------- form (enrolled students only) ---------- */}
-      {(canReview || myReview) && <ReviewForm type={type} id={id} />}
-      {user?.role === "student" && !canReview && !myReview && (
-        <p className="reviews-hint">Enroll in this course to leave a review.</p>
+      {/* ---------- form (eligible students only) ---------- */}
+      {canReview && <ReviewForm type={type} id={id} />}
+      {user?.role === "student" && !canReview && (
+        <p className="reviews-hint">{type === "courses" ? "Complete this course to leave a review." : "Complete a course by this instructor to leave a review."}</p>
       )}
 
       {/* ---------- list ---------- */}
