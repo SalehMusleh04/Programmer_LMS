@@ -1,0 +1,6 @@
+.expandable-text { min-width: 0; }
+.expandable-text-content { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.expandable-text-content.is-expanded { display: block; -webkit-line-clamp: unset; }
+.expandable-text-toggle { display: inline-block; padding: 4px 0; border: 0; background: transparent; color: inherit; font: inherit; font-size: 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.expandable-text-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.learning-hero .expandable-text-content { -webkit-line-clamp: 3; }

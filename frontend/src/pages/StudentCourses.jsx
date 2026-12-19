@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import CourseThumbnail from "../components/course/CourseThumbnail";
 import { fetchEnrollments } from "../store/enrollmentSlice";
+import ExpandableText from "../components/course/ExpandableText";
 import "../style/learning.css";
 
 export default function StudentCourses() {
@@ -52,7 +53,7 @@ export default function StudentCourses() {
 
                 <small>{enrollment.course.category?.name}</small>
 
-                <h2>{enrollment.course.title}</h2>
+                <ExpandableText text={enrollment.course.title} as="h2" />
 
                 <p>By {enrollment.course.instructor?.name}</p>
 

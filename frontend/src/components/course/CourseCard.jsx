@@ -2,6 +2,7 @@ import CourseEnrollmentPrice from "./CourseEnrollmentPrice";
 import { Link } from "react-router-dom";
 import StarRating from "./StarRating";
 import CourseThumbnail from "./CourseThumbnail";
+import ExpandableText from "./ExpandableText";
 import "../../style/course-card.css";
 
 export default function CourseCard({ course }) {
@@ -15,7 +16,7 @@ export default function CourseCard({ course }) {
       <div className="course-body">
         {course.category && <span className="course-category">{course.category.name}</span>}
 
-        <Link to={`/courses/${course.id}`} className="course-title">{course.title}</Link>
+        <ExpandableText to={`/courses/${course.id}`} text={course.title} className="course-title" />
 
         {course.instructor && (
           <Link to={`/instructors/${course.instructor.id}`} className="course-instructor">
