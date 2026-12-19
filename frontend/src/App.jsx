@@ -29,6 +29,7 @@ import ResourcesFiles from "./features/Instructor/pages/ResourcesFiles";
 import ProjectSubmissions from "./features/Instructor/pages/ProjectSubmissions";
 import Students from "./features/Instructor/pages/Students";
 import Reviews from "./features/Instructor/pages/Reviews";
+import InstructorProfile from "./features/Instructor/pages/InstructorProfile";
 
 const CourseDetails = lazy(() => import("./pages/CourseDetails"));
 const StudentCourses = lazy(() => import("./pages/StudentCourses"));
@@ -143,6 +144,7 @@ export default function App() {
           />
           <Route path="students" element={<Students />} />
           <Route path="reviews" element={<Reviews />} />
+          <Route path="profile" element={<InstructorProfile />} />
         </Route>
       </Route>
 

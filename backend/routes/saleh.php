@@ -8,10 +8,11 @@ use App\Http\Controllers\Api\Instructor\CurriculumBuilderController;
 use App\Http\Controllers\Api\Instructor\CodingProjectsController;
 use App\Http\Controllers\Api\Instructor\StudentsController;
 use App\Http\Controllers\Api\Instructor\ReviewsController;
+use App\Http\Controllers\Api\Instructor\InstructorProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Instructor\ResourcesFilesController;
 
-Route::middleware(['auth:sanctum','role:instructor'])->prefix('instructor/courses/{course}/resources')->controller(ResourcesFilesController::class)->group(function () {
+Route::middleware(['auth:sanctum', 'role:instructor'])->prefix('instructor/courses/{course}/resources')->controller(ResourcesFilesController::class)->group(function () {
     Route::get('/', 'index');
     Route::post('/', 'save');
     Route::get('/{resource}', 'show');
@@ -19,7 +20,7 @@ Route::middleware(['auth:sanctum','role:instructor'])->prefix('instructor/course
     Route::delete('/{resource}', 'destroy');
     Route::get('/{resource}/download', 'download');
 });
-Route::middleware(['auth:sanctum','role:student'])->prefix('courses/{course}/resources')->controller(ResourcesFilesController::class)->group(function () {
+Route::middleware(['auth:sanctum', 'role:student'])->prefix('courses/{course}/resources')->controller(ResourcesFilesController::class)->group(function () {
     Route::get('/', 'index');
     Route::get('/{resource}/download', 'download');
 });
@@ -67,4 +68,10 @@ Route::middleware(['auth:sanctum', 'role:instructor'])
         Route::get('/courses/{course}/projects/{project}', [CodingProjectsController::class, 'show']);
         Route::patch('/courses/{course}/projects/{project}', [CodingProjectsController::class, 'update']);
         Route::delete('/courses/{course}/projects/{project}', [CodingProjectsController::class, 'destroy']);
+
+
+        Route::get('/profile', [InstructorProfileController::class, 'show']);
+    Route::post('/profile', [InstructorProfileController::class, 'update']); // POST لأن 
+    Route::put('/profile/email', [InstructorProfileController::class, 'updateEmail']);
+    Route::put('/profile/password', [InstructorProfileController::class, 'updatePassword']);
     });
