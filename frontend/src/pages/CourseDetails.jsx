@@ -6,6 +6,7 @@ import BuyButton from "../components/course/BuyButton";
 import "../style/learning.css";
 import Reviews from "../components/reviews/Reviews";
 import CourseThumbnail from "../components/course/CourseThumbnail";
+import ExpandableText from "../components/course/ExpandableText";
 
 export default function CourseDetails() {
   const { courseId } = useParams();
@@ -66,7 +67,7 @@ export default function CourseDetails() {
           {course.category?.name} · {course.level}
         </span>
         <h1>{course.title}</h1>
-        <p>{course.description}</p>
+        <ExpandableText text={course.description} as="p" />
         <small>By {course.instructor?.name}</small>
       </div>
 
