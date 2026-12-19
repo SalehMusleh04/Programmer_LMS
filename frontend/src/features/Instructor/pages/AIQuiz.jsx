@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { deleteQuiz, getCourses, getQuiz, listQuizzes, publishQuiz } from "../api/quizzesApi";
 import { errorMessage, useAIQuiz } from "../hooks/useAIQuiz";
-import { questionTypes, quizPath } from "../quizConfig";
+import { canonicalCourseIdForQuiz, questionTypes, quizPath } from "../quizConfig";
 import Icon from "../components/InstructorIcon";
 import { EmptyQuizArt, LoadState, QuizBack, QuizStatus, SectionTitle, Summary } from "../components/QuizUI";
 import QuizForm from "../components/QuizForm";
@@ -118,8 +118,8 @@ function QuizDetails({ initial, courses }) {
   const dialog = useRef(null);
   const navigate = useNavigate();
   const config = initial.quizzable;
-  const courseId = config.section?.course_id ?? config.course_id ?? config.id;
-  const course = courses.data?.find(c => c.id === courseId);
+  const courseId = canonicalCourseIdForQuiz(initial);
+  const course = courses.data?.find(c => String(c.id) === String(courseId));
   const source = [course?.title, config.section?.title, quiz.quizzable_type !== "course" ? config.title : null]
     .filter(Boolean).join(" / ") || config.title;
 

@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Course;
 use App\Models\Quiz;
 use App\Models\User;
+use App\Services\Instructor\CourseRevisionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -31,7 +32,8 @@ class AIQuizTest extends TestCase
             'category_id' => $category->id, 'title' => 'PHP', 'status' => 'draft',
         ]);
         $this->data = [
-            'title' => 'Basics', 'quizzable_type' => 'course', 'quizzable_id' => $this->course->id,
+            'title' => 'Basics', 'course_id' => $this->course->id,
+            'quizzable_type' => 'course', 'quizzable_id' => $this->course->id,
             'difficulty' => 'medium', 'questions_count' => 3, 'question_types' => ['mcq' => 2, 'write_code' => 1],
             'total_marks' => 40, 'pass_score' => 60, 'duration_minutes' => 30, 'max_attempts' => 2,
             'requires_review' => true, 'programming_language' => 'PHP',
@@ -80,6 +82,11 @@ class AIQuizTest extends TestCase
             $data = ['quizzable_type' => $source->getMorphClass(), 'quizzable_id' => $source->id] + $this->data;
             $id = $this->postJson(self::URL, $data)->assertCreated()
                 ->assertJsonPath('quizzable.title', $source->title)->assertJsonMissingPath('quizzable.content')->json('id');
+            $this->assertDatabaseHas('quizzes', [
+                'id' => $id,
+                'quizzable_type' => $source->getMorphClass(),
+                'quizzable_id' => $source->id,
+            ]);
             $all[$id] = $data;
         }
         $this->getJson(self::URL.'?course_id='.$this->course->id)->assertOk()->assertJsonPath('total', 3);
@@ -90,7 +97,10 @@ class AIQuizTest extends TestCase
         $this->getJson($sources)->assertNotFound();
         $this->getJson(self::URL)->assertOk()->assertJsonPath('total', 0);
         $foreign = $other->courses()->create(['category_id' => $this->course->category_id, 'title' => 'Other']);
-        $ownId = $this->postJson(self::URL, ['quizzable_id' => $foreign->id] + $this->data)->assertCreated()->json('id');
+        $ownId = $this->postJson(self::URL, [
+            'course_id' => $foreign->id,
+            'quizzable_id' => $foreign->id,
+        ] + $this->data)->assertCreated()->json('id');
         foreach ($all as $id => $data) {
             $url = self::URL.'/'.$id;
             $this->postJson(self::URL, $data)->assertNotFound();
@@ -100,6 +110,47 @@ class AIQuizTest extends TestCase
             $this->patchJson("$url/publication", ['is_published' => true])->assertNotFound();
             $this->deleteJson($url)->assertNotFound();
         }
+    }
+
+    public function test_targets_must_match_the_selected_current_editable_course_workspace(): void
+    {
+        Sanctum::actingAs($this->owner);
+        $this->course->update(['status' => 'published']);
+        $revision = app(CourseRevisionService::class)->begin($this->course, $this->owner);
+        $workspace = $revision->versionCourse;
+        $section = $workspace->sections()->create(['title' => 'Revision section']);
+        $lesson = $section->lessons()->create(['type' => 'reading', 'title' => 'Revision lesson', 'content' => 'Private']);
+        $staleSection = $this->course->sections()->create(['title' => 'Original section']);
+
+        foreach ([
+            ['quizzable_type' => 'course', 'quizzable_id' => $this->course->id],
+            ['quizzable_type' => 'section', 'quizzable_id' => $staleSection->id],
+        ] as $invalidTarget) {
+            $this->postJson(self::URL, $invalidTarget + $this->data)
+                ->assertUnprocessable()->assertJsonValidationErrors('quizzable_id');
+        }
+
+        foreach ([
+            ['quizzable_type' => 'course', 'quizzable_id' => $workspace->id],
+            ['quizzable_type' => 'section', 'quizzable_id' => $section->id],
+            ['quizzable_type' => 'lesson', 'quizzable_id' => $lesson->id],
+        ] as $validTarget) {
+            $id = $this->postJson(self::URL, $validTarget + $this->data)->assertCreated()->json('id');
+            $this->assertDatabaseHas('quizzes', [
+                'id' => $id,
+                'quizzable_type' => $validTarget['quizzable_type'],
+                'quizzable_id' => $validTarget['quizzable_id'],
+            ]);
+        }
+
+        $anotherCourse = $this->owner->courses()->create([
+            'category_id' => $this->course->category_id, 'title' => 'Another draft', 'status' => 'draft',
+        ]);
+        $this->postJson(self::URL, [
+            'course_id' => $anotherCourse->id,
+            'quizzable_type' => 'lesson',
+            'quizzable_id' => $lesson->id,
+        ] + $this->data)->assertUnprocessable()->assertJsonValidationErrors('quizzable_id');
     }
 
     public function test_configuration_validation_and_availability(): void

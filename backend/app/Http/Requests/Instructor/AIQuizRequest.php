@@ -22,6 +22,7 @@ class AIQuizRequest extends FormRequest
 
         return [
             'title' => ['required', 'string', 'max:255'],
+            'course_id' => ['sometimes', 'required', 'integer', 'min:1'],
             'quizzable_type' => ['required', 'in:course,section,lesson'],
             'quizzable_id' => ['required', 'integer', 'min:1'],
             'difficulty' => ['required', 'in:easy,medium,hard'],

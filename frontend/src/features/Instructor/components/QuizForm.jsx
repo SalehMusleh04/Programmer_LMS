@@ -22,7 +22,7 @@ function SourceSelect({ label, items, value, onChange }) {
   return <label className="q-field">{label}
     <select required value={value} onChange={e => onChange(e.target.value)}>
       <option value="">Choose a {label.toLowerCase()}</option>
-      {items.map(item => <option key={item.id} value={item.id} disabled={item.quiz_source_editable === false}>{item.title}{item.quiz_source_editable === false ? " Â· start a revision to edit" : ""}</option>)}
+      {items.map(item => <option key={item.id} value={item.id} disabled={item.quiz_source_editable === false}>{item.title}{item.quiz_source_editable === false ? " · start a revision to edit" : ""}</option>)}
     </select>
     {!items.length && <small>No {label.toLowerCase()}s available.</small>}
   </label>;
@@ -86,7 +86,13 @@ export default function QuizForm({ quiz, courses }) {
     event.preventDefault();
     if (saving || invalidCount || invalidDates) return;
     const published = event.nativeEvent.submitter?.value === "publish" || Boolean(quiz?.is_published);
-    const payload = quizPayload(form, published, courses.data || []);
+    let payload;
+    try {
+      payload = quizPayload(form, published, courses.data || [], sources.data);
+    } catch (sourceError) {
+      setError(sourceError.message);
+      return;
+    }
     if (!payload.title) return setError("Enter a quiz title.");
     if (needsLanguage && !payload.programming_language) return setError("Select a programming language.");
     if (published && payload.available_until && new Date(payload.available_until) <= new Date()) {
@@ -128,9 +134,9 @@ export default function QuizForm({ quiz, courses }) {
             {!selectedCourse && !quiz && <p className="q-help">Choose an editable course to configure this quiz.</p>}
             {selectedCourse && !quizSourceEditable && <p className="q-help">Start or resume a course revision before adding quizzes. Existing quizzes stay with their original version and cannot be edited through another version.</p>}
             <Choices label="Content source" values={["course", "section", "lesson"]} value={type}
-              onChange={quizzable_type => change({ quizzable_type })} />
+              onChange={quizzable_type => change({ quizzable_type, sectionId: "", lessonId: "" })} />
             <LoadState request={sources} />
-            {sources.data && <div className="q-fields">
+            {type !== "course" && sources.data && <div className="q-fields">
               <SourceSelect label="Section" value={form.sectionId} items={sections}
                 onChange={sectionId => change({ sectionId, lessonId: "" })} />
               {type === "lesson" && section && <SourceSelect label="Lesson" value={form.lessonId} items={section.lessons}
@@ -191,11 +197,11 @@ export default function QuizForm({ quiz, courses }) {
           ["Max attempts", form.max_attempts || 0], ["Results", form.requires_review ? "After review" : "Automatic"],
         ]} />
         {error && <p className="q-alert" role="alert">{error}</p>}
-        {invalidCount && <p className="q-alert">Adjust the question mix to 1â€“100 questions.</p>}
+        {invalidCount && <p className="q-alert">Adjust the question mix to 1–100 questions.</p>}
         {invalidDates && <p className="q-alert">Check the availability dates.</p>}
         <fieldset className="q-actions" disabled={Boolean(saving || unavailable || invalidCount || invalidDates)}>
           <button className={"q-btn" + (quiz ? " primary" : "")} type="submit" value="save">
-            {saving ? "Savingâ€¦" : quiz ? "Save changes" : "Save draft"}
+            {saving ? "Saving…" : quiz ? "Save changes" : "Save draft"}
           </button>
           {!quiz && <button className="q-btn primary" type="submit" value="publish">Publish quiz</button>}
         </fieldset>

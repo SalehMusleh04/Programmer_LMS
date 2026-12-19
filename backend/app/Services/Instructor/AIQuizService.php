@@ -69,7 +69,8 @@ class AIQuizService
             if ($quiz->exists) {
                 $courseIds[] = $this->courseIdForSource($quiz->quizzable_type, (int) $quiz->quizzable_id);
             }
-            $courseIds[] = $this->courseIdForSource($data['quizzable_type'], (int) $data['quizzable_id']);
+            $target = $this->editableWorkspaceTarget($owner, $data);
+            $courseIds[] = $target['workspace']->id;
             $courseIds = array_values(array_unique($courseIds));
             sort($courseIds);
             foreach ($courseIds as $courseId) {
@@ -78,9 +79,7 @@ class AIQuizService
                 app(CourseSubmissionGuard::class)->assertEditable($course);
             }
 
-            $source = self::SOURCES[$data['quizzable_type']]::query();
-            $this->scopeSource($source, $owner, null);
-            $source->lockForUpdate()->findOrFail($data['quizzable_id']);
+            unset($data['course_id']);
 
             foreach (['available_from', 'available_until'] as $field) {
                 $data[$field] = isset($data[$field]) ? Carbon::parse($data[$field])->utc() : null;
@@ -104,6 +103,48 @@ class AIQuizService
 
             return $this->owned($owner)->findOrFail($quiz->id);
         });
+    }
+
+    /**
+     * Resolve a selected target only within the instructor's current editable course workspace.
+     * The optional canonical course_id lets the server detect stale section/lesson ids from a
+     * different course instead of silently accepting another valid course owned by the instructor.
+     *
+     * @return array{source: Course|Section|Lesson, workspace: Course}
+     */
+    private function editableWorkspaceTarget(User $owner, array $data): array
+    {
+        $type = $data['quizzable_type'];
+        $sourceQuery = self::SOURCES[$type]::query();
+        $this->scopeSource($sourceQuery, $owner, null);
+        $source = $sourceQuery->lockForUpdate()->findOrFail((int) $data['quizzable_id']);
+
+        $targetCourse = match ($type) {
+            'course' => $source,
+            'section' => $source->course()->lockForUpdate()->firstOrFail(),
+            'lesson' => $source->section()->lockForUpdate()->firstOrFail()->course()->lockForUpdate()->firstOrFail(),
+        };
+
+        $revisions = app(CourseRevisionService::class);
+        $targetCanonical = $revisions->canonical($targetCourse);
+        $canonical = isset($data['course_id'])
+            ? $owner->courses()->lockForUpdate()->findOrFail((int) $data['course_id'])
+            : $targetCanonical;
+
+        if ((int) $canonical->id !== (int) $targetCanonical->id) {
+            throw ValidationException::withMessages([
+                'quizzable_id' => 'The selected quiz source does not belong to the selected course.',
+            ]);
+        }
+
+        $workspace = $revisions->editableWorkspace($canonical, $owner);
+        if ((int) $targetCourse->id !== (int) $workspace->id) {
+            throw ValidationException::withMessages([
+                'quizzable_id' => 'Choose a course, section, or lesson from the current editable course version.',
+            ]);
+        }
+
+        return ['source' => $source, 'workspace' => $workspace];
     }
 
     public function publish(User $owner, int $id, bool $published): Quiz
