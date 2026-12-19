@@ -1,60 +1,62 @@
-import { useSelector } from "react-redux";
-import { Link, useLocation } from "react-router-dom";
+import { Menu } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 
-const labels = {
-  students: "Students",
-  reviews: "Reviews",
-  profile: "My Profile",
-};
+import BrandLogo from "../../admin/components/BrandLogo";
+import ThemeToggle from "../../admin/components/ThemeToggle";
+import InstructorProfileMenu from "./InstructorProfileMenu";
 
-export default function InstructorHeader() {
-  const { pathname } = useLocation();
-  const directory = pathname.match(
-    /^\/instructor\/(students|reviews|profile)\/?$/,
-  )?.[1];
-  const user = useSelector((state) => state.auth.user);
+export default function InstructorHeader({
+    collapsed,
+    isMobile,
+    drawerOpen,
+    onOpenMenu,
+    menuButtonRef,
+    onLogout,
+    isLoggingOut,
+}) {
+    const reducedMotion = useReducedMotion();
 
-  return (
-    <header className="instructor-header">
-      {directory ? (
-        <strong className="il-crumb">Instructor / {labels[directory]}</strong>
-      ) : (
-        <div className="header-search">
-          <span>⌕</span>
-          <input
-            aria-label="Search"
-            placeholder="Search courses, learners..."
-          />
-        </div>
-      )}
-      <div className="header-actions">
-        <button type="button" aria-label="Notifications">
-          ♧
-        </button>
-        <Link to="/instructor/profile" className="profile-chip">
-          <span className="profile-avatar">
-            {user?.avatar ? (
-              <img
-                src={user.avatar}
-                alt=""
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  borderRadius: "50%",
-                  objectFit: "cover",
-                }}
-              />
-            ) : (
-              user?.name?.slice(0, 1) || "I"
-            )}
-          </span>
-          <span>
-            <strong>{user?.name || "Instructor"}</strong>
-            <small>Instructor</small>
-          </span>
-          <b>⌄</b>
-        </Link>
-      </div>
-    </header>
-  );
+    return (
+        <motion.header
+            className="admin-header"
+            initial={reducedMotion ? false : { opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+                duration: reducedMotion ? 0 : 0.4,
+                ease: "easeOut",
+            }}
+        >
+            <div className="admin-header-brand">
+                {isMobile && (
+                    <button
+                        ref={menuButtonRef}
+                        type="button"
+                        className="admin-mobile-menu-trigger"
+                        onClick={onOpenMenu}
+                        aria-label="Open navigation"
+                        aria-haspopup="dialog"
+                        aria-expanded={drawerOpen}
+                    >
+                        <Menu
+                            size={22}
+                            aria-hidden="true"
+                        />
+                    </button>
+                )}
+
+                <BrandLogo collapsed={!isMobile && collapsed} />
+            </div>
+
+            <div className="admin-header-actions">
+                <div className="admin-header-theme">
+                    <ThemeToggle />
+                </div>
+
+                <InstructorProfileMenu
+                    onLogout={onLogout}
+                    isLoggingOut={isLoggingOut}
+                />
+            </div>
+        </motion.header>
+    );
 }

@@ -41,11 +41,26 @@ export default function PaymentSuccess() {
       <div className="pay-page">
         <div className="pay-card">
           <div className="pay-icon success">✓</div>
-          <h1>You're enrolled! 🎉</h1>
+          <h1>You're enrolled!</h1>
           <p>This course is free. You can start learning right now.</p>
           <div className="pay-actions">
             <Link to={`/courses/${freeCourseId}/learn`} className="btn btn-teal">Start learning</Link>
             <Link to="/courses" className="btn btn-outline">Browse more</Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!sessionId) {
+    return (
+      <div className="pay-page">
+        <div className="pay-card">
+          <h1>Payment details unavailable</h1>
+          <p>We couldn't find a payment session. Check your courses or return to the course page.</p>
+          <div className="pay-actions">
+            <Link to="/my-courses" className="btn btn-teal">My courses</Link>
+            <Link to="/courses" className="btn btn-outline">Browse courses</Link>
           </div>
         </div>
       </div>
@@ -71,7 +86,7 @@ export default function PaymentSuccess() {
         {isPaid && (
           <>
             <div className="pay-icon success">✓</div>
-            <h1>Payment successful! 🎉</h1>
+            <h1>Payment successful!</h1>
             <p>You are now enrolled in <strong>{current.course?.title}</strong>.</p>
 
             <div className="receipt">
@@ -94,7 +109,7 @@ export default function PaymentSuccess() {
             <h1>Payment failed</h1>
             <p>Your payment didn't go through. You were not charged.</p>
             <div className="pay-actions">
-              <Link to={`/courses/${current.course?.id}/learn`} className="btn btn-peach">Try again</Link>
+              <Link to={current.course?.id ? `/courses/${current.course.id}` : "/courses"} className="btn btn-peach">Try again</Link>
             </div>
           </>
         )}

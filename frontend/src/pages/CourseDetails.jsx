@@ -5,6 +5,8 @@ import api from "../api/axios";
 import BuyButton from "../components/course/BuyButton";
 import "../style/learning.css";
 import Reviews from "../components/reviews/Reviews";
+import CourseThumbnail from "../components/course/CourseThumbnail";
+import ExpandableText from "../components/course/ExpandableText";
 
 export default function CourseDetails() {
   const { courseId } = useParams();
@@ -60,11 +62,12 @@ export default function CourseDetails() {
     <>
       <div className="learning-hero">
         <Link to="/courses">←  All courses</Link>
+        <CourseThumbnail src={course.thumbnail} title={course.title} className="course-details-thumbnail" placeholderClassName="course-details-thumbnail-placeholder" />
         <span>
           {course.category?.name} · {course.level}
         </span>
         <h1>{course.title}</h1>
-        <p>{course.description}</p>
+        <ExpandableText text={course.description} as="p" />
         <small>By {course.instructor?.name}</small>
       </div>
 

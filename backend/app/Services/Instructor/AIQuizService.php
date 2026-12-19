@@ -26,7 +26,9 @@ class AIQuizService
     private function scopeSource(Builder $query, User $owner, ?int $courseId): void
     {
         $courses = fn (Builder $courses) => $courses->where('instructor_id', $owner->id)
-            ->when($courseId, fn ($q) => $q->whereKey($courseId));
+            ->when($courseId, fn ($q) => $q->where(fn ($scope) => $scope
+                ->whereKey($courseId)
+                ->orWhere('canonical_course_id', $courseId)));
 
         match ($query->getModel()::class) {
             Course::class => $courses($query),
@@ -43,10 +45,11 @@ class AIQuizService
             ->withCount('attempts')
             ->with(['quizzable' => function (MorphTo $source) {
                 $source->constrain([
-                    Course::class => fn ($query) => $query->select('id', 'title'),
-                    Section::class => fn ($query) => $query->select('id', 'title', 'course_id'),
+                    Course::class => fn ($query) => $query->select('id', 'title', 'canonical_course_id'),
+                    Section::class => fn ($query) => $query->select('id', 'title', 'course_id')
+                        ->with('course:id,canonical_course_id'),
                     Lesson::class => fn ($query) => $query->select('id', 'title', 'section_id')
-                        ->with('section:id,course_id,title'),
+                        ->with('section:id,course_id,title', 'section.course:id,canonical_course_id'),
                 ]);
             }]);
     }
@@ -62,9 +65,21 @@ class AIQuizService
     {
         return DB::transaction(function () use ($owner, $data, $id) {
             $quiz = $id === null ? new Quiz : $this->owned($owner)->lockForUpdate()->findOrFail($id);
+            $courseIds = [];
+            if ($quiz->exists) {
+                $courseIds[] = $this->courseIdForSource($quiz->quizzable_type, (int) $quiz->quizzable_id);
+            }
+            $courseIds[] = $this->courseIdForSource($data['quizzable_type'], (int) $data['quizzable_id']);
+            $courseIds = array_values(array_unique($courseIds));
+            sort($courseIds);
+            foreach ($courseIds as $courseId) {
+                $course = Course::query()->lockForUpdate()->findOrFail($courseId);
+                abort_unless($course->instructor_id === $owner->id, 404);
+                app(CourseSubmissionGuard::class)->assertEditable($course);
+            }
+
             $source = self::SOURCES[$data['quizzable_type']]::query();
             $this->scopeSource($source, $owner, null);
-            // Serialize polymorphic quiz attachment with draft source deletion.
             $source->lockForUpdate()->findOrFail($data['quizzable_id']);
 
             foreach (['available_from', 'available_until'] as $field) {
@@ -95,6 +110,8 @@ class AIQuizService
     {
         return DB::transaction(function () use ($owner, $id, $published) {
             $quiz = $this->owned($owner)->lockForUpdate()->findOrFail($id);
+            $course = Course::query()->lockForUpdate()->findOrFail($this->courseIdForSource($quiz->quizzable_type, (int) $quiz->quizzable_id));
+            app(CourseSubmissionGuard::class)->assertEditable($course);
             $quiz->is_published = $published;
             $this->checkPublication($quiz);
             $quiz->save();
@@ -114,8 +131,21 @@ class AIQuizService
     {
         DB::transaction(function () use ($owner, $id) {
             $quiz = $this->owned($owner)->lockForUpdate()->findOrFail($id);
+            $course = Course::query()->lockForUpdate()->findOrFail($this->courseIdForSource($quiz->quizzable_type, (int) $quiz->quizzable_id));
+            app(CourseSubmissionGuard::class)->assertEditable($course);
             abort_if($quiz->attempts()->exists(), 409, 'This quiz has attempts. Unpublish it instead.');
             $quiz->delete();
         });
+    }
+
+    private function courseIdForSource(string $type, int $id): int
+    {
+        return match ($type) {
+            'course' => $id,
+            'section' => (int) Section::query()->whereKey($id)->value('course_id'),
+            'lesson' => (int) DB::table('lessons')->join('sections', 'sections.id', '=', 'lessons.section_id')
+                ->where('lessons.id', $id)->value('sections.course_id'),
+            default => 0,
+        };
     }
 }

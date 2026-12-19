@@ -11,11 +11,13 @@ import "@fontsource/plus-jakarta-sans/latin-700.css";
 
 import "../styles/tailwind.css";
 import "../styles/admin.css";
+import "../styles/admin-course-submissions.css";
 
 import { AdminThemeProvider } from "../context/AdminThemeProvider";
 import AdminProtectedRoute from "./AdminProtectedRoute";
 import AdminLogin from "../pages/AdminLogin";
 import AdminLayout from "../layouts/AdminLayout";
+import AdminCourseSubmissions from "../pages/AdminCourseSubmissions";
 import { Spinner } from "../components/ui/Spinner";
 
 const AdminProfile = lazy(() => import('../pages/AdminProfile'));
@@ -49,6 +51,8 @@ export default function AdminRoutes() {
                         <Route path="profile" element={<Suspense fallback={<Spinner />}><AdminProfile /></Suspense>} />
                         <Route path="reports" element={<Suspense fallback={<Spinner />}><AdminReports /></Suspense>} />
                         <Route index element={<Suspense fallback={<Spinner />}><AdminDashboard /></Suspense>} />
+                        <Route path="course-submissions" element={<AdminCourseSubmissions />} />
+                        <Route path="course-submissions/:submissionId" element={<AdminCourseSubmissions />} />
                     </Route>
                 </Route>
             </Routes>

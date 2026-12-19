@@ -2,12 +2,17 @@ import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../../store/authSlice";
+import atharLogo from "../../features/admin/assets/branding/athar-logo-merged-dark.svg";
+import atharLogoLight from "../../features/admin/assets/branding/athar-logo-merged-white.svg";
+import ThemeToggle from "../../features/admin/components/ThemeToggle";
+import useAdminTheme from "../../features/admin/hooks/useAdminTheme";
 
 export default function Navbar() {
   const { user } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { theme } = useAdminTheme();
 
   const handleLogout = async () => {
     await dispatch(logout());
@@ -17,13 +22,8 @@ export default function Navbar() {
   return (
     <header className="navbar">
       <Link to="/" className="navbar-logo">
-        <span className="logo-mark">{"</>"}</span>
-        Programmer
+        <img src={theme === "dark" ? atharLogoLight : atharLogo} alt="Athar" className="site-brand-logo" />
       </Link>
-
-      <button className="navbar-burger" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu">
-        <span /><span /><span />
-      </button>
 
       <nav className={`navbar-links ${menuOpen ? "open" : ""}`} onClick={() => setMenuOpen(false)}>
         <NavLink to="/" end>Home</NavLink>
@@ -34,13 +34,15 @@ export default function Navbar() {
         {user?.role === "student" && <NavLink to="/my-courses">My Courses</NavLink>}
         {user?.role === "student" && <NavLink to="/my-certificates">Certificates</NavLink>}
 
+      </nav>
+
+      <div className="navbar-controls">
+        <ThemeToggle />
         <div className="navbar-actions">
           {user ? (
             <>
               <Link to="/profile" className="navbar-user">
-                <span className="avatar">
-  {user.avatar_url ? <img src={user.avatar_url} alt="" /> : user.name?.[0]?.toUpperCase()}
-</span>
+                <span className="avatar">{user.avatar_url ? <img src={user.avatar_url} alt="" /> : user.name?.[0]?.toUpperCase()}</span>
                 {user.name}
               </Link>
               <button className="btn btn-outline btn-sm" onClick={handleLogout}>Logout</button>
@@ -52,7 +54,10 @@ export default function Navbar() {
             </>
           )}
         </div>
-      </nav>
+        <button className="navbar-burger" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu" aria-expanded={menuOpen}>
+          <span /><span /><span />
+        </button>
+      </div>
     </header>
   );
 }

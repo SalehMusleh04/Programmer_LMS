@@ -33,9 +33,9 @@ export const fetchMe = createAsyncThunk("auth/me", async (_, { rejectWithValue }
     const res = await api.get("/me");
     return res.data;
   } catch (err) {
-    return rejectWithValue(err.response?.data ?? { message: "Network error, please try again" });
+    return rejectWithValue({ message: err.response?.data?.message || "Unable to check your session. Please try again.", status: err.response?.status ?? null });
   }
-});
+}, { condition: (_, { getState }) => getState().auth.sessionStatus !== "loading" });
 
 export const logout = createAsyncThunk("auth/logout", async () => {
   await api.post("/logout");
@@ -48,6 +48,9 @@ const authSlice = createSlice({
     token: localStorage.getItem("token"),
     loading: false,
     error: null,
+    sessionStatus: "idle",
+    sessionError: null,
+    sessionRequestId: null,
   },
   reducers: {
     clearError: (state) => { state.error = null; },
@@ -58,6 +61,9 @@ const authSlice = createSlice({
       state.loading = false;
       state.user = action.payload.user;
       state.token = action.payload.token;
+      state.sessionStatus = "ready";
+      state.sessionError = null;
+      state.sessionRequestId = null;
       localStorage.setItem("token", action.payload.token);
     };
     const onPending = (state) => { state.loading = true; state.error = null; };
@@ -66,6 +72,9 @@ const authSlice = createSlice({
       state.loading = false;
       state.user = null;
       state.token = null;
+      state.sessionStatus = "idle";
+      state.sessionError = null;
+      state.sessionRequestId = null;
       localStorage.removeItem("token");
     };
 
@@ -76,15 +85,25 @@ const authSlice = createSlice({
       .addCase(login.pending, onPending)
       .addCase(login.fulfilled, onAuthSuccess)
       .addCase(login.rejected, onRejected)
-      .addCase(fetchMe.pending, onPending)
+      .addCase(fetchMe.pending, (state, action) => { state.sessionStatus = "loading"; state.sessionError = null; state.sessionRequestId = action.meta.requestId; })
       .addCase(adminLogin.pending, onPending)
       .addCase(adminLogin.fulfilled, onAuthSuccess)
       .addCase(adminLogin.rejected, onRejected)
       .addCase(fetchMe.fulfilled, (state, action) => {
+        if (state.sessionRequestId !== action.meta.requestId) return;
         state.loading = false;
         state.user = action.payload;
+        state.sessionStatus = "ready";
+        state.sessionError = null;
+        state.sessionRequestId = null;
       })
-      .addCase(fetchMe.rejected, clearAuth)
+      .addCase(fetchMe.rejected, (state, action) => {
+        if (state.sessionRequestId !== action.meta.requestId) return;
+        if (action.payload?.status === 401) { clearAuth(state); return; }
+        state.sessionStatus = "error";
+        state.sessionError = action.payload?.message || "Unable to check your session. Please try again.";
+        state.sessionRequestId = null;
+      })
       .addCase(logout.fulfilled, clearAuth)
       .addCase(logout.rejected, clearAuth);
   },

@@ -47,7 +47,7 @@ export default function VerifyCertificate() {
               <>
                 <div className="pay-icon success">✓</div>
                 <h1>Valid certificate</h1>
-                <p>This certificate was issued by Programmer.</p>
+                <p>This certificate was issued by Athar.</p>
                 <div className="receipt">
                   <div><span>Student</span><strong>{verified.student}</strong></div>
                   <div><span>Course</span><strong>{verified.course.title}</strong></div>

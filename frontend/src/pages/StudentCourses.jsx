@@ -1,7 +1,9 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import CourseThumbnail from "../components/course/CourseThumbnail";
 import { fetchEnrollments } from "../store/enrollmentSlice";
+import ExpandableText from "../components/course/ExpandableText";
 import "../style/learning.css";
 
 export default function StudentCourses() {
@@ -47,18 +49,11 @@ export default function StudentCourses() {
                 className="learning-card"
                 key={enrollment.id}
               >
-                {enrollment.course.thumbnail && (
-                  <img
-                    className="learning-thumbnail"
-                    src={enrollment.course.thumbnail}
-                    alt=""
-                    loading="lazy"
-                  />
-                )}
+                <CourseThumbnail src={enrollment.course.thumbnail} title={enrollment.course.title} className="learning-thumbnail" placeholderClassName="learning-thumbnail" />
 
                 <small>{enrollment.course.category?.name}</small>
 
-                <h2>{enrollment.course.title}</h2>
+                <ExpandableText text={enrollment.course.title} as="h2" />
 
                 <p>By {enrollment.course.instructor?.name}</p>
 

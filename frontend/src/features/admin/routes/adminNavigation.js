@@ -2,6 +2,7 @@ import {
     LayoutDashboard,
     Users,
     ClipboardCheck,
+    FileCheck2,
     GraduationCap,
     BookOpen,
     LibraryBig,
@@ -71,6 +72,13 @@ export const adminNavigation = [
                 label: "Courses",
                 path: "/admin/courses",
                 icon: LibraryBig,
+                available: true,
+            },
+            {
+                id: "course-submissions",
+                label: "Course Submissions",
+                path: "/admin/course-submissions",
+                icon: FileCheck2,
                 available: true,
             },
             {

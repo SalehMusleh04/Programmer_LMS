@@ -10,7 +10,6 @@
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
             <exclude>tests/Feature/Instructor/CodingProjectsTest.php</exclude>
-            <exclude>tests/Feature/Instructor/EarningsTest.php</exclude>
             <exclude>tests/Feature/Instructor/InstructorProfileTest.php</exclude>
             <exclude>tests/Feature/Instructor/MyCoursesTest.php</exclude>
             <exclude>tests/Feature/Instructor/NotificationsTest.php</exclude>

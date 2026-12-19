@@ -8,6 +8,8 @@ use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Section;
 use App\Services\Instructor\CurriculumDeletionGuard;
+use App\Services\Instructor\CourseSubmissionGuard;
+use App\Services\Instructor\CourseRevisionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -15,15 +17,21 @@ class CurriculumBuilderController extends Controller
 {
     public function show(Course $course)
     {
-        $this->editable($course);
-        $course->load(['sections' => fn ($q) => $q->orderBy('order')->with(['lessons' => fn ($l) => $l->orderBy('order')])]);
-        return response()->json($course);
+        $revisions = app(CourseRevisionService::class);
+        $canonical = $revisions->canonical($course);
+        $this->owned($canonical);
+        $workspace = $revisions->readWorkspace($canonical);
+        $workspace->load(['sections' => fn ($q) => $q->orderBy('order')->with(['lessons' => fn ($l) => $l->orderBy('order')])]);
+        return response()->json($revisions->present($canonical, $workspace));
     }
 
     public function storeSection(CurriculumRequest $request, Course $course)
     {
-        $section = DB::transaction(function () use ($request, $course) {
-            $lockedCourse = Course::query()->lockForUpdate()->findOrFail($course->id);
+        $revisions = app(CourseRevisionService::class);
+        $canonical = $revisions->canonical($course);
+        $section = DB::transaction(function () use ($request, $canonical, $revisions) {
+            $lockedCanonical = Course::query()->lockForUpdate()->findOrFail($canonical->id);
+            $lockedCourse = $revisions->editableWorkspace($lockedCanonical, $request->user());
             $this->editable($lockedCourse);
 
             return $lockedCourse->sections()->create([
@@ -36,18 +44,20 @@ class CurriculumBuilderController extends Controller
 
     public function updateSection(CurriculumRequest $request, Section $section)
     {
-        $this->editable($section->course);
-        $section->update(['title' => trim($request->validated()['title'])]);
-        return response()->json($section->fresh()->load('lessons'));
+        $updated = DB::transaction(function () use ($request, $section) {
+            $course = $this->lockEditableWorkspace($section->course_id);
+            $lockedSection = Section::query()->where('course_id', $course->id)->lockForUpdate()->findOrFail($section->id);
+            $lockedSection->update(['title' => trim($request->validated()['title'])]);
+            return $lockedSection->fresh();
+        });
+        return response()->json($updated->load('lessons'));
     }
 
     public function destroySection(Section $section)
     {
         DB::transaction(function () use ($section) {
-            $course = Course::query()->lockForUpdate()->findOrFail($section->course_id);
+            $course = $this->lockEditableWorkspace($section->course_id);
             $lockedSection = Section::query()->lockForUpdate()->findOrFail($section->id);
-
-            $this->editable($course);
             abort_unless($lockedSection->course_id === $course->id, 404);
             app(CurriculumDeletionGuard::class)->assertSectionCanBeDeleted($lockedSection);
             $lockedSection->delete();
@@ -57,20 +67,25 @@ class CurriculumBuilderController extends Controller
 
     public function reorderSections(Request $request, Course $course)
     {
-        $this->editable($course); $ids = $request->validate(['section_ids' => ['required', 'array', 'min:1'], 'section_ids.*' => ['integer', 'distinct']])['section_ids'];
-        abort_unless(count($ids) === $course->sections()->count() && ! $course->sections()->whereNotIn('id', $ids)->exists(), 422, 'The section order is invalid.');
-        DB::transaction(fn () => collect($ids)->each(fn ($id, $index) => $course->sections()->whereKey($id)->update(['order' => $index])));
-        return $this->show($course);
+        $ids = $request->validate(['section_ids' => ['required', 'array', 'min:1'], 'section_ids.*' => ['integer', 'distinct']])['section_ids'];
+        $revisions = app(CourseRevisionService::class);
+        $canonical = $revisions->canonical($course);
+        DB::transaction(function () use ($ids, $canonical, $request, $revisions) {
+            $lockedCanonical = Course::query()->lockForUpdate()->findOrFail($canonical->id);
+            $lockedCourse = $revisions->editableWorkspace($lockedCanonical, $request->user());
+            $this->editable($lockedCourse);
+            abort_unless(count($ids) === $lockedCourse->sections()->count() && ! $lockedCourse->sections()->whereNotIn('id', $ids)->exists(), 422, 'The section order is invalid.');
+            collect($ids)->each(fn ($id, $index) => $lockedCourse->sections()->whereKey($id)->update(['order' => $index]));
+        });
+        return $this->show($canonical);
     }
 
     public function storeLesson(CurriculumRequest $request, Section $section)
     {
         $data = $request->validated();
         $lesson = DB::transaction(function () use ($section, $data) {
-            $course = Course::query()->lockForUpdate()->findOrFail($section->course_id);
+            $course = $this->lockEditableWorkspace($section->course_id);
             $lockedSection = Section::query()->lockForUpdate()->findOrFail($section->id);
-
-            $this->editable($course);
             abort_unless($lockedSection->course_id === $course->id, 404);
 
             return $lockedSection->lessons()->create([
@@ -83,8 +98,16 @@ class CurriculumBuilderController extends Controller
 
     public function updateLesson(CurriculumRequest $request, Lesson $lesson)
     {
-        $this->editable($lesson->section->course); $lesson->update(collect($request->validated())->only(['title', 'type', 'video_url', 'content', 'duration'])->all());
-        return response()->json($lesson->fresh());
+        $updated = DB::transaction(function () use ($request, $lesson) {
+            $courseId = Section::query()->whereKey($lesson->section_id)->value('course_id');
+            abort_if($courseId === null, 404);
+            $course = $this->lockEditableWorkspace((int) $courseId);
+            $lockedLesson = Lesson::query()->whereHas('section', fn ($query) => $query->where('course_id', $course->id))
+                ->lockForUpdate()->findOrFail($lesson->id);
+            $lockedLesson->update(collect($request->validated())->only(['title', 'type', 'video_url', 'content', 'duration'])->all());
+            return $lockedLesson->fresh();
+        });
+        return response()->json($updated);
     }
 
     public function destroyLesson(Lesson $lesson)
@@ -93,11 +116,9 @@ class CurriculumBuilderController extends Controller
         abort_if($courseId === null, 404);
 
         DB::transaction(function () use ($lesson, $courseId) {
-            $course = Course::query()->lockForUpdate()->findOrFail($courseId);
+            $course = $this->lockEditableWorkspace((int) $courseId);
             $lockedSection = Section::query()->lockForUpdate()->findOrFail($lesson->section_id);
             $lockedLesson = Lesson::query()->lockForUpdate()->findOrFail($lesson->id);
-
-            $this->editable($course);
             abort_unless($lockedSection->course_id === $course->id && $lockedLesson->section_id === $lockedSection->id, 404);
             app(CurriculumDeletionGuard::class)->assertLessonCanBeDeleted($lockedLesson);
             $lockedLesson->delete();
@@ -107,15 +128,39 @@ class CurriculumBuilderController extends Controller
 
     public function reorderLessons(Request $request, Section $section)
     {
-        $this->editable($section->course); $ids = $request->validate(['lesson_ids' => ['required', 'array', 'min:1'], 'lesson_ids.*' => ['integer', 'distinct']])['lesson_ids'];
-        abort_unless(count($ids) === $section->lessons()->count() && ! $section->lessons()->whereNotIn('id', $ids)->exists(), 422, 'The lesson order is invalid.');
-        DB::transaction(fn () => collect($ids)->each(fn ($id, $index) => $section->lessons()->whereKey($id)->update(['order' => $index])));
+        $ids = $request->validate(['lesson_ids' => ['required', 'array', 'min:1'], 'lesson_ids.*' => ['integer', 'distinct']])['lesson_ids'];
+        DB::transaction(function () use ($ids, $section) {
+            $courseId = Section::query()->whereKey($section->id)->value('course_id');
+            abort_if($courseId === null, 404);
+            $course = $this->lockEditableWorkspace((int) $courseId);
+            $lockedSection = Section::query()->where('course_id', $course->id)->lockForUpdate()->findOrFail($section->id);
+            abort_unless(count($ids) === $lockedSection->lessons()->count() && ! $lockedSection->lessons()->whereNotIn('id', $ids)->exists(), 422, 'The lesson order is invalid.');
+            collect($ids)->each(fn ($id, $index) => $lockedSection->lessons()->whereKey($id)->update(['order' => $index]));
+        });
         return $section->fresh()->load(['lessons' => fn ($q) => $q->orderBy('order')]);
     }
 
     private function editable(Course $course): void
     {
+        $this->owned($course);
+        app(CourseSubmissionGuard::class)->assertEditable($course);
+    }
+
+    private function lockEditableWorkspace(int $courseId): Course
+    {
+        $target = Course::query()->findOrFail($courseId);
+        $canonicalId = $target->canonical_course_id ?? $target->id;
+        $canonical = Course::query()->lockForUpdate()->findOrFail($canonicalId);
+        $workspace = app(CourseRevisionService::class)->editableWorkspace($canonical, request()->user());
+        abort_unless($workspace->id === $courseId, 404);
+        $workspace = Course::query()->lockForUpdate()->findOrFail($workspace->id);
+        $this->editable($workspace);
+
+        return $workspace;
+    }
+
+    private function owned(Course $course): void
+    {
         abort_unless($course->instructor_id === request()->user()->id, 404);
-        abort_if($course->status !== 'draft', 409, 'Published and archived courses require an approved revision before editing.');
     }
 }

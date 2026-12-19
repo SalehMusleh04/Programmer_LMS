@@ -15,6 +15,7 @@ class Enrollment extends Model
     protected $fillable = [
         'user_id',
         'course_id',
+        'course_version_id',
         'progress_percent',
         'enrolled_at',
         'completed_at',
@@ -37,5 +38,10 @@ class Enrollment extends Model
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
+    }
+
+    public function courseVersion(): BelongsTo
+    {
+        return $this->belongsTo(CourseVersion::class, 'course_version_id');
     }
 }

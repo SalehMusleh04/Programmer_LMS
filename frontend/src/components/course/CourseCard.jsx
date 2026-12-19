@@ -1,25 +1,22 @@
 import CourseEnrollmentPrice from "./CourseEnrollmentPrice";
 import { Link } from "react-router-dom";
 import StarRating from "./StarRating";
+import CourseThumbnail from "./CourseThumbnail";
+import ExpandableText from "./ExpandableText";
 import "../../style/course-card.css";
-import BuyButton from "../course/BuyButton";
 
 export default function CourseCard({ course }) {
   return (
     <article className="course-card">
       <Link to={`/courses/${course.id}`} className="course-thumb">
-        {course.thumbnail ? (
-          <img src={course.thumbnail} alt={course.title} loading="lazy" />
-        ) : (
-          <div className="course-thumb-placeholder">{course.title?.[0]}</div>
-        )}
+        <CourseThumbnail src={course.thumbnail} title={course.title} placeholderClassName="course-thumb-placeholder" />
         <span className="course-level">{course.level}</span>
       </Link>
 
       <div className="course-body">
         {course.category && <span className="course-category">{course.category.name}</span>}
 
-        <Link to={`/courses/${course.id}`} className="course-title">{course.title}</Link>
+        <ExpandableText to={`/courses/${course.id}`} text={course.title} className="course-title" />
 
         {course.instructor && (
           <Link to={`/instructors/${course.instructor.id}`} className="course-instructor">
@@ -34,7 +31,7 @@ export default function CourseCard({ course }) {
         </div>
 
         <div className="course-footer">
-          <span className="course-students">👥 {course.students_count} students</span>
+          <span className="course-students">{course.students_count} students</span>
           <CourseEnrollmentPrice course={course} />
         </div>
 
