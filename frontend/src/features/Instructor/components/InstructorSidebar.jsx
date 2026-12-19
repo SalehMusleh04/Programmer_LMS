@@ -44,9 +44,9 @@ export default function InstructorSidebar() {
           <Icon name="logout" /> Log out
         </button>
       </nav>
-      <div className="sidebar-footer">
-        <span>⚙</span> Settings
-      </div>
+      <NavLink to="/instructor/profile" className="sidebar-footer">
+        <span>⚙</span> My Profile
+      </NavLink>
     </aside>
   );
 }
