@@ -1,0 +1,35 @@
+.admin-root .instructor-dashboard { --teal: var(--adm-foreground); --teal-dark: var(--adm-foreground); --teal-light: var(--adm-background); --peach: var(--adm-primary); --peach-light: var(--adm-background); --peach-dark: var(--adm-foreground); --navy: var(--adm-foreground); --text: var(--adm-foreground); --muted: var(--adm-muted); --border: var(--adm-border); --white: var(--adm-surface); --bg: var(--adm-background); --radius: var(--adm-radius-md); --shadow: none; }
+.admin-root .instructor-dashboard .admin-main-content { color: var(--adm-foreground); }
+.admin-root .instructor-dashboard :is(.instructor-page, .students-page, .ip-page) { min-width: 0; animation: instructor-enter var(--adm-duration-entrance) ease both; }
+.admin-root .instructor-dashboard :is(.instructor-welcome, .page-heading) { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin: 0 0 20px; padding: 0; border: 0; background: transparent; color: var(--adm-foreground); }
+.admin-root .instructor-dashboard .instructor-welcome { display: block; }
+.admin-root .instructor-dashboard :is(.instructor-welcome, .page-heading) h1 { margin: 6px 0; color: var(--adm-foreground); font: 700 clamp(24px, 2.4vw, 28px)/1.25 var(--adm-font-heading); }
+.admin-root .instructor-dashboard :is(.instructor-welcome, .page-heading) p { margin: 0; color: var(--adm-muted); }
+.admin-root .instructor-dashboard :is(.instructor-welcome, .page-heading) small { color: var(--adm-muted); font-size: 11px; letter-spacing: .08em; }
+.admin-root .instructor-dashboard .instructor-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin: 20px 0; }
+.admin-root .instructor-dashboard :is(.stat-card, .instructor-panel, .course-filters, .course-card, .instructor-state, .ip-card, .students-table-wrap) { min-width: 0; background: var(--adm-surface); color: var(--adm-foreground); border: 1px solid var(--adm-input-border); border-radius: var(--adm-radius-md); box-shadow: none; }
+.admin-root .instructor-dashboard :is(.stat-card, .course-card) { transition: transform var(--adm-duration-normal) ease, box-shadow var(--adm-duration-normal) ease, border-color var(--adm-duration-normal) ease; }
+@media (hover: hover) { .admin-root .instructor-dashboard :is(.stat-card, .course-card):hover { transform: translateY(-3px); border-color: var(--adm-border); box-shadow: 0 10px 24px rgb(4 4 6 / 8%); } }
+.admin-root .instructor-dashboard .stat-card { position: relative; overflow: hidden; padding: 20px; }
+.admin-root .instructor-dashboard .stat-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--adm-primary); }
+.admin-root .instructor-dashboard .stat-card small { color: var(--adm-muted); font-size: 13px; }
+.admin-root .instructor-dashboard .stat-card strong { color: var(--adm-foreground); font: 700 30px/1.2 var(--adm-font-heading); }
+.admin-root .instructor-dashboard .instructor-panel { margin-top: 16px; padding: 22px; }
+.admin-root .instructor-dashboard .panel-heading { margin-bottom: 18px; }
+.admin-root .instructor-dashboard :is(.panel-heading h2, .course-card h3) { color: var(--adm-foreground); }
+.admin-root .instructor-dashboard :is(.panel-heading p, .course-card p, .sales-list span, .ip-hint, .ip-joined) { color: var(--adm-muted); }
+.admin-root .instructor-dashboard :is(.course-grid, .sales-list) { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.admin-root .instructor-dashboard .course-card { padding: 16px; }
+.admin-root .instructor-dashboard .course-status { background: var(--adm-background); color: var(--adm-foreground); }
+.admin-root .instructor-dashboard :is(.course-card a, .panel-heading a, .ip-link) { color: var(--adm-foreground); text-decoration: underline; text-underline-offset: 3px; }
+.admin-root .instructor-dashboard :is(.sales-list > div, .empty-state) { background: var(--adm-background); border: 1px solid var(--adm-input-border); color: var(--adm-muted); border-radius: var(--adm-radius-sm); }
+.admin-root .instructor-dashboard :is(.primary-action, .btn-teal) { background: var(--adm-primary); color: var(--adm-primary-foreground); border: 1px solid transparent; border-radius: var(--adm-radius-sm); transition: transform var(--adm-duration-fast) ease, filter var(--adm-duration-fast) ease; }
+@media (hover: hover) { .admin-root .instructor-dashboard :is(.primary-action, .btn-teal):hover { filter: brightness(.95); transform: translateY(-2px); } }
+.admin-root .instructor-dashboard :is(input, select, textarea) { color: var(--adm-foreground); background: var(--adm-surface); border-color: var(--adm-input-border); }
+.admin-root .instructor-dashboard :is(.course-filters label, .ip-field, .ip-title p) { color: var(--adm-muted); }
+.admin-root .instructor-dashboard :is(.pagination button, .instructor-state button) { background: var(--adm-surface); border-color: var(--adm-border); color: var(--adm-foreground); }
+.admin-root .instructor-dashboard :is(.instructor-course-thumbnail-placeholder, .thumbnail-placeholder) { background: var(--adm-background); color: var(--adm-muted); }
+.admin-root .instructor-dashboard :is(.ip-card h2, .ip-title h1, .ip-summary-info h2) { color: var(--adm-foreground); }
+@keyframes instructor-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 640px) { .admin-root .instructor-dashboard .page-heading { align-items: flex-start; flex-direction: column; } .admin-root .instructor-dashboard .instructor-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .admin-root .instructor-dashboard .instructor-panel { padding: 16px; } }
+@media (prefers-reduced-motion: reduce) { .admin-root .instructor-dashboard :is(.instructor-page, .students-page, .ip-page) { animation: none; } .admin-root .instructor-dashboard :is(.stat-card, .course-card, .primary-action, .btn-teal) { transition: none; } .admin-root .instructor-dashboard :is(.stat-card, .course-card, .primary-action, .btn-teal):hover { transform: none; } }
