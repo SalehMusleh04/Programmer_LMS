@@ -1,4 +1,4 @@
-.admin-root :is(.athar-report-grid, .athar-review-sheet) {
+.admin-root :is(.athar-report-grid, .athar-review-sheet, .athar-dashboard, .athar-insights-sheet) {
     --athar-report-success: var(--athar-ring-success);
     --athar-report-danger: var(--athar-ring-danger);
     --athar-report-pending: var(--athar-ring-pending);

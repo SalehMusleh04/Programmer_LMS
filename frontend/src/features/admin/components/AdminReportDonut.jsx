@@ -1,9 +1,10 @@
+import useAdminTheme from "../hooks/useAdminTheme";
 import { useState } from "react";
-import { useReducedMotion } from "motion/react";
+
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
-export default function AdminReportDonut({ items, total, totalLabel = "Total", selected, onSelect }) {
-    const reduced = useReducedMotion();
+export default function AdminReportDonut({ items, total, totalLabel = "Total", selected, onSelect, rounded = false }) {
+    const { reducedMotion: reduced } = useAdminTheme();
     const [active, setActive] = useState("");
     const chartItems = items.filter((item) => item.count > 0);
     const percent = (count) => total ? Math.round(1000 * count / total) / 10 : 0;
@@ -14,7 +15,7 @@ export default function AdminReportDonut({ items, total, totalLabel = "Total", s
                 <PieChart>
                     <Pie data={chartItems.length ? chartItems : [{ key: "none", label: "No data", count: 1, color: "var(--athar-chart-track)" }]}
                         dataKey="count" nameKey="label" innerRadius="63%" outerRadius="88%"
-                        stroke={chartItems.length > 1 ? "var(--adm-surface)" : "none"} strokeWidth={2}
+                        stroke={chartItems.length > 1 ? "var(--adm-surface)" : "none"} strokeWidth={2} cornerRadius={rounded ? 5 : 0}
                         isAnimationActive={!reduced} onClick={(_, index) => chartItems[index] && toggle(chartItems[index].key)}>
                         {(chartItems.length ? chartItems : [{ key: "none", color: "var(--athar-chart-track)" }]).map(({ key, color }) =>
                             <Cell key={key} fill={color} opacity={(selected || active) && key !== (selected || active) ? .45 : 1} />)}

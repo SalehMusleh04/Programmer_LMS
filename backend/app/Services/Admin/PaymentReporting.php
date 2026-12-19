@@ -18,7 +18,7 @@ class PaymentReporting
     public function transactions(array $filters): Builder
     {
         $query = $this->period($filters)->with(['user:id,name,email,avatar', 'course:id,title,thumbnail'])
-            ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
+            ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('payments.status', $status))
             ->when($filters['course_id'] ?? null, fn ($q, $id) => $q->where('course_id', $id));
 
         if ($term = trim($filters['search'] ?? '')) {
@@ -78,8 +78,8 @@ class PaymentReporting
     private function period(array $filters): Builder
     {
         return Payment::query()
-            ->when($filters['currency'] ?? null, fn ($q, $currency) => $q->whereRaw('LOWER(currency) = ?', [strtolower($currency)]))
-            ->when($filters['from'] ?? null, fn ($q, $from) => $q->where('created_at', '>=', $from.' 00:00:00'))
-            ->when($filters['to'] ?? null, fn ($q, $to) => $q->where('created_at', '<', Carbon::parse($to, 'UTC')->addDay()->startOfDay()));
+            ->when($filters['currency'] ?? null, fn ($q, $currency) => $q->whereRaw('LOWER(payments.currency) = ?', [strtolower($currency)]))
+            ->when($filters['from'] ?? null, fn ($q, $from) => $q->where('payments.created_at', '>=', $from.' 00:00:00'))
+            ->when($filters['to'] ?? null, fn ($q, $to) => $q->where('payments.created_at', '<', Carbon::parse($to, 'UTC')->addDay()->startOfDay()));
     }
 }

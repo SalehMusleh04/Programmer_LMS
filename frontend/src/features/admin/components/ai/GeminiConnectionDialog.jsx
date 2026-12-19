@@ -33,7 +33,7 @@ export default function GeminiConnectionDialog({ onClose, connection, onChanged,
             } else {
                 await testConnection(key.trim());
                 if (!key.trim() && info?.has_key) setSaved({ ...info, status: "connected" });
-                setNotice(key.trim() ? "This key connected successfully. Save it to use it for moderation." : "The saved key connected successfully.");
+                setNotice(key.trim() ? "This key connected successfully. Save it to use it for Admin AI features." : "The saved key connected successfully.");
             }
             onChanged(action);
         } catch (problem) {
@@ -54,7 +54,7 @@ export default function GeminiConnectionDialog({ onClose, connection, onChanged,
                 onCloseAutoFocus={(event) => { const target = returnFocus?.(); if (target) { event.preventDefault(); target.focus(); } }}>
                 <div className="athar-settings-intro athar-gemini-intro"><span className="athar-gemini-icon"><KeyRound size={22} aria-hidden="true" /></span>
                     <div><Dialog.Title>Gemini Connection</Dialog.Title>
-                        <Dialog.Description>Manage the Google Gemini key used for review moderation.</Dialog.Description></div>
+                        <Dialog.Description>This key is shared by Review Moderation and Dashboard AI Insights.</Dialog.Description></div>
                 </div>
                 <div className="athar-gemini-status"><strong>Google Gemini</strong><AdminStatusBadge value={status.value} label={status.label} />
                     {info?.has_key && <span aria-label="Saved key is masked">Saved key ••••••••</span>}</div>

@@ -1,44 +1,52 @@
-import { useState } from "react";
-import { AdminThemeContext } from "./AdminThemeContext";
 import { flushSync } from "react-dom";
+import { useState } from "react";
+import { useSelector } from "react-redux";
+import { MotionConfig } from "motion/react";
+import { AdminThemeContext } from "./AdminThemeContext";
+import useMediaQuery from "../hooks/useMediaQuery";
 
-const STORAGE_KEY = "programmer-lms-admin-theme";
+const defaults = { appearance: "light", density: "comfortable", collapsed: false, reducedMotion: false };
 
-function getInitialTheme() {
+function readPreferences(key) {
     try {
-        const savedTheme = localStorage.getItem(STORAGE_KEY);
-
-        if (savedTheme === "light" || savedTheme === "dark") {
-            return savedTheme;
-        }
+        const saved = JSON.parse(localStorage.getItem(key) ?? "{}") ?? {};
+        return {
+            appearance: ["light", "dark", "system"].includes(saved.appearance) ? saved.appearance : defaults.appearance,
+            density: saved.density === "compact" ? "compact" : defaults.density,
+            collapsed: saved.collapsed === true,
+            reducedMotion: saved.reducedMotion === true,
+        };
     } catch {
-        // Storage may be unavailable.
+        return defaults;
     }
-
-    return "light";
 }
 
-export function AdminThemeProvider({ children }) {
-    const [theme, setTheme] = useState(getInitialTheme);
+function AccountWorkspace({ children, storageKey }) {
+    const [preferences, setPreferences] = useState(() => readPreferences(storageKey));
+    const systemDark = useMediaQuery("(prefers-color-scheme: dark)");
+    const systemReduced = useMediaQuery("(prefers-reduced-motion: reduce)");
+    const theme = preferences.appearance === "system" ? (systemDark ? "dark" : "light") : preferences.appearance;
+    const reducedMotion = systemReduced || preferences.reducedMotion;
+
+    function updatePreference(name, value) {
+        const next = { ...preferences, [name]: value };
+        setPreferences(next);
+        if (storageKey) {
+            try { localStorage.setItem(storageKey, JSON.stringify(next)); }
+            catch { /* Preferences remain available for the current session. */ }
+        }
+    }
 
     function toggleTheme(event) {
         const nextTheme = theme === "light" ? "dark" : "light";
 
-        function updateTheme() {
-            setTheme(nextTheme);
-
-            try {
-                localStorage.setItem(STORAGE_KEY, nextTheme);
-            } catch {
-                // Theme remains usable without persistent storage.
-            }
-        }
+        const updateTheme = () => updatePreference("appearance", nextTheme);
 
         const root = event?.currentTarget?.closest(".admin-root");
 
         const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-        if (!root || !document.startViewTransition || prefersReducedMotion) {
+        if (!root || !document.startViewTransition || reducedMotion || prefersReducedMotion) {
             updateTheme();
             return;
         }
@@ -80,14 +88,18 @@ export function AdminThemeProvider({ children }) {
             });
     }
 
-    return (
-        <AdminThemeContext.Provider value={{ theme, toggleTheme }}>
-            <div
-                className="admin-root"
-                data-admin-theme={theme}
-            >
+    return <AdminThemeContext.Provider value={{ theme, toggleTheme, preferences, updatePreference, reducedMotion }}>
+        <MotionConfig reducedMotion={reducedMotion ? "always" : "never"}>
+            <div className="admin-root" data-admin-theme={theme} data-table-density={preferences.density}
+                data-reduced-motion={reducedMotion || undefined}>
                 {children}
             </div>
-        </AdminThemeContext.Provider>
-    );
+        </MotionConfig>
+    </AdminThemeContext.Provider>;
+}
+
+export function AdminThemeProvider({ children }) {
+    const id = useSelector((state) => state.auth.user?.role === "admin" ? state.auth.user.id : null);
+    const key = id == null ? null : "athar-admin-workspace:" + id;
+    return <AccountWorkspace key={key ?? "guest"} storageKey={key}>{children}</AccountWorkspace>;
 }

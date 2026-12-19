@@ -110,7 +110,7 @@ export default function CatalogDetailsSheet({ scope, id, details, onClose, retry
                     {category ? <>
                         <Button className="athar-sheet-action" disabled={busy} onClick={() => onAction("rename", item)}>Rename Category</Button>
                         {item.courses_count === 0 && <Button variant="destructive" disabled={busy} onClick={() => onAction("delete", item)}>Delete Category</Button>}
-                    </> : item.unpublish_blocked ? <span>Unpublishing is unavailable while the course has enrollments or active payments.</span>
+                    </> : item.unpublish_blocked ? <span>{item.unpublish_block_reason}</span>
                         : <Button className="athar-sheet-action" variant="destructive" disabled={busy} onClick={() => onAction("unpublish", item)}>Unpublish Course</Button>}
                 </footer>}
                 {children}

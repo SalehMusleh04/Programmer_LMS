@@ -2,18 +2,28 @@
 
 namespace App\Services\Admin;
 
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use Monolog\Formatter\JsonFormatter;
 
 class AdminAiUsage
 {
+    public static function logPath(string $filename): string
+    {
+        $storage = app()->storagePath();
+        $directory = app()->environment('testing') && realpath($storage) === realpath(base_path('storage'))
+            ? 'logs/testing'
+            : 'logs';
+
+        return storage_path($directory.'/'.$filename);
+    }
     public function record(array $fields): void
     {
         $channel = Log::build([
             'name' => 'admin-ai-usage',
             'driver' => 'daily',
-            'path' => storage_path('logs/admin-ai-usage.log'),
+            'path' => self::logPath('admin-ai-usage.log'),
             'locking' => true,
             'permission' => 0600,
             'days' => 90,
@@ -22,6 +32,27 @@ class AdminAiUsage
         $channel->info('attempt', $fields);
     }
 
+    public function httpMetrics(?Response $response): array
+    {
+        $status = $response?->status();
+        $input = $response?->json('usageMetadata.promptTokenCount');
+        $output = $response?->json('usageMetadata.candidatesTokenCount');
+
+        return [
+            'http_status' => $status,
+            'http_outcome' => $status === null ? 'connection_failed' : intdiv($status, 100).'xx',
+            'error_category' => match (true) {
+                $status === null => 'transport_error',
+                $status === 429 => 'quota_limited',
+                $status === 401 || $status === 403 => 'connection_rejected',
+                $status >= 400 => 'provider_error',
+                $status >= 300 => 'unexpected_redirect',
+                default => null,
+            },
+            'input_tokens' => is_int($input) && $input >= 0 ? $input : null,
+            'output_tokens' => is_int($output) && $output >= 0 ? $output : null,
+        ];
+    }
     public function statistics(int $days): array
     {
         $first = now('UTC')->startOfDay()->subDays($days - 1);
@@ -29,7 +60,7 @@ class AdminAiUsage
         $incomplete = false;
         // The final record may fall on the UTC day after its start.
         for ($day = $first->copy(); $day->lte(now('UTC')); $day->addDay()) {
-            $path = storage_path('logs/admin-ai-usage-'.$day->format('Y-m-d').'.log');
+            $path = self::logPath('admin-ai-usage-'.$day->format('Y-m-d').'.log');
             if (!is_file($path)) {
                 continue;
             }
@@ -89,7 +120,7 @@ class AdminAiUsage
     public function prune(): void
     {
         $oldest = now('UTC')->subDays(89)->format('Y-m-d');
-        foreach (glob(storage_path('logs/admin-ai-usage-????-??-??.log')) ?: [] as $file) {
+        foreach (glob(self::logPath('admin-ai-usage-????-??-??.log')) ?: [] as $file) {
             if (preg_match('/^admin-ai-usage-(\d{4}-\d{2}-\d{2})\.log$/D', basename($file), $match) && $match[1] < $oldest) {
                 @unlink($file);
             }

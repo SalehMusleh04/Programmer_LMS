@@ -1,0 +1,64 @@
+.admin-root .athar-dashboard .athar-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.admin-root .athar-dashboard-scope { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.admin-root .athar-dashboard-total { color: var(--adm-muted); white-space: nowrap; }
+.admin-root .athar-dashboard-total strong { font-size: 1.25rem; }
+.admin-root .athar-dashboard-content,
+.admin-root .athar-dashboard-row { display: grid; gap: 1rem; min-width: 0; }
+.admin-root .athar-dashboard-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.admin-root .athar-dashboard-row-wide { grid-template-columns: minmax(0, 65fr) minmax(0, 35fr); }
+.admin-root .athar-dashboard-row-revenue { grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); }
+.admin-root .athar-dashboard-row > section { min-width: 0; }
+.admin-root .athar-dashboard-list,
+.admin-root .athar-dashboard-ranking { display: grid; gap: .75rem; list-style: none; padding: 0; margin: 0; }
+.admin-root .athar-dashboard-list li,
+.admin-root .athar-dashboard-list li > a { display: flex; align-items: center; gap: .75rem; }
+.admin-root .athar-dashboard-list li > a { width: 100%; }
+.admin-root .athar-dashboard-list li > a strong { margin-inline-start: auto; }
+.admin-root .athar-dashboard-list time { display: block; font-size: .8rem; }
+.admin-root .athar-dashboard-ranking li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .35rem .75rem; }
+.admin-root .athar-dashboard-ranking progress { grid-column: 1 / -1; width: 100%; accent-color: var(--athar-report-success); }
+.admin-root .athar-dashboard-chart-values { margin-block-start: .5rem; }
+.admin-root .athar-dashboard-chart-values th,
+.admin-root .athar-dashboard-chart-values td { padding: .35rem .65rem; text-align: start; }
+@media (max-width: 1080px) {
+    .admin-root .athar-dashboard .athar-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+    .admin-root .athar-dashboard-row { grid-template-columns: minmax(0, 1fr); }
+    .admin-root .athar-dashboard-action { grid-row: 1; }
+}
+@media (max-width: 420px) {
+    .admin-root .athar-dashboard .athar-kpi-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.admin-root .athar-report-tabs { overflow-x: auto; flex-wrap: nowrap; margin-block-end: 1rem; }
+.admin-root .athar-dashboard-insights h2 { display: flex; align-items: center; gap: .5rem; }
+.admin-root .athar-insights-sheet { width: min(760px, 100%); }
+.admin-root .athar-insights-summary { background: var(--adm-ink); color: white; border-radius: var(--adm-radius-lg); padding: var(--adm-space-4); }
+.admin-root .athar-insights-summary svg { color: var(--athar-report-success); }
+.admin-root .athar-settings-stack textarea { display: block; width: 100%; margin-top: .35rem; }
+@media (max-width: 760px) {
+    .admin-root .athar-dashboard-row-revenue { grid-template-columns: minmax(0, 1fr); }
+}
+.admin-root .athar-dashboard-ranking progress,
+.admin-root .athar-insight-signal progress { width: 100%; height: .55rem; border-radius: var(--adm-radius-full); overflow: hidden; }
+.admin-root :is(.athar-dashboard-ranking, .athar-insight-signal) progress::-webkit-progress-bar { background: var(--athar-chart-track); }
+.admin-root :is(.athar-dashboard-ranking, .athar-insight-signal) progress::-webkit-progress-value { background: var(--athar-report-success); border-radius: var(--adm-radius-full); }
+.admin-root :is(.athar-dashboard-ranking, .athar-insight-signal) progress::-moz-progress-bar { background: var(--athar-report-success); border-radius: var(--adm-radius-full); }
+.admin-root .athar-insight-signal h2 { display: flex; align-items: center; gap: .5rem; }
+.admin-root .athar-insight-signal > strong { display: block; font-size: var(--adm-text-section); }
+.admin-root .athar-insight-risk { border-inline-start: 3px solid var(--athar-report-danger); }
+.admin-root .athar-insight-learning { border-inline-start: 3px solid var(--athar-report-pending); }
+.admin-root .athar-insight-sparkline { height: 56px; margin-block: .35rem; }
+.admin-root .athar-dashboard :is(.athar-report-chart, .athar-report-donut),
+.admin-root .athar-insight-sparkline { min-width: 0; overflow: clip; }
+.admin-root .athar-page-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--adm-space-3); }
+.admin-root .athar-dashboard-tooltip { padding: var(--adm-space-3); background: var(--adm-surface); color: var(--adm-foreground); border: 1px solid var(--athar-line); border-radius: var(--adm-radius-md); }
+.admin-root .athar-dashboard-tooltip dl { margin: .25rem 0 0; }
+.admin-root .athar-dashboard-tooltip dl div { display: flex; justify-content: space-between; gap: .75rem; }
+.admin-root .athar-dashboard-tooltip dt span { display: inline-block; width: .5rem; height: .5rem; margin-inline-end: .35rem; border-radius: 50%; }
+.admin-root .athar-dashboard-tooltip dd { margin: 0; font-weight: 650; }
+.admin-root .athar-dashboard-date { display: inline-flex; align-items: center; gap: var(--adm-space-2); }
+.admin-root .athar-dashboard-date > span { color: var(--adm-muted); font-size: .8rem; }
+.admin-root .athar-dashboard-task-count { text-align: center; min-width: 2rem; border-radius: var(--adm-radius-full); padding: .2rem .4rem; }
+.admin-root .athar-dashboard-task-count[data-priority="pending"] { color: var(--athar-report-pending); background: color-mix(in srgb, var(--athar-report-pending) 11%, transparent); }
+.admin-root .athar-dashboard-task-count[data-priority="attention"] { color: var(--athar-report-danger); background: color-mix(in srgb, var(--athar-report-danger) 11%, transparent); }

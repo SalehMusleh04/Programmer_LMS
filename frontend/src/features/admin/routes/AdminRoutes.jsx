@@ -20,6 +20,9 @@ import AdminLayout from "../layouts/AdminLayout";
 import AdminCourseSubmissions from "../pages/AdminCourseSubmissions";
 import { Spinner } from "../components/ui/Spinner";
 
+const AdminProfile = lazy(() => import('../pages/AdminProfile'));
+const AdminReports = lazy(() => import('../pages/AdminReports'));
+const AdminDashboard = lazy(() => import('../pages/AdminDashboard'));
 const AdminInstructorApplications = lazy(() => import("../pages/AdminInstructorApplications"));
 const AdminUsers = lazy(() => import("../pages/AdminUsers"));
 const AdminCatalog = lazy(() => import("../pages/AdminCatalog"));
@@ -45,18 +48,9 @@ export default function AdminRoutes() {
                         <Route path="students/:id?" element={<Suspense fallback={<Spinner />}><AdminUsers key="students" scope="students" /></Suspense>} />
                         <Route path="categories/:id?" element={<Suspense fallback={<Spinner />}><AdminCatalog key="categories" scope="categories" /></Suspense>} />
                         <Route path="courses/:id?" element={<Suspense fallback={<Spinner />}><AdminCatalog key="courses" scope="courses" /></Suspense>} />
-                        <Route
-                            index
-                            element={
-                                <div>
-                                    <div className="adm:flex adm:items-center adm:justify-between">
-                                        <h1 className="adm:text-[28px] adm:font-bold">
-                                            Admin Dashboard
-                                        </h1>
-                                    </div>
-                                </div>
-                            }
-                        />
+                        <Route path="profile" element={<Suspense fallback={<Spinner />}><AdminProfile /></Suspense>} />
+                        <Route path="reports" element={<Suspense fallback={<Spinner />}><AdminReports /></Suspense>} />
+                        <Route index element={<Suspense fallback={<Spinner />}><AdminDashboard /></Suspense>} />
                         <Route path="course-submissions" element={<AdminCourseSubmissions />} />
                         <Route path="course-submissions/:submissionId" element={<AdminCourseSubmissions />} />
                     </Route>

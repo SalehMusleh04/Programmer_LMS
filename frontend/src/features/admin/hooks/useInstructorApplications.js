@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { toast } from "sonner";
 import useAdminRequest from "./useAdminRequest";
@@ -11,7 +12,8 @@ import { dateRangeError, errorMessage } from "../utils/userManagement";
 
 export default function useInstructorApplications() {
     const admin = useSelector((state) => state.auth.user);
-    const [filters, setFilters] = useState(APPLICATION_FILTERS);
+    const [params] = useSearchParams();
+    const [filters, setFilters] = useState(() => ({ ...APPLICATION_FILTERS, status: params.get('status') === 'pending' ? 'pending' : APPLICATION_FILTERS.status }));
     const [debouncedSearch, setDebouncedSearch] = useState("");
     const [id, setId] = useState(null);
     const [historyPage, setHistoryPage] = useState(1);
