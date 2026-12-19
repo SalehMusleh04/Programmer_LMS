@@ -8,6 +8,8 @@ use App\Http\Controllers\Api\Instructor\CurriculumBuilderController;
 use App\Http\Controllers\Api\Instructor\CodingProjectsController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Instructor\ResourcesFilesController;
+use App\Http\Controllers\Api\Instructor\CourseSubmissionController;
+use App\Http\Controllers\Api\Instructor\EarningsController;
 
 Route::middleware(['auth:sanctum','role:instructor'])->prefix('instructor/courses/{course}/resources')->controller(ResourcesFilesController::class)->group(function () {
     Route::get('/', 'index');
@@ -27,6 +29,7 @@ Route::middleware(['auth:sanctum', 'role:instructor'])
     ->prefix('instructor')
     ->group(function () {
         Route::get('/dashboard', OverviewController::class);
+        Route::get('/earnings', EarningsController::class);
         Route::get('/courses', [MyCoursesController::class, 'index']);
         Route::post('/courses', [CourseDetailsPricingController::class, 'store']);
         Route::get('/courses/{course}', [CourseDetailsPricingController::class, 'show']);
@@ -34,6 +37,10 @@ Route::middleware(['auth:sanctum', 'role:instructor'])
         Route::delete('/courses/{course}', [CourseDetailsPricingController::class, 'destroy']);
         Route::post('/courses/{course}/archive', [CourseDetailsPricingController::class, 'archive']);
         Route::post('/courses/{course}/thumbnail', [CourseDetailsPricingController::class, 'uploadThumbnail']);
+        Route::get('/courses/{course}/submission-readiness', [CourseSubmissionController::class, 'readiness']);
+        Route::get('/courses/{course}/submissions', [CourseSubmissionController::class, 'history']);
+        Route::post('/courses/{course}/revisions', [CourseSubmissionController::class, 'beginRevision']);
+        Route::post('/courses/{course}/submit', [CourseSubmissionController::class, 'submit']);
 
         Route::get('/courses/{course}/quiz-sources', [AIQuizController::class, 'sources'])->whereNumber('course');
         Route::get('/quizzes', [AIQuizController::class, 'index']);

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
@@ -66,7 +67,11 @@ class User extends Authenticatable
 
     public function courses(): HasMany // courses this user teaches
     {
-        return $this->hasMany(Course::class, 'instructor_id');
+        $courses = $this->hasMany(Course::class, 'instructor_id');
+
+        return Schema::hasColumn('courses', 'canonical_course_id')
+            ? $courses->whereNull('canonical_course_id')
+            : $courses;
     }
 
     public function enrollments(): HasMany

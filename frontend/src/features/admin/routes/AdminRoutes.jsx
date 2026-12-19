@@ -10,11 +10,13 @@ import "@fontsource/plus-jakarta-sans/latin-700.css";
 
 import "../styles/tailwind.css";
 import "../styles/admin.css";
+import "../styles/admin-course-submissions.css";
 
 import { AdminThemeProvider } from "../context/AdminThemeProvider";
 import AdminProtectedRoute from "./AdminProtectedRoute";
 import AdminLogin from "../pages/AdminLogin";
 import AdminLayout from "../layouts/AdminLayout";
+import AdminCourseSubmissions from "../pages/AdminCourseSubmissions";
 
 export default function AdminRoutes() {
     return (
@@ -39,6 +41,8 @@ export default function AdminRoutes() {
                                 </div>
                             }
                         />
+                        <Route path="course-submissions" element={<AdminCourseSubmissions />} />
+                        <Route path="course-submissions/:submissionId" element={<AdminCourseSubmissions />} />
                     </Route>
                 </Route>
             </Routes>

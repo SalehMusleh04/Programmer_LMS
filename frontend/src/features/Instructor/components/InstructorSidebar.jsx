@@ -21,7 +21,7 @@ export default function InstructorSidebar() {
       <NavLink to="/instructor/quizzes"><Icon name="quiz" /> AI Quizzes</NavLink>
       <button type="button" disabled><span>♙</span> Students <em>Soon</em></button>
       <button type="button" disabled><span>★</span> Reviews <em>Soon</em></button>
-      <button type="button" disabled><span>◔</span> Earnings <em>Soon</em></button>
+      <NavLink to="/instructor/earnings"><span>◔</span> Earnings</NavLink>
       <button type="button" onClick={signOut}><Icon name="logout" /> Log out</button>
     </nav>
     <div className="sidebar-footer"><span>⚙</span> Settings</div>

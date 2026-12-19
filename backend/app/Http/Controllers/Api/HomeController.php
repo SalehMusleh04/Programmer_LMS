@@ -72,6 +72,14 @@ class HomeController extends Controller
     {
         if (! $path) return null;
         if (str_starts_with($path, 'http')) return $path;
+        $segments = array_map('rawurlencode', explode('/', ltrim($path, '/')));
+        $encodedPath = implode('/', $segments);
+        $request = request();
+
+        if ($request->getHost() && config('filesystems.disks.public.driver') === 'local') {
+            return $request->getSchemeAndHttpHost().'/storage/'.$encodedPath;
+        }
+
         return Storage::disk('public')->url($path);
     }
 }

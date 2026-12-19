@@ -5,36 +5,74 @@ namespace App\Http\Controllers\Api\Instructor;
 use App\Http\Requests\Instructor\ResourcesFilesRequest;
 use App\Models\Course;
 use App\Models\CourseResource;
+use App\Models\Enrollment;
+use App\Services\Instructor\CourseRevisionService;
+use App\Services\Instructor\CourseSubmissionGuard;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ResourcesFilesController
 {
-    private function access(Course $course): void
+    private function access(Course $course): Course
     {
         $user = request()->user();
-        $allowed = $user->isInstructor()
-            ? $course->instructor_id === $user->id
-            : $user->isStudent() && in_array($course->status, ['published','archived'], true)
-                && $course->enrollments()->where('user_id', $user->id)->exists();
-        abort_unless($allowed && $user->status === 'active', 404);
+        abort_unless($user && $user->status === 'active', 404);
+        $revisions = app(CourseRevisionService::class);
+        $canonical = $revisions->canonical($course);
+
+        if ($user->isInstructor()) {
+            abort_unless($canonical->instructor_id === $user->id, 404);
+            return $canonical;
+        }
+
+        abort_unless($user->isStudent() && ! $course->canonical_course_id, 404);
+        abort_unless(in_array($canonical->status, ['published', 'archived'], true), 404);
+        Enrollment::query()->where('user_id', $user->id)->where('course_id', $canonical->id)->firstOrFail();
+
+        return $canonical;
+    }
+
+    private function studentWorkspace(Course $canonical): Course
+    {
+        $enrollment = Enrollment::query()->where('course_id', $canonical->id)
+            ->where('user_id', request()->user()->id)->with('courseVersion.versionCourse')->firstOrFail();
+
+        return $enrollment->courseVersion?->versionCourse
+            ?? $canonical->activeVersion?->versionCourse
+            ?? $canonical;
+    }
+
+    private function workspace(Course $canonical): Course
+    {
+        if (request()->user()->isStudent()) {
+            return $this->studentWorkspace($canonical);
+        }
+
+        return app(CourseRevisionService::class)->readWorkspace($canonical);
     }
 
     public function index(Course $course)
     {
-        $this->access($course);
+        $canonical = $this->access($course);
+        $workspace = $this->workspace($canonical);
+        $courseData = request()->user()->isInstructor()
+            ? app(CourseRevisionService::class)->present($canonical, $workspace)
+            : $workspace->only('id', 'title', 'status');
+
         return [
-            'course' => $course->only('id','title','status'),
-            'sections' => $course->sections()->with('lessons:id,title,section_id')->get(['id','title']),
-            'resources' => CourseResource::where('course_id', $course->id)->latest('id')->get(),
+            'course' => $courseData,
+            'sections' => $workspace->sections()->with('lessons:id,title,section_id')->get(['id', 'title']),
+            'resources' => CourseResource::query()->where('course_id', $workspace->id)->latest('id')->get(),
         ];
     }
 
     public function show(Course $course, CourseResource $resource)
     {
-        $this->access($course);
-        abort_unless($resource->course_id === $course->id, 404);
+        $canonical = $this->access($course);
+        $workspace = $this->workspace($canonical);
+        abort_unless($resource->course_id === $workspace->id, 404);
+
         return $resource;
     }
 
@@ -42,17 +80,19 @@ class ResourcesFilesController
     {
         $this->show($course, $resource);
         abort_unless($resource->storage_key && Storage::disk('course_materials')->exists($resource->storage_key), 404);
+
         return Storage::disk('course_materials')->download($resource->storage_key, $resource->filename, [
-            'Content-Type' => 'application/octet-stream', 'X-Content-Type-Options' => 'nosniff',
+            'Content-Type' => 'application/octet-stream',
+            'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-store',
         ]);
     }
 
-    private function editable(Course $course): void
+    private function editable(Course $workspace): void
     {
-        $this->access($course);
         abort_unless(request()->user()->isInstructor(), 403);
-        abort_unless($course->status === 'draft' && !$course->enrollments()->exists() && !$course->payments()->exists(), 409, 'Only drafts without purchase or enrollment history can change materials.');
+        app(CourseSubmissionGuard::class)->assertEditable($workspace);
+        abort_unless(! $workspace->enrollments()->exists() && ! $workspace->payments()->exists(), 409, 'Only an isolated draft revision can change course materials.');
     }
 
     public function save(ResourcesFilesRequest $request, Course $course, ?CourseResource $resource = null)
@@ -61,28 +101,45 @@ class ResourcesFilesController
         $new = $old = null;
         try {
             $saved = DB::transaction(function () use ($request, $course, $resource, $disk, &$new, &$old) {
-                $this->editable(Course::lockForUpdate()->findOrFail($course->id));
-                $row = $resource ? CourseResource::where('course_id', $course->id)->lockForUpdate()->findOrFail($resource->id) : new CourseResource;
-                $row->course_id = $course->id;
-                $row->fill($request->safe()->except(['file','kind']));
-                if ($row->lesson_id) {
-                    abort_unless($course->lessons()->whereKey($row->lesson_id)->where('lessons.section_id', $row->section_id)->exists(), 422, 'Choose a lesson in the selected section.');
+                $revisions = app(CourseRevisionService::class);
+                $canonical = $revisions->canonical($course);
+                $lockedCanonical = Course::query()->lockForUpdate()->findOrFail($canonical->id);
+                abort_unless($lockedCanonical->instructor_id === $request->user()->id, 404);
+                $workspace = $revisions->editableWorkspace($lockedCanonical, $request->user());
+                $workspace = Course::query()->lockForUpdate()->findOrFail($workspace->id);
+                $this->editable($workspace);
+
+                $row = $resource
+                    ? CourseResource::query()->where('course_id', $workspace->id)->lockForUpdate()->findOrFail($resource->id)
+                    : new CourseResource;
+                $row->course_id = $workspace->id;
+                $row->fill($request->safe()->except(['file', 'kind']));
+                if ($row->section_id) {
+                    abort_unless($workspace->sections()->whereKey($row->section_id)->exists(), 422, 'Choose a section in this course revision.');
                 }
+                if ($row->lesson_id) {
+                    abort_unless($row->section_id && $workspace->lessons()->whereKey($row->lesson_id)->where('lessons.section_id', $row->section_id)->exists(), 422, 'Choose a lesson in the selected section.');
+                }
+
                 if ($upload = $request->file('file')) {
                     $new = (string) Str::uuid();
-                    $disk->putFileAs('', $upload, $new);
+                    if (! $disk->putFileAs('', $upload, $new)) {
+                        throw new \RuntimeException('The resource file could not be stored.');
+                    }
                     $old = $row->storage_key;
                     $row->storage_key = $new;
                     $row->filename = $upload->getClientOriginalName();
                     $row->bytes = $upload->getSize();
                 }
                 $row->save();
+
                 return $row;
             });
         } catch (\Throwable $error) {
             if ($new) $disk->delete($new);
             throw $error;
         }
+
         if ($old) $disk->delete($old);
         return response()->json($saved, $resource ? 200 : 201);
     }
@@ -90,12 +147,21 @@ class ResourcesFilesController
     public function destroy(Course $course, CourseResource $resource)
     {
         $key = DB::transaction(function () use ($course, $resource) {
-            $this->editable(Course::lockForUpdate()->findOrFail($course->id));
-            $row = CourseResource::where('course_id', $course->id)->lockForUpdate()->findOrFail($resource->id);
+            $revisions = app(CourseRevisionService::class);
+            $canonical = $revisions->canonical($course);
+            $lockedCanonical = Course::query()->lockForUpdate()->findOrFail($canonical->id);
+            abort_unless($lockedCanonical->instructor_id === request()->user()->id, 404);
+            $workspace = $revisions->editableWorkspace($lockedCanonical, request()->user());
+            $workspace = Course::query()->lockForUpdate()->findOrFail($workspace->id);
+            $this->editable($workspace);
+            $row = CourseResource::query()->where('course_id', $workspace->id)->lockForUpdate()->findOrFail($resource->id);
+            $key = $row->storage_key;
             $row->delete();
-            return $row->storage_key;
+
+            return $key;
         });
         if ($key) Storage::disk('course_materials')->delete($key);
+
         return response()->noContent();
     }
 }

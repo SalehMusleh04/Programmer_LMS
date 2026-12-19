@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Api\HomeController;
 use App\Http\Resources\PublicCourseResource;
 use App\Models\Course;
 use App\Models\Enrollment;
@@ -26,21 +27,32 @@ class StudentLearningController extends Controller
 
         return Enrollment::where('user_id', $request->user()->id)
             ->where('course_id', $course->id)
+            ->with('courseVersion.versionCourse')
             ->firstOrFail();
+    }
+
+    private function versionCourse(Course $course, ?Enrollment $enrollment = null): Course
+    {
+        return $enrollment?->courseVersion?->versionCourse
+            ?? $course->activeVersion?->versionCourse
+            ?? $course;
     }
 
     public function details(Course $course)
     {
         abort_unless($course->status === 'published', 404);
 
-        $course->load([
+        $versionCourse = $this->versionCourse($course);
+        $versionCourse->load([
             'instructor:id,name,avatar',
             'category:id,name',
             'sections:id,course_id,title,order',
             'sections.lessons:id,section_id,title,type,duration,order',
         ]);
+        $versionCourse->setAttribute('id', $course->id);
+        $versionCourse->setAttribute('status', $course->status);
 
-        return response()->json((new PublicCourseResource($course))->resolve());
+        return response()->json((new PublicCourseResource($versionCourse))->resolve());
     }
 
     public function index(Request $request)
@@ -49,9 +61,20 @@ class StudentLearningController extends Controller
             ->with([
                 'course.instructor:id,name',
                 'course.category:id,name',
+                'courseVersion.versionCourse.instructor:id,name',
+                'courseVersion.versionCourse.category:id,name',
             ])
             ->latest()
-            ->get();
+            ->get()
+            ->each(function (Enrollment $enrollment): void {
+                if ($enrollment->courseVersion?->versionCourse) {
+                    $versionCourse = $enrollment->courseVersion->versionCourse;
+                    $versionCourse->setAttribute('id', $enrollment->course_id);
+                    $versionCourse->setAttribute('thumbnail', HomeController::fileUrl($versionCourse->thumbnail));
+                    $enrollment->setRelation('course', $versionCourse);
+                    $enrollment->unsetRelation('courseVersion');
+                }
+            });
     }
 
     public function analytics(Request $request)
@@ -102,14 +125,15 @@ class StudentLearningController extends Controller
     public function player(Request $request, Course $course)
     {
         $enrollment = $this->enrollment($request, $course);
-        $course->load(['sections.lessons']);
+        $versionCourse = $this->versionCourse($course, $enrollment);
+        $versionCourse->load(['sections.lessons', 'category:id,name', 'instructor:id,name,avatar']);
 
         $completed = LessonProgress::where('user_id', $request->user()->id)
             ->where('is_completed', true)
-            ->whereIn('lesson_id', $course->lessons()->pluck('lessons.id'))
+            ->whereIn('lesson_id', $versionCourse->lessons()->pluck('lessons.id'))
             ->pluck('lesson_id');
 
-        $quizzes = $this->quizzes($course);
+        $quizzes = $this->quizzes($versionCourse);
 
         $passed = QuizAttempt::where('user_id', $request->user()->id)
             ->where('passed', true)
@@ -128,8 +152,13 @@ class StudentLearningController extends Controller
                 ->filter(fn ($quiz) => $passed->contains($quiz->id))
                 ->count() >= 3;
 
+        $courseData = $versionCourse->toArray();
+        $courseData['id'] = $course->id;
+        $courseData['status'] = $course->status;
+        unset($courseData['canonical_course_id'], $courseData['active_version_id']);
+
         return response()->json([
-            'course' => $course,
+            'course' => $courseData,
             'progress_percent' => $enrollment->progress_percent,
             'completed_lessons' => $completed,
             'quizzes' => $quizzes
@@ -148,11 +177,12 @@ class StudentLearningController extends Controller
     public function complete(Request $request, Course $course, Lesson $lesson)
     {
         $enrollment = $this->enrollment($request, $course);
-        abort_unless($lesson->section->course_id === $course->id, 404);
+        $versionCourse = $this->versionCourse($course, $enrollment);
+        abort_unless($lesson->section->course_id === $versionCourse->id, 404);
 
         return DB::transaction(function () use (
             $request,
-            $course,
+            $versionCourse,
             $lesson,
             $enrollment,
         ) {
@@ -167,7 +197,7 @@ class StudentLearningController extends Controller
                 ],
             );
 
-            $ids = $course->lessons()->pluck('lessons.id');
+            $ids = $versionCourse->lessons()->pluck('lessons.id');
 
             $count = LessonProgress::where('user_id', $request->user()->id)
                 ->where('is_completed', true)
@@ -196,10 +226,11 @@ class StudentLearningController extends Controller
         Request $request,
         Course $course,
         Quiz $quiz,
-    ): void {
-        $this->enrollment($request, $course);
+    ): Course {
+        $enrollment = $this->enrollment($request, $course);
+        $versionCourse = $this->versionCourse($course, $enrollment);
 
-        $quizzes = $this->quizzes($course);
+        $quizzes = $this->quizzes($versionCourse);
         abort_unless($quizzes->contains('id', $quiz->id), 404);
 
         if ($quiz->quizzable_type === (new Course)->getMorphClass()) {
@@ -223,11 +254,13 @@ class StudentLearningController extends Controller
                 'Pass three quizzes to unlock the final exam.',
             );
         }
+
+        return $versionCourse;
     }
 
     public function quiz(Request $request, Course $course, Quiz $quiz)
     {
-        $this->allowedQuiz($request, $course, $quiz);
+        $versionCourse = $this->allowedQuiz($request, $course, $quiz);
         $quiz->load(['questions.options']);
 
         return [

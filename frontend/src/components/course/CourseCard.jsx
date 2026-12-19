@@ -3,16 +3,13 @@ import { Link } from "react-router-dom";
 import StarRating from "./StarRating";
 import "../../style/course-card.css";
 import BuyButton from "../course/BuyButton";
+import CourseThumbnail from "./CourseThumbnail";
 
 export default function CourseCard({ course }) {
   return (
     <article className="course-card">
       <Link to={`/courses/${course.id}`} className="course-thumb">
-        {course.thumbnail ? (
-          <img src={course.thumbnail} alt={course.title} loading="lazy" />
-        ) : (
-          <div className="course-thumb-placeholder">{course.title?.[0]}</div>
-        )}
+        <CourseThumbnail src={course.thumbnail} title={course.title} placeholderClassName="course-thumb-placeholder" />
         <span className="course-level">{course.level}</span>
       </Link>
 

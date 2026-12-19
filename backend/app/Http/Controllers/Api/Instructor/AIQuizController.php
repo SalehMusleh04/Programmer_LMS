@@ -5,17 +5,24 @@ namespace App\Http\Controllers\Api\Instructor;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Instructor\AIQuizRequest;
 use App\Services\Instructor\AIQuizService;
+use App\Services\Instructor\CourseRevisionService;
 use Illuminate\Http\Request;
 
 class AIQuizController extends Controller
 {
     public function __construct(private readonly AIQuizService $quizzes) {}
 
-    public function sources(Request $request, int $course)
+    public function sources(Request $request, int $course, CourseRevisionService $revisions)
     {
-        return $request->user()->courses()
-            ->with(['sections:id,course_id,title,order', 'sections.lessons:id,section_id,title,type,order'])
-            ->findOrFail($course, ['id', 'title', 'status']);
+        $canonical = $request->user()->courses()->findOrFail($course);
+        $workspace = $revisions->readWorkspace($canonical);
+        $data = $workspace->load(['sections:id,course_id,title,order', 'sections.lessons:id,section_id,title,type,order'])
+            ->only('id', 'canonical_course_id', 'title', 'status', 'sections');
+        $data['course_id'] = $canonical->id;
+        $data['quiz_source_id'] = $workspace->id;
+        $data['can_edit'] = $revisions->present($canonical, $workspace)['can_edit'];
+
+        return response()->json($data);
     }
 
     public function index(Request $request)
