@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Course;
 use App\Models\User;
-use Illuminate\Support\Facades\Storage;
+use App\Services\ImageService;
 
 class HomeController extends Controller
 {
@@ -70,16 +70,6 @@ class HomeController extends Controller
     // thumbnails/avatars are saved in storage/app/public -> turn the path into a full URL
     public static function fileUrl(?string $path): ?string
     {
-        if (! $path) return null;
-        if (str_starts_with($path, 'http')) return $path;
-        $segments = array_map('rawurlencode', explode('/', ltrim($path, '/')));
-        $encodedPath = implode('/', $segments);
-        $request = request();
-
-        if ($request->getHost() && config('filesystems.disks.public.driver') === 'local') {
-            return $request->getSchemeAndHttpHost().'/storage/'.$encodedPath;
-        }
-
-        return Storage::disk('public')->url($path);
+        return ImageService::urlForPath($path);
     }
 }

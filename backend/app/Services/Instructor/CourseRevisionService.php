@@ -5,6 +5,7 @@ namespace App\Services\Instructor;
 use App\Models\Course;
 use App\Models\CourseVersion;
 use App\Models\User;
+use App\Services\ImageService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -121,6 +122,7 @@ class CourseRevisionService
                 $workspace->active_version_id = null;
                 $workspace->status = 'draft';
                 $workspace->save();
+                app(ImageService::class)->copyForOwner($source, $workspace);
 
                 $sectionMap = [];
                 $lessonMap = [];

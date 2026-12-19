@@ -116,4 +116,68 @@ class CourseRevisionWorkflowTest extends TestCase
         $this->putJson("/api/instructor/courses/{$course->id}", ['title' => 'Revision mutation'])->assertOk();
         $this->assertSame('Protected published course', $course->fresh()->title);
     }
+
+    public function test_rejected_revision_keeps_the_active_course_and_can_be_resubmitted(): void
+    {
+        Storage::fake('public');
+        $instructor = User::factory()->create(['role' => 'instructor', 'status' => 'active']);
+        $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
+        $category = Category::create(['name' => 'Programming', 'slug' => 'revision-reject-'.Str::lower(Str::random(8))]);
+        $course = Course::create([
+            'instructor_id' => $instructor->id,
+            'category_id' => $category->id,
+            'title' => 'Published original',
+            'description' => 'The active version remains available during review.',
+            'thumbnail' => 'course-thumbnails/original.png',
+            'price' => '25.00',
+            'level' => 'beginner',
+            'status' => 'draft',
+        ]);
+        Storage::disk('public')->put('course-thumbnails/original.png', 'image');
+        $section = Section::create(['course_id' => $course->id, 'title' => 'First section', 'order' => 1]);
+        Lesson::create([
+            'section_id' => $section->id,
+            'title' => 'Original lesson',
+            'type' => 'video',
+            'video_url' => 'https://www.youtube.com/watch?v=AbCdEfGh123',
+            'order' => 1,
+        ]);
+
+        Sanctum::actingAs($instructor);
+        $this->postJson("/api/instructor/courses/{$course->id}/submit")->assertCreated();
+        $initial = CourseSubmission::query()->where('course_id', $course->id)->firstOrFail();
+        Sanctum::actingAs($admin);
+        $this->postJson("/api/admin/course-submissions/{$initial->id}/approve")->assertOk();
+        $activeVersion = $course->fresh()->active_version_id;
+
+        Sanctum::actingAs($instructor);
+        $this->postJson("/api/instructor/courses/{$course->id}/revisions")->assertCreated();
+        $this->putJson("/api/instructor/courses/{$course->id}", ['title' => 'Proposed revision'])->assertOk();
+        $this->postJson("/api/instructor/courses/{$course->id}/submit")->assertCreated();
+        $revisionSubmission = CourseSubmission::query()->where('course_id', $course->id)->latest('revision_number')->firstOrFail();
+
+        Sanctum::actingAs($admin);
+        $this->postJson("/api/admin/course-submissions/{$revisionSubmission->id}/reject", ['reason' => 'Please clarify the lesson outcomes.'])
+            ->assertOk()->assertJsonPath('submission.status', 'rejected');
+        $this->assertSame($activeVersion, $course->fresh()->active_version_id);
+        $this->assertSame('Published original', $course->fresh()->title);
+        $this->assertDatabaseHas('course_versions', [
+            'id' => $revisionSubmission->course_version_id,
+            'status' => 'rejected',
+            'rejection_reason' => 'Please clarify the lesson outcomes.',
+        ]);
+
+        Sanctum::actingAs($instructor);
+        $this->getJson("/api/instructor/courses/{$course->id}")->assertOk()
+            ->assertJsonPath('title', 'Proposed revision')
+            ->assertJsonPath('can_edit', true);
+        $this->putJson("/api/instructor/courses/{$course->id}", ['title' => 'Corrected revision'])->assertOk();
+        $this->postJson("/api/instructor/courses/{$course->id}/submit")->assertCreated();
+        $resubmission = CourseSubmission::query()->where('course_id', $course->id)->latest('revision_number')->firstOrFail();
+
+        Sanctum::actingAs($admin);
+        $this->postJson("/api/admin/course-submissions/{$resubmission->id}/approve")->assertOk();
+        $this->assertNotSame($activeVersion, $course->fresh()->active_version_id);
+        $this->assertSame('Corrected revision', $course->fresh()->title);
+    }
 }

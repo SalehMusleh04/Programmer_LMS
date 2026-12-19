@@ -9,10 +9,10 @@ use App\Models\Course;
 use App\Models\Lesson;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use App\Services\Instructor\CurriculumDeletionGuard;
 use App\Services\Instructor\CourseSubmissionGuard;
 use App\Services\Instructor\CourseRevisionService;
+use App\Services\ImageService;
 use Illuminate\Support\Facades\Schema;
 
 class CourseDetailsPricingController extends Controller
@@ -86,7 +86,7 @@ class CourseDetailsPricingController extends Controller
 
     public function destroy(Course $course)
     {
-        $thumbnail = DB::transaction(function () use ($course) {
+        DB::transaction(function () use ($course) {
             $lockedCourse = Course::query()->lockForUpdate()->findOrFail($course->id);
             $this->ensureOwner($lockedCourse);
             abort_if($lockedCourse->canonical_course_id !== null, 409, 'Revision snapshots are retained as immutable course history.');
@@ -106,13 +106,9 @@ class CourseDetailsPricingController extends Controller
 
             app(CurriculumDeletionGuard::class)->assertCourseCanBeDeleted($lockedCourse, $sectionIds, $lessonIds);
 
-            $thumbnail = $lockedCourse->thumbnail;
+            app(ImageService::class)->forgetOwner($lockedCourse);
             $lockedCourse->delete();
-
-            return $thumbnail;
         });
-
-        if ($thumbnail && ! str_starts_with($thumbnail, 'http') && ! Course::query()->where('thumbnail', $thumbnail)->exists()) Storage::disk('public')->delete($thumbnail);
         return response()->noContent();
     }
 
@@ -130,26 +126,22 @@ class CourseDetailsPricingController extends Controller
         $canonical = $revisions->canonical($course);
         $this->ensureOwner($canonical);
         $request->validate(['thumbnail' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072']]);
-        $path = null;
-        try {
-            [$old, $path] = DB::transaction(function () use ($request, $canonical, $revisions, &$path) {
-                $lockedCanonical = Course::query()->lockForUpdate()->findOrFail($canonical->id);
-                $this->ensureOwner($lockedCanonical);
-                $editable = $revisions->editableWorkspace($lockedCanonical, $request->user());
-                $lockedCourse = Course::query()->lockForUpdate()->findOrFail($editable->id);
-                app(CourseSubmissionGuard::class)->assertEditable($lockedCourse);
-                $old = $lockedCourse->thumbnail;
-                $path = $request->file('thumbnail')->store('courses/thumbnails', 'public');
-                abort_unless($path && Storage::disk('public')->exists($path), 500, 'The uploaded thumbnail could not be stored.');
-                $lockedCourse->update(['thumbnail' => $path]);
-                return [$old, $path];
-            });
-        } catch (\Throwable $error) {
-            if ($path) Storage::disk('public')->delete($path);
-            throw $error;
-        }
-        if ($old && ! str_starts_with($old, 'http') && ! Course::where('thumbnail', $old)->exists()) Storage::disk('public')->delete($old);
-        return response()->json(['thumbnail' => $path, 'url' => HomeController::fileUrl($path)]);
+        $result = DB::transaction(function () use ($request, $canonical, $revisions) {
+            $lockedCanonical = Course::query()->lockForUpdate()->findOrFail($canonical->id);
+            $this->ensureOwner($lockedCanonical);
+            $editable = $revisions->editableWorkspace($lockedCanonical, $request->user());
+            $lockedCourse = Course::query()->lockForUpdate()->findOrFail($editable->id);
+            app(CourseSubmissionGuard::class)->assertEditable($lockedCourse);
+
+            return app(ImageService::class)->replace(
+                $lockedCourse,
+                $request->file('thumbnail'),
+                'thumbnail',
+                $lockedCourse->title,
+            );
+        });
+
+        return response()->json(['thumbnail' => $result['path'], 'url' => $result['url']]);
     }
 
     private function withThumbnailUrl(array $course): array

@@ -31,8 +31,16 @@ class CourseReadinessService
         $check('level', 'Difficulty level', in_array($course->level, ['beginner', 'intermediate', 'advanced'], true), 'Choose a valid course level.');
         $check('price', 'One-time price', $this->validPrice($course->price), 'Enter a valid non-negative price with up to two decimal places.');
 
-        $thumbnail = trim((string) $course->thumbnail);
-        $thumbnailExists = $thumbnail !== '' && \Illuminate\Support\Facades\Storage::disk('public')->exists($thumbnail);
+        $thumbnailImage = Schema::hasTable('images')
+            ? $course->images()->where('role', 'thumbnail')->first()
+            : null;
+        $legacyThumbnail = trim((string) $course->thumbnail);
+        $thumbnailPath = trim((string) ($thumbnailImage?->path ?? $legacyThumbnail));
+        $thumbnailDisk = $thumbnailImage?->disk ?? 'public';
+        $thumbnailExists = $thumbnailPath !== '' && \Illuminate\Support\Facades\Storage::disk($thumbnailDisk)->exists($thumbnailPath);
+        if (! $thumbnailExists && $legacyThumbnail !== '' && $thumbnailPath !== $legacyThumbnail) {
+            $thumbnailExists = \Illuminate\Support\Facades\Storage::disk('public')->exists($legacyThumbnail);
+        }
         $check('thumbnail', 'Persisted course thumbnail', (bool) $thumbnailExists, 'Upload a JPG, PNG, or WebP course thumbnail before submitting for approval.');
 
         $sections = $course->sections()->with(['lessons' => fn ($query) => $query->orderBy('order')])->orderBy('order')->get();

@@ -9,6 +9,7 @@ use App\Http\Requests\Instructor\UpdateInstructorEmailRequest;
 use App\Http\Requests\Instructor\UpdateInstructorPasswordRequest;
 use App\Models\InstructorApplication;
 use App\Models\User;
+use App\Services\ImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -34,10 +35,7 @@ class InstructorProfileController extends Controller
             $userData = Arr::only($data, ['name', 'phone', 'bio']);
 
             if ($request->hasFile('avatar')) {
-                if ($user->avatar) {
-                    Storage::disk('public')->delete($user->avatar);
-                }
-                $userData['avatar'] = $request->file('avatar')->store('avatars', 'public');
+                app(ImageService::class)->replace($user, $request->file('avatar'), 'avatar', $data['name'] ?? $user->name);
             }
 
             if ($userData) {

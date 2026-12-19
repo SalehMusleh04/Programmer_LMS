@@ -8,8 +8,8 @@ use App\Models\Enrollment;
 use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use App\Services\ImageService;
 
 class ProfileController extends Controller
 {
@@ -43,13 +43,10 @@ class ProfileController extends Controller
             'remove_avatar' => 'nullable|boolean',
         ]);
 
-        // new photo -> delete the old one, save the new one
         if ($request->hasFile('avatar')) {
-            if ($user->avatar) Storage::disk('public')->delete($user->avatar);
-            $user->avatar = $request->file('avatar')->store('avatars', 'public');
+            app(ImageService::class)->replace($user, $request->file('avatar'), 'avatar', $user->name);
         } elseif ($request->boolean('remove_avatar') && $user->avatar) {
-            Storage::disk('public')->delete($user->avatar);
-            $user->avatar = null;
+            app(ImageService::class)->remove($user, 'avatar');
         }
 
         $user->name  = $data['name'];
