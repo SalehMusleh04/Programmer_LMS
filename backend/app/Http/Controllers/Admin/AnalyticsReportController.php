@@ -22,7 +22,7 @@ class AnalyticsReportController extends Controller
         [$query, $field] = match ($entity) {
             'categories' => [Category::query(), 'name'],
             'instructors' => [User::query()->where('role', 'instructor'), 'name'],
-            'courses' => [Course::query(), 'title'],
+            'courses' => [Course::query()->canonical(), 'title'],
         };
         $term = trim($request->validated('search') ?? '');
         if ($term !== '') {

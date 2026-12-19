@@ -160,6 +160,31 @@ class CatalogManagementTest extends TestCase
         $this->deleteJson($path.'/'.$open->id)->assertMethodNotAllowed();
     }
 
+    public function test_course_with_active_version_cannot_be_unpublished_without_enrollments_or_payments(): void
+    {
+        $this->signInAdmin();
+        $course = $this->course();
+        $version = $course->versions()->create([
+            'version_course_id' => $course->id,
+            'version_number' => 1,
+            'status' => 'approved',
+            'author_id' => $course->instructor_id,
+        ]);
+        $course->update(['active_version_id' => $version->id]);
+        $path = '/api/admin/courses/'.$course->id;
+        $reason = 'This course has an active version and cannot be unpublished.';
+
+        $this->getJson($path)->assertOk()
+            ->assertJsonPath('data.unpublish_blocked', true)
+            ->assertJsonPath('data.unpublish_block_reason', $reason);
+        $this->patchJson($path.'/unpublish')->assertConflict()->assertJsonPath('message', $reason);
+        $this->assertDatabaseHas('courses', [
+            'id' => $course->id,
+            'status' => 'published',
+            'active_version_id' => $version->id,
+        ]);
+        $this->assertDatabaseHas('course_versions', ['id' => $version->id, 'status' => 'approved']);
+    }
     public function test_categories_export_uses_same_filters_as_list_and_ignores_pagination(): void
     {
         $path = '/api/admin/categories';

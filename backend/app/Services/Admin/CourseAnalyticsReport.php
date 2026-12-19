@@ -21,7 +21,7 @@ class CourseAnalyticsReport
         $to = isset($filters['to']) ? Carbon::parse($filters['to'], 'UTC') : $today;
         $until = $to->copy()->addDay();
 
-        $courses = Course::query()
+        $courses = Course::query()->canonical()
             ->when($filters['category_id'] ?? null, fn ($query, $id) => $query->where('courses.category_id', $id))
             ->when($filters['instructor_id'] ?? null, fn ($query, $id) => $query->where('courses.instructor_id', $id))
             ->when($filters['course_id'] ?? null, fn ($query, $id) => $query->where('courses.id', $id));

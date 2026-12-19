@@ -30,6 +30,8 @@ class LearningAnalytics
 
     public function courseAttempts(Carbon $from, Carbon $until): Builder
     {
+        $courseSource = 'COALESCE(CASE WHEN quizzes.quizzable_type = ? THEN quizzes.quizzable_id END, quiz_section.course_id, lesson_section.course_id)';
+
         return QuizAttempt::query()->fromSub($this->latestAttempts($from, $until), 'eligible')
             ->join('quizzes', 'quizzes.id', '=', 'eligible.quiz_id')
             ->leftJoin('sections as quiz_section', function ($join) {
@@ -40,8 +42,8 @@ class LearningAnalytics
             })
             ->leftJoin('sections as lesson_section', 'lesson_section.id', '=', 'quiz_lesson.section_id')
             ->where('eligible.attempt_rank', 1)
-            ->selectRaw('COALESCE(CASE WHEN quizzes.quizzable_type = ? THEN quizzes.quizzable_id END, quiz_section.course_id, lesson_section.course_id) AS course_id,
-                eligible.submitted_at, eligible.score, eligible.passed', [(new Course)->getMorphClass()]);
+            ->join('courses as quiz_course', fn ($join) => $join->whereRaw('quiz_course.id = '.$courseSource, [(new Course)->getMorphClass()]))
+            ->selectRaw('COALESCE(quiz_course.canonical_course_id, quiz_course.id) AS course_id, eligible.submitted_at, eligible.score, eligible.passed');
     }
 
     public function summarizeCourses(Builder $attempts, Builder $courses): array
