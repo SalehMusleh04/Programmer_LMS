@@ -43,7 +43,7 @@ class CourseController extends Controller
 
         // rating: we use a sub-query (not having) so paginate() can count correctly
         $query->when($request->rating, fn ($q, $rating) => $q->whereRaw(
-            "(select avg(rating) from reviews where reviews.reviewable_type = 'course' and reviews.reviewable_id = courses.id) >= ?",
+            "(select avg(rating) from reviews where reviews.reviewable_type = 'course' and reviews.reviewable_id = courses.id and reviews.is_hidden = false) >= ?",
             [$rating]
         ));
 

@@ -11,16 +11,20 @@ import "@fontsource/plus-jakarta-sans/latin-700.css";
 
 import "../styles/tailwind.css";
 import "../styles/admin.css";
+import "../styles/admin-course-submissions.css";
 
 import { AdminThemeProvider } from "../context/AdminThemeProvider";
 import AdminProtectedRoute from "./AdminProtectedRoute";
 import AdminLogin from "../pages/AdminLogin";
 import AdminLayout from "../layouts/AdminLayout";
+import AdminCourseSubmissions from "../pages/AdminCourseSubmissions";
 import { Spinner } from "../components/ui/Spinner";
 
 const AdminInstructorApplications = lazy(() => import("../pages/AdminInstructorApplications"));
 const AdminUsers = lazy(() => import("../pages/AdminUsers"));
 const AdminCatalog = lazy(() => import("../pages/AdminCatalog"));
+const AdminPayments = lazy(() => import("../pages/AdminPayments"));
+const AdminReviews = lazy(() => import("../pages/AdminReviews"));
 
 export default function AdminRoutes() {
     return (
@@ -33,6 +37,8 @@ export default function AdminRoutes() {
 
                 <Route element={<AdminProtectedRoute />}>
                     <Route element={<AdminLayout />}>
+                        <Route path="payments/:id?" element={<Suspense fallback={<Spinner />}><AdminPayments /></Suspense>} />
+                        <Route path="reviews/:id?" element={<Suspense fallback={<Spinner />}><AdminReviews /></Suspense>} />
                         <Route path="instructor-applications" element={<Suspense fallback={<Spinner />}><AdminInstructorApplications /></Suspense>} />
                         <Route path="users/:id?" element={<Suspense fallback={<Spinner />}><AdminUsers /></Suspense>} />
                         <Route path="instructors/:id?" element={<Suspense fallback={<Spinner />}><AdminUsers key="instructors" scope="instructors" /></Suspense>} />
@@ -51,6 +57,8 @@ export default function AdminRoutes() {
                                 </div>
                             }
                         />
+                        <Route path="course-submissions" element={<AdminCourseSubmissions />} />
+                        <Route path="course-submissions/:submissionId" element={<AdminCourseSubmissions />} />
                     </Route>
                 </Route>
             </Routes>

@@ -8,20 +8,28 @@ use App\Models\CodingProject;
 use App\Models\Course;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Services\Instructor\CourseSubmissionGuard;
+use App\Services\Instructor\CourseRevisionService;
 
 class CodingProjectsController extends Controller
 {
     public function index(Course $course)
     {
-        $this->editable($course);
-        return response()->json(['course' => $course->only(['id', 'title', 'status']), 'projects' => $course->codingProjects()->with(['section:id,title', 'lesson:id,title'])->latest()->get()]);
+        $revisions = app(CourseRevisionService::class);
+        $canonical = $revisions->canonical($course);
+        $this->ensureOwner($canonical);
+        $workspace = $revisions->readWorkspace($canonical);
+        return response()->json(['course' => $revisions->present($canonical, $workspace), 'projects' => $workspace->codingProjects()->with(['section:id,title', 'lesson:id,title'])->latest()->get()]);
     }
 
     public function store(CodingProjectRequest $request, Course $course)
     {
         $data = $request->validated();
-        $project = DB::transaction(function () use ($request, $course, $data) {
-            $lockedCourse = Course::query()->lockForUpdate()->findOrFail($course->id);
+        $revisions = app(CourseRevisionService::class);
+        $canonical = $revisions->canonical($course);
+        $project = DB::transaction(function () use ($request, $canonical, $data, $revisions) {
+            $lockedCanonical = Course::query()->lockForUpdate()->findOrFail($canonical->id);
+            $lockedCourse = $revisions->editableWorkspace($lockedCanonical, $request->user());
             $this->editable($lockedCourse);
             $this->validatePlacement($data, $lockedCourse);
 
@@ -33,22 +41,42 @@ class CodingProjectsController extends Controller
 
     public function show(Course $course, CodingProject $project)
     {
-        $this->owns($course, $project); return response()->json($project->load(['section:id,title', 'lesson:id,title']));
+        $revisions = app(CourseRevisionService::class); $canonical = $revisions->canonical($course); $this->ensureOwner($canonical); $workspace = $revisions->readWorkspace($canonical); abort_unless($project->course_id === $workspace->id, 404); return response()->json($project->load(['section:id,title', 'lesson:id,title']));
     }
 
     public function update(CodingProjectRequest $request, Course $course, CodingProject $project)
     {
-        $this->owns($course, $project); $data = $request->validated(); $this->validatePlacement($data, $course); $project->update($data);
-        return response()->json($project->fresh()->load(['section:id,title', 'lesson:id,title']));
+        $data = $request->validated();
+        $revisions = app(CourseRevisionService::class);
+        $canonical = $revisions->canonical($course);
+        $updated = DB::transaction(function () use ($request, $canonical, $project, $data, $revisions) {
+            $lockedCanonical = Course::query()->lockForUpdate()->findOrFail($canonical->id);
+            $lockedCourse = $revisions->editableWorkspace($lockedCanonical, $request->user());
+            $this->editable($lockedCourse);
+            $lockedProject = CodingProject::query()->where('course_id', $lockedCourse->id)->lockForUpdate()->findOrFail($project->id);
+            $this->validatePlacement($data, $lockedCourse);
+            $lockedProject->update($data);
+            return $lockedProject->fresh();
+        });
+        return response()->json($updated->load(['section:id,title', 'lesson:id,title']));
     }
 
     public function destroy(Course $course, CodingProject $project)
     {
-        $this->owns($course, $project); $project->delete(); return response()->noContent();
+        $revisions = app(CourseRevisionService::class);
+        $canonical = $revisions->canonical($course);
+        $request = request();
+        DB::transaction(function () use ($request, $canonical, $project, $revisions) {
+            $lockedCanonical = Course::query()->lockForUpdate()->findOrFail($canonical->id);
+            $lockedCourse = $revisions->editableWorkspace($lockedCanonical, $request->user());
+            $this->editable($lockedCourse);
+            CodingProject::query()->where('course_id', $lockedCourse->id)->lockForUpdate()->findOrFail($project->id)->delete();
+        });
+        return response()->noContent();
     }
 
-    private function owns(Course $course, CodingProject $project): void { $this->editable($course); abort_unless($project->course_id === $course->id, 404); }
-    private function editable(Course $course): void { abort_unless($course->instructor_id === request()->user()->id, 404); abort_if($course->status !== 'draft', 409, 'Published and archived courses require an approved revision.'); }
+    private function ensureOwner(Course $course): void { abort_unless($course->instructor_id === request()->user()->id, 404); }
+    private function editable(Course $course): void { $this->ensureOwner($course); app(CourseSubmissionGuard::class)->assertEditable($course); }
     private function validatePlacement(array $data, Course $course): void
     {
         if (! empty($data['section_id'])) abort_unless($course->sections()->whereKey($data['section_id'])->exists(), 422, 'The section does not belong to this course.');

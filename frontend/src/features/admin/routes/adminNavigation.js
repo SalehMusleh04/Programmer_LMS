@@ -2,6 +2,7 @@ import {
     LayoutDashboard,
     Users,
     ClipboardCheck,
+    FileCheck2,
     GraduationCap,
     BookOpen,
     LibraryBig,
@@ -34,7 +35,6 @@ export const adminNavigation = [
         items: [
             {
                 id: "users",
-                available: true,
                 label: "Users",
                 path: "/admin/users",
                 icon: Users,
@@ -75,6 +75,12 @@ export const adminNavigation = [
                 available: true,
             },
             {
+                id: "course-submissions",
+                label: "Course Submissions",
+                path: "/admin/course-submissions",
+                icon: FileCheck2,
+            },
+            {
                 id: "categories",
                 label: "Categories",
                 path: "/admin/categories",
@@ -83,6 +89,7 @@ export const adminNavigation = [
             },
             {
                 id: "reviews",
+                available: true,
                 label: "Reviews",
                 path: "/admin/reviews",
                 icon: MessageSquare,
@@ -95,6 +102,7 @@ export const adminNavigation = [
         items: [
             {
                 id: "payments",
+                available: true,
                 label: "Payments",
                 path: "/admin/payments",
                 icon: CreditCard,

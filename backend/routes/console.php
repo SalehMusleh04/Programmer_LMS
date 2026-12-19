@@ -5,6 +5,7 @@ use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Facades\Schedule;
 
 // The separate React app uses "artisan serve" directly. Composer's dev script
 // already starts a listener, and deployed environments manage their own workers.
@@ -26,3 +27,5 @@ Event::listen(CommandStarting::class, function (CommandStarting $event) {
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+Schedule::command('admin:scan-reviews')->everyMinute()->withoutOverlapping(5);

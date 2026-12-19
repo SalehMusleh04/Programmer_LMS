@@ -31,12 +31,13 @@ class GenerateQuizQuestions implements ShouldQueue
         public int $attemptId,
         public string $generationId,
         public int $offset,
-    ) {}
+    ) {
+    }
 
     public function handle(QuizAttemptService $attempts, QuizQuestionGenerator $generator): void
     {
         $attempt = QuizAttempt::find($this->attemptId);
-        if (! $this->current($attempt)) {
+        if (!$this->current($attempt)) {
             return;
         }
 
@@ -59,7 +60,7 @@ class GenerateQuizQuestions implements ShouldQueue
                 // Match the allocation lock order and serialize duplicate checks across students.
                 $quiz = Quiz::lockForUpdate()->findOrFail($attempt->quiz_id);
                 $current = QuizAttempt::lockForUpdate()->find($this->attemptId);
-                if (! $this->current($current)) {
+                if (!$this->current($current)) {
                     return;
                 }
                 $attempts->generationLessons($current, $quiz);
@@ -105,8 +106,10 @@ class GenerateQuizQuestions implements ShouldQueue
         }
         sort($hashes);
         $digest = hash('sha256', implode('', $hashes));
-        if (count(array_unique($hashes)) !== $quiz->questions_count ||
-            $quiz->attempts()->where('config_snapshot->question_digest', $digest)->exists()) {
+        if (
+            count(array_unique($hashes)) !== $quiz->questions_count ||
+            $quiz->attempts()->where('config_snapshot->question_digest', $digest)->exists()
+        ) {
             throw new UnexpectedValueException('Repeated questions.');
         }
 
@@ -118,7 +121,9 @@ class GenerateQuizQuestions implements ShouldQueue
         abort_if($start->gte($expires), 409);
         $attempt->update([
             'config_snapshot' => $attempt->config_snapshot + ['question_digest' => $digest],
-            'status' => 'in_progress', 'started_at' => $start, 'expires_at' => $expires,
+            'status' => 'in_progress',
+            'started_at' => $start,
+            'expires_at' => $expires,
         ]);
         Bus::dispatch((new ExpireQuizAttempt($attempt->id))->delay($expires));
     }
@@ -132,7 +137,7 @@ class GenerateQuizQuestions implements ShouldQueue
     {
         DB::transaction(function () use ($reason) {
             $attempt = QuizAttempt::lockForUpdate()->find($this->attemptId);
-            if (! $this->current($attempt)) {
+            if (!$this->current($attempt)) {
                 return;
             }
             $attempt->questions()->delete();
@@ -141,7 +146,9 @@ class GenerateQuizQuestions implements ShouldQueue
                 'config_snapshot' => $attempt->config_snapshot + ['failure' => $reason],
             ]);
             Log::warning('Quiz preparation failed.', [
-                'attempt_id' => $this->attemptId, 'offset' => $this->offset, 'reason' => $reason,
+                'attempt_id' => $this->attemptId,
+                'offset' => $this->offset,
+                'reason' => $reason,
             ]);
         });
     }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -10,6 +11,14 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Review extends Model
 {
+    public const VISIBILITY_SCOPE = 'visible_reviews';
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(self::VISIBILITY_SCOPE,
+            fn (Builder $query) => $query->where($query->qualifyColumn('is_hidden'), false));
+    }
+
     protected $table = 'reviews';
 
     protected $fillable = [
@@ -24,6 +33,8 @@ class Review extends Model
     {
         return [
             'rating' => 'integer',
+            'is_hidden' => 'boolean',
+            'moderation_data' => 'array',
         ];
     }
 
