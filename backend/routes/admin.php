@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\InstructorApplicationController;
 use App\Http\Controllers\Admin\InstructorApplicationReportingController;
 use App\Http\Controllers\Admin\RoleAccountController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Api\Admin\CourseSubmissionController;
 use App\Http\Controllers\Admin\UserReportingController;
 use Illuminate\Support\Facades\Route;
 
@@ -52,6 +53,13 @@ Route::prefix('admin')
 
         Route::patch('/users/{id}/unban', [UserController::class, 'unban'])
             ->whereNumber('id');
+
+        Route::get('/course-submissions', [CourseSubmissionController::class, 'index']);
+        Route::get('/course-submissions/{submission}', [CourseSubmissionController::class, 'show'])->whereNumber('submission');
+        Route::post('/course-submissions/{submission}/approve', [CourseSubmissionController::class, 'approve'])->whereNumber('submission');
+        Route::post('/course-submissions/{submission}/reject', [CourseSubmissionController::class, 'reject'])->whereNumber('submission');
+        Route::get('/course-submissions/{submission}/resources/{resource}/download', [CourseSubmissionController::class, 'downloadResource'])
+            ->whereNumber('submission')->whereNumber('resource')->name('admin.course-submissions.resources.download');
 
         foreach (['instructors' => 'instructor', 'students' => 'student'] as $path => $role) {
             Route::get("/{$path}", [RoleAccountController::class, 'index'])->defaults('account_role', $role);

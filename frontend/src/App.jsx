@@ -25,6 +25,8 @@ import CurriculumBuilder from "./features/Instructor/pages/CurriculumBuilder";
 import VideoLessons from "./features/Instructor/pages/VideoLessons";
 import CodingProjects from "./features/Instructor/pages/CodingProjects";
 import ResourcesFiles from "./features/Instructor/pages/ResourcesFiles";
+import SubmitForApproval from "./features/Instructor/pages/SubmitForApproval";
+import Earnings from "./features/Instructor/pages/Earnings";
 import ProjectSubmissions from "./features/Instructor/pages/ProjectSubmissions";
 import Students from "./features/Instructor/pages/Students";
 import Reviews from "./features/Instructor/pages/Reviews";
@@ -129,14 +131,10 @@ export default function App() {
           <Route path="courses/:courseId/edit" element={<CourseDetailsPricing />} />
           <Route path="courses/:courseId/curriculum" element={<CurriculumBuilder />} />
           <Route path="courses/:courseId/videos" element={<VideoLessons />} />
-          <Route
-            path="courses/:courseId/projects"
-            element={<CodingProjects />}
-          />
-          <Route
-            path="courses/:courseId/resources"
-            element={<ResourcesFiles />}
-          />
+          <Route path="courses/:courseId/projects" element={<CodingProjects />} />
+          <Route path="courses/:courseId/resources" element={<ResourcesFiles />} />
+          <Route path="courses/:courseId/submit" element={<SubmitForApproval />} />
+          <Route path="earnings" element={<Earnings />} />
           <Route
             path="courses/:courseId/submissions"
             element={<ProjectSubmissions />}

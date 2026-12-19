@@ -22,7 +22,7 @@ function SourceSelect({ label, items, value, onChange }) {
   return <label className="q-field">{label}
     <select required value={value} onChange={e => onChange(e.target.value)}>
       <option value="">Choose a {label.toLowerCase()}</option>
-      {items.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+      {items.map(item => <option key={item.id} value={item.id} disabled={item.quiz_source_editable === false}>{item.title}{item.quiz_source_editable === false ? " · start a revision to edit" : ""}</option>)}
     </select>
     {!items.length && <small>No {label.toLowerCase()}s available.</small>}
   </label>;
@@ -56,6 +56,14 @@ export default function QuizForm({ quiz, courses }) {
   const type = form.quizzable_type;
   const sources = useAIQuiz(getSources, type !== "course" && form.courseId ? form.courseId : null);
   const sections = sources.data?.sections ?? [];
+  const selectedCourse = courses.data?.find(course => String(course.id) === form.courseId);
+  const quizSourceCourseId = quiz?.quizzable_type === "course"
+    ? quiz.quizzable?.id
+    : quiz?.quizzable_type === "section"
+      ? quiz.quizzable?.course_id
+      : quiz?.quizzable?.section?.course_id;
+  const quizSourceEditable = selectedCourse?.quiz_source_editable
+    && (!quiz || Number(quizSourceCourseId) === Number(selectedCourse.quiz_source_id));
   const section = sections.find(item => String(item.id) === form.sectionId);
   const { total, needsLanguage } = distribution(form.question_types);
   const invalidCount = total < 1 || total > 100;
@@ -75,7 +83,7 @@ export default function QuizForm({ quiz, courses }) {
     event.preventDefault();
     if (saving || invalidCount || invalidDates) return;
     const published = event.nativeEvent.submitter?.value === "publish" || Boolean(quiz?.is_published);
-    const payload = quizPayload(form, published);
+    const payload = quizPayload(form, published, courses.data || []);
     if (!payload.title) return setError("Enter a quiz title.");
     if (needsLanguage && !payload.programming_language) return setError("Select a programming language.");
     if (published && payload.available_until && new Date(payload.available_until) <= new Date()) {
@@ -95,7 +103,7 @@ export default function QuizForm({ quiz, courses }) {
     }
   }
 
-  const unavailable = !courses.data?.length || sources.loading || sources.error;
+  const unavailable = !courses.data?.length || sources.loading || sources.error || !quizSourceEditable;
   return <>
     <QuizBack id={quiz?.id} />
     <div className="q-heading">
@@ -105,7 +113,7 @@ export default function QuizForm({ quiz, courses }) {
     <LoadState request={courses} />
     {courses.data?.length === 0 && <p className="q-alert">You need a course before you can create a quiz.</p>}
     {courses.data?.length > 0 && <form className="q-columns" onSubmit={submit}>
-      <fieldset className="q-stack" disabled={saving}>
+      <fieldset className="q-stack" disabled={saving || !quizSourceEditable}>
         <section className="q-panel q-pad">
           <SectionTitle icon="book">Quiz basics</SectionTitle>
           <label className="q-field">Quiz title
@@ -114,6 +122,7 @@ export default function QuizForm({ quiz, courses }) {
           <fieldset className="q-stack compact" disabled={locked}>
             <SourceSelect label="Course" value={form.courseId} items={courses.data}
               onChange={courseId => change({ courseId, sectionId: "", lessonId: "" })} />
+            {!quizSourceEditable && <p className="q-help">Start or resume a course revision before adding quizzes. Existing quizzes stay with their original version and cannot be edited through another version.</p>}
             <Choices label="Content source" values={["course", "section", "lesson"]} value={type}
               onChange={quizzable_type => change({ quizzable_type })} />
             <LoadState request={sources} />

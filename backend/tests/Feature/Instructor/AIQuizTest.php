@@ -28,7 +28,7 @@ class AIQuizTest extends TestCase
         $this->owner = User::factory()->create(['role' => 'instructor', 'status' => 'active']);
         $category = Category::create(['name' => 'Programming', 'slug' => 'programming-test']);
         $this->course = $this->owner->courses()->create([
-            'category_id' => $category->id, 'title' => 'PHP', 'status' => 'published',
+            'category_id' => $category->id, 'title' => 'PHP', 'status' => 'draft',
         ]);
         $this->data = [
             'title' => 'Basics', 'quizzable_type' => 'course', 'quizzable_id' => $this->course->id,
@@ -150,6 +150,7 @@ class AIQuizTest extends TestCase
         $this->getJson(self::URL.'/'.$legacy->id)->assertNotFound();
         $this->deleteJson(self::URL.'/'.$legacy->id)->assertNotFound();
         $ai = $this->postJson(self::URL, $this->data)->assertCreated()->json('id');
+        $this->course->update(['status' => 'published']);
         $student = User::factory()->create(['role' => 'student', 'status' => 'active']);
         $student->enrollments()->create(['course_id' => $this->course->id]);
         Sanctum::actingAs($student);
