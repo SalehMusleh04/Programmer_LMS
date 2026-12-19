@@ -1,4 +1,4 @@
-import { questionTypes } from "../quizTypes";
+import { questionTypes } from "../quizTypes.js";
 
 export { questionTypes };
 export const quizPath = "/instructor/quizzes";
@@ -9,14 +9,27 @@ export function toLocalTime(value) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
 }
 
+export function canonicalCourseIdForQuiz(quiz) {
+  const source = quiz?.quizzable;
+  const type = quiz?.quizzable_type;
+  const course = type === "course"
+    ? source
+    : type === "section"
+      ? source?.course
+      : source?.section?.course;
+  const id = course?.canonical_course_id ?? course?.id
+    ?? (type === "course" ? source?.id : type === "section" ? source?.course_id : source?.section?.course_id);
+  return id == null ? "" : String(id);
+}
+
 export function initialConfig(quiz) {
   const source = quiz?.quizzable;
   const type = quiz?.quizzable_type ?? "course";
   return {
     title: quiz?.title ?? "",
-    courseId: String(source?.section?.course?.canonical_course_id ?? source?.section?.course_id ?? source?.canonical_course_id ?? source?.course_id ?? source?.id ?? ""),
-    sectionId: String(type === "section" ? source.id : source?.section_id ?? ""),
-    lessonId: type === "lesson" ? String(source.id) : "",
+    courseId: canonicalCourseIdForQuiz(quiz),
+    sectionId: String(type === "section" ? source?.id ?? "" : source?.section_id ?? ""),
+    lessonId: type === "lesson" ? String(source?.id ?? "") : "",
     quizzable_type: type,
     difficulty: quiz?.difficulty ?? "medium",
     question_types: quiz?.question_types ?? { mcq: 6, true_false: 4 },
@@ -45,15 +58,59 @@ export function distribution(counts) {
   return { types, total, needsLanguage };
 }
 
-export function quizPayload(form, published, courses = []) {
+export function resolveQuizTarget(form, courses = [], sources = null) {
+  const course = courses.find(item => String(item.id) === String(form.courseId));
+  if (!course || !course.quiz_source_editable) {
+    throw new Error("Choose a course version that is editable before selecting a quiz source.");
+  }
+
+  const canonicalCourseId = Number(course.id);
+  const workspaceCourseId = Number(course.quiz_source_id ?? course.id);
+  if (!Number.isSafeInteger(canonicalCourseId) || !Number.isSafeInteger(workspaceCourseId)) {
+    throw new Error("The selected course source is unavailable. Reload the course list and try again.");
+  }
+
+  let targetId;
+  if (form.quizzable_type === "course") {
+    targetId = workspaceCourseId;
+  } else {
+    if (!sources
+      || String(sources.course_id) !== String(canonicalCourseId)
+      || String(sources.quiz_source_id) !== String(workspaceCourseId)) {
+      throw new Error("Course sections are still loading or no longer match the selected course. Try again.");
+    }
+
+    const section = sources.sections?.find(item => String(item.id) === String(form.sectionId));
+    if (!section) throw new Error("Choose a section from the selected course version.");
+    if (form.quizzable_type === "section") {
+      targetId = Number(section.id);
+    } else if (form.quizzable_type === "lesson") {
+      const lesson = section.lessons?.find(item => String(item.id) === String(form.lessonId));
+      if (!lesson) throw new Error("Choose a lesson from the selected section.");
+      targetId = Number(lesson.id);
+    } else {
+      throw new Error("Choose a valid quiz content source.");
+    }
+  }
+
+  if (!Number.isSafeInteger(targetId) || targetId < 1) {
+    throw new Error("Choose a valid quiz content source.");
+  }
+
+  return {
+    course_id: canonicalCourseId,
+    quizzable_type: form.quizzable_type,
+    quizzable_id: targetId,
+  };
+}
+
+export function quizPayload(form, published, courses = [], sources = null) {
   const { types, total } = distribution(form.question_types);
   const iso = value => value ? new Date(value).toISOString() : null;
+  const target = resolveQuizTarget(form, courses, sources);
   return {
     title: form.title.trim(),
-    quizzable_type: form.quizzable_type,
-    quizzable_id: Number(form.quizzable_type === "course"
-      ? courses.find(course => String(course.id) === String(form.courseId))?.quiz_source_id ?? form.courseId
-      : form[form.quizzable_type + "Id"]),
+    ...target,
     difficulty: form.difficulty,
     questions_count: total,
     question_types: types,
