@@ -62,8 +62,11 @@ export default function QuizForm({ quiz, courses }) {
     : quiz?.quizzable_type === "section"
       ? quiz.quizzable?.course_id
       : quiz?.quizzable?.section?.course_id;
-  const quizSourceEditable = selectedCourse?.quiz_source_editable
+  const quizSourceEditable = Boolean(selectedCourse?.quiz_source_editable)
     && (!quiz || Number(quizSourceCourseId) === Number(selectedCourse.quiz_source_id));
+  // New quizzes must remain usable before the instructor picks a course.
+  // Existing quizzes stay locked if their source is not the current editable revision.
+  const quizFormLocked = Boolean(quiz) && !quizSourceEditable;
   const section = sections.find(item => String(item.id) === form.sectionId);
   const { total, needsLanguage } = distribution(form.question_types);
   const invalidCount = total < 1 || total > 100;
@@ -113,7 +116,7 @@ export default function QuizForm({ quiz, courses }) {
     <LoadState request={courses} />
     {courses.data?.length === 0 && <p className="q-alert">You need a course before you can create a quiz.</p>}
     {courses.data?.length > 0 && <form className="q-columns" onSubmit={submit}>
-      <fieldset className="q-stack" disabled={saving || !quizSourceEditable}>
+      <fieldset className="q-stack" disabled={saving || quizFormLocked}>
         <section className="q-panel q-pad">
           <SectionTitle icon="book">Quiz basics</SectionTitle>
           <label className="q-field">Quiz title
@@ -122,7 +125,8 @@ export default function QuizForm({ quiz, courses }) {
           <fieldset className="q-stack compact" disabled={locked}>
             <SourceSelect label="Course" value={form.courseId} items={courses.data}
               onChange={courseId => change({ courseId, sectionId: "", lessonId: "" })} />
-            {!quizSourceEditable && <p className="q-help">Start or resume a course revision before adding quizzes. Existing quizzes stay with their original version and cannot be edited through another version.</p>}
+            {!selectedCourse && !quiz && <p className="q-help">Choose an editable course to configure this quiz.</p>}
+            {selectedCourse && !quizSourceEditable && <p className="q-help">Start or resume a course revision before adding quizzes. Existing quizzes stay with their original version and cannot be edited through another version.</p>}
             <Choices label="Content source" values={["course", "section", "lesson"]} value={type}
               onChange={quizzable_type => change({ quizzable_type })} />
             <LoadState request={sources} />
