@@ -5,6 +5,7 @@ import { fetchMe } from "./store/authSlice";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import MainLayout from "./components/layout/MainLayout";
+import UserAuthTheme from "./components/layout/UserAuthTheme";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import Pending from "./pages/auth/Pending";
@@ -25,6 +26,8 @@ import CurriculumBuilder from "./features/Instructor/pages/CurriculumBuilder";
 import VideoLessons from "./features/Instructor/pages/VideoLessons";
 import CodingProjects from "./features/Instructor/pages/CodingProjects";
 import ResourcesFiles from "./features/Instructor/pages/ResourcesFiles";
+import SubmitForApproval from "./features/Instructor/pages/SubmitForApproval";
+import Earnings from "./features/Instructor/pages/Earnings";
 import ProjectSubmissions from "./features/Instructor/pages/ProjectSubmissions";
 import Students from "./features/Instructor/pages/Students";
 import Reviews from "./features/Instructor/pages/Reviews";
@@ -110,8 +113,8 @@ export default function App() {
       </Route>
 
       <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/pending" element={<Pending />} />
+      <Route path="/register" element={<UserAuthTheme><Register /></UserAuthTheme>} />
+      <Route path="/pending" element={<UserAuthTheme><Pending /></UserAuthTheme>} />
 
       <Route element={<ProtectedRoute roles={["instructor"]} />}>
         <Route path="/instructor" element={<InstructorLayout />}>
@@ -129,14 +132,10 @@ export default function App() {
           <Route path="courses/:courseId/edit" element={<CourseDetailsPricing />} />
           <Route path="courses/:courseId/curriculum" element={<CurriculumBuilder />} />
           <Route path="courses/:courseId/videos" element={<VideoLessons />} />
-          <Route
-            path="courses/:courseId/projects"
-            element={<CodingProjects />}
-          />
-          <Route
-            path="courses/:courseId/resources"
-            element={<ResourcesFiles />}
-          />
+          <Route path="courses/:courseId/projects" element={<CodingProjects />} />
+          <Route path="courses/:courseId/resources" element={<ResourcesFiles />} />
+          <Route path="courses/:courseId/submit" element={<SubmitForApproval />} />
+          <Route path="earnings" element={<Earnings />} />
           <Route
             path="courses/:courseId/submissions"
             element={<ProjectSubmissions />}

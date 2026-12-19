@@ -6,6 +6,8 @@ use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Section;
 use App\Models\User;
+use App\Services\Payments\StripeCheckoutGateway;
+use App\Services\Payments\StripeCheckoutGatewayAdapter;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 
@@ -16,7 +18,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(StripeCheckoutGateway::class, StripeCheckoutGatewayAdapter::class);
     }
 
     /**

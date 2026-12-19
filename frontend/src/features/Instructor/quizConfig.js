@@ -14,7 +14,7 @@ export function initialConfig(quiz) {
   const type = quiz?.quizzable_type ?? "course";
   return {
     title: quiz?.title ?? "",
-    courseId: String(source?.section?.course_id ?? source?.course_id ?? source?.id ?? ""),
+    courseId: String(source?.section?.course?.canonical_course_id ?? source?.section?.course_id ?? source?.canonical_course_id ?? source?.course_id ?? source?.id ?? ""),
     sectionId: String(type === "section" ? source.id : source?.section_id ?? ""),
     lessonId: type === "lesson" ? String(source.id) : "",
     quizzable_type: type,
@@ -45,13 +45,15 @@ export function distribution(counts) {
   return { types, total, needsLanguage };
 }
 
-export function quizPayload(form, published) {
+export function quizPayload(form, published, courses = []) {
   const { types, total } = distribution(form.question_types);
   const iso = value => value ? new Date(value).toISOString() : null;
   return {
     title: form.title.trim(),
     quizzable_type: form.quizzable_type,
-    quizzable_id: Number(form[form.quizzable_type + "Id"]),
+    quizzable_id: Number(form.quizzable_type === "course"
+      ? courses.find(course => String(course.id) === String(form.courseId))?.quiz_source_id ?? form.courseId
+      : form[form.quizzable_type + "Id"]),
     difficulty: form.difficulty,
     questions_count: total,
     question_types: types,

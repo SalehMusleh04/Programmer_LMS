@@ -26,7 +26,7 @@ function Library({ courseId, student }) {
     });
     return () => controller.abort();
   }, [base]);
-  const editable = !student && library?.course.status === "draft";
+  const editable = !student && library?.course.can_edit === true;
   const change = e => setForm({ ...form, [e.target.name]: e.target.value });
   function open(item) {
     setForm(item ? { ...empty, ...item, kind: item.filename ? "file" : "link" } : { ...empty });
@@ -81,7 +81,7 @@ function Library({ courseId, student }) {
   return <section className="instructor-page">
     <header className="page-heading"><div>
       {!student && <Link to={`/instructor/courses/${courseId}/curriculum`}>← Curriculum Builder</Link>}
-      <h2>Resources &amp; files</h2><p>{library.course.title} · {library.course.status} · {library.resources.length} resources</p>
+      <h2>Resources &amp; files</h2><p>{library.course.title} · {library.course.revision_version ? `revision ${library.course.revision_version}` : library.course.status} · {library.resources.length} resources</p>
     </div>{editable && <button className="primary-action" disabled={busy} onClick={() => open(null)}>Add resource</button>}</header>
     <p role="status">{message}</p>
     {form && <form className="course-form instructor-panel" onSubmit={save}><fieldset disabled={busy}>

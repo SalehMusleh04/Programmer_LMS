@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
@@ -14,6 +15,8 @@ class Course extends Model
 
     protected $fillable = [
         'instructor_id',
+        'canonical_course_id',
+        'active_version_id',
         'category_id',
         'title',
         'description',
@@ -75,6 +78,36 @@ class Course extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    public function submissions(): HasMany
+    {
+        return $this->hasMany(CourseSubmission::class);
+    }
+
+    public function versions(): HasMany
+    {
+        return $this->hasMany(CourseVersion::class, 'course_id')->orderBy('version_number');
+    }
+
+    public function activeVersion(): BelongsTo
+    {
+        return $this->belongsTo(CourseVersion::class, 'active_version_id');
+    }
+
+    public function canonicalCourse(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'canonical_course_id');
+    }
+
+    public function scopeCanonical($query)
+    {
+        return $query->whereNull('canonical_course_id');
+    }
+
+    public function latestSubmission(): HasOne
+    {
+        return $this->hasOne(CourseSubmission::class)->latestOfMany('revision_number');
     }
 
     public function reviews(): MorphMany

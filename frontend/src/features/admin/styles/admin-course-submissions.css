@@ -1,0 +1,161 @@
+.admin-course-submissions {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.25rem;
+}
+
+.admin-course-submissions header,
+.review-panel {
+    padding: 1.25rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    background: #fff;
+}
+
+.admin-course-submissions h1,
+.admin-course-submissions h2,
+.admin-course-submissions h3,
+.admin-course-submissions p {
+    margin-top: 0;
+}
+
+.review-eyebrow {
+    color: #5b2bbf;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+.admin-course-submissions label {
+    display: grid;
+    gap: 0.4rem;
+    max-width: 24rem;
+}
+
+.admin-course-submissions select,
+.admin-course-submissions textarea {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    padding: 0.65rem;
+}
+
+.review-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    background: #fff;
+}
+
+.review-table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.review-table-wrap th,
+.review-table-wrap td {
+    padding: 0.75rem;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.review-table-wrap th {
+    background: #f8fafc;
+}
+
+.review-pagination,
+.review-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.review-pagination button,
+.admin-course-submissions button {
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    padding: 0.55rem 0.8rem;
+    background: #fff;
+    cursor: pointer;
+}
+
+.admin-course-submissions button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.review-error {
+    color: #b42318;
+}
+
+.review-panel dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.75rem;
+}
+
+.review-panel dl div {
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    background: #f8fafc;
+}
+
+.review-panel dt {
+    color: #64748b;
+    font-size: 0.8rem;
+}
+
+.review-panel dd {
+    margin: 0.25rem 0 0;
+    overflow-wrap: anywhere;
+    font-weight: 600;
+}
+
+.review-thumbnail,
+.review-video {
+    display: block;
+    width: min(100%, 38rem);
+    aspect-ratio: 16 / 9;
+    margin-top: 0.75rem;
+    border: 0;
+    border-radius: 0.5rem;
+    object-fit: cover;
+}
+
+.review-section,
+.review-lesson,
+.review-resource {
+    margin-top: 0.75rem;
+    padding: 0.9rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.6rem;
+}
+
+.review-lesson small {
+    display: block;
+    margin-top: 0.25rem;
+    color: #64748b;
+}
+
+.review-reject {
+    margin-top: 0.75rem;
+    color: #b42318;
+}
+
+@media (max-width: 640px) {
+    .admin-course-submissions {
+        padding: 0.75rem;
+    }
+
+    .admin-course-submissions header,
+    .review-panel {
+        padding: 0.9rem;
+    }
+
+    .review-pagination {
+        flex-wrap: wrap;
+    }
+}
+.review-version-comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}.review-version-comparison article{border:1px solid #e5e3ee;border-radius:12px;padding:1rem;background:#faf9fc}.review-version-comparison h3{margin-top:0}

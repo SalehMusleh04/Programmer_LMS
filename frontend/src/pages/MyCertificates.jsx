@@ -33,7 +33,7 @@ export default function MyCertificates() {
       {/* ---------- earned ---------- */}
       {!certificatesLoading && certificates.length === 0 && !certificatesError && (
         <div className="empty">
-          <span>🎓</span>
+          
           <h3>No certificates yet</h3>
           <p>Keep learning! Your certificates will appear here.</p>
           <Link to="/my-courses" className="btn btn-teal btn-sm">Go to my courses</Link>

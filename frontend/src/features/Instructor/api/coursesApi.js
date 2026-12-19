@@ -21,7 +21,7 @@ export function updateCourse(courseId, payload) {
 }
 export function deleteCourse(courseId) { return api.delete("/instructor/courses/" + courseId); }
 export function archiveCourse(courseId) { return api.post("/instructor/courses/" + courseId + "/archive").then(({ data }) => data); }
-export function uploadCourseThumbnail(courseId, file) { const data = new FormData(); data.append('thumbnail', file); return api.post("/instructor/courses/" + courseId + "/thumbnail", data).then(({ data: result }) => result); }
+export function uploadCourseThumbnail(courseId, file, onProgress) { const data = new FormData(); data.append('thumbnail', file); return api.post("/instructor/courses/" + courseId + "/thumbnail", data, { onUploadProgress: (event) => { if (event.total) onProgress?.(Math.round((event.loaded / event.total) * 100)); } }).then(({ data: result }) => result); }
 export const fetchCurriculum = (id, signal) => api.get(`/instructor/courses/${id}/curriculum`, { signal }).then(({ data }) => data);
 export const createSection = (id, title) => api.post(`/instructor/courses/${id}/sections`, { title }).then(({ data }) => data);
 export const updateSection = (id, title) => api.patch(`/instructor/sections/${id}`, { title }).then(({ data }) => data);
