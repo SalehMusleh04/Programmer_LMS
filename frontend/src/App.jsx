@@ -49,11 +49,11 @@ const PageLoader = ({ children, label = "Loading..." }) => (
 
 export default function App() {
   const dispatch = useDispatch();
-  const { token, user } = useSelector((state) => state.auth);
+  const { token, user, sessionStatus } = useSelector((state) => state.auth);
 
   useEffect(() => {
-    if (token && !user) dispatch(fetchMe());
-  }, [token, user, dispatch]);
+    if (token && !user && sessionStatus === "idle") dispatch(fetchMe());
+  }, [token, user, sessionStatus, dispatch]);
 
   return (
     <Routes>
@@ -113,7 +113,7 @@ export default function App() {
       </Route>
 
       <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<UserAuthTheme><Register /></UserAuthTheme>} />
+      <Route path="/register" element={<Register />} />
       <Route path="/pending" element={<UserAuthTheme><Pending /></UserAuthTheme>} />
 
       <Route element={<ProtectedRoute roles={["instructor"]} />}>

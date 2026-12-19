@@ -187,3 +187,24 @@
 .admin-root[data-admin-theme="dark"] .site .home-filters button:hover { background-color: #9bd43b; }
 .admin-root[data-admin-theme="dark"] .site .home-filters button.active,
 .admin-root[data-admin-theme="dark"] .site .home-filters button:hover { border-color: #9bd43b; }
+
+.site { --teal: #040406; --teal-dark: #040406; --navy: #040406; --text: #040406; }
+.site :is(.navbar-logo, .navbar-links > a, .navbar-links > a.active, .navbar-links > a:hover, .navbar-signin, .navbar-user, .course-title, .course-category, .course-instructor, .home-hero-title span, .home-stats > div, .home-stats > div > svg, .home-stats span, .home-category, .home-filters button, .footer, .footer-col h4, .footer-col a:hover, .learning-hero p, .learning-hero a, .course-price, .course-level, .avatar) { color: #040406; }
+.site :is(.home-action, .home-search button, .home-filters button.active, .home-filters button:hover, .btn-peach, .btn-teal, .course-level, .course-price, .chip.active) { background: #b5f54d; border-color: #83b837; color: #040406; }
+.site :is(.home-action, .home-search button, .btn-peach, .btn-teal):hover { background: #a7e33c; color: #040406; }
+.site .home-story-grid .home-cta .home-action { background: #b5f54d; color: #040406; }
+.site .home-story-grid .home-cta .home-action:hover { background: #a7e33c; color: #040406; }
+.site :is(.home-category:hover, .course-thumb-placeholder, .lesson-button.active, .lesson-button:hover, .quiz-question label:hover, .quiz-question label:has(input:checked)) { background: #d9f6a5; color: #040406; }
+.site progress::-webkit-progress-value { background: #a7df3d; }
+.site progress::-moz-progress-bar { background: #a7df3d; }
+
+.admin-root[data-admin-theme="dark"] .site { --teal: #f5f6fd; --teal-dark: #f5f6fd; --teal-light: #303039; --peach-light: #303039; --navy: #f5f6fd; --text: #f5f6fd; }
+.admin-root[data-admin-theme="dark"] .site :is(.navbar-links > a, .navbar-signin, .navbar-user, .course-title, .course-category, .course-instructor, .home-category, .home-filters button) { color: #f5f6fd; }
+.admin-root[data-admin-theme="dark"] .site :is(.home-action, .home-search button, .home-filters button.active, .home-filters button:hover, .btn-peach, .btn-teal, .course-level, .course-price, .chip.active) { background: #9bd43b; border-color: #9bd43b; color: #040406; }
+.admin-root[data-admin-theme="dark"] .site .home-story-grid .home-cta .home-action { background: #9bd43b; color: #040406; }
+.admin-root[data-admin-theme="dark"] .site .home-story-grid .home-cta .home-action:hover { background: #afe652; color: #040406; }
+.admin-root[data-admin-theme="dark"] .site :is(.home-category:hover, .course-thumb-placeholder, .lesson-button.active, .lesson-button:hover, .quiz-question label:hover, .quiz-question label:has(input:checked)) { background: #9bd43b; color: #040406; }
+.admin-root[data-admin-theme="dark"] .site :is(.home-hero-title span, .home-stats > div, .home-stats > div > svg, .home-stats span, .footer, .footer-col h4, .footer-col a, .footer-col a:hover, .learning-hero p, .learning-hero a) { color: #040406; }
+.site a.home-action, .site .home-search button { background: #b5f54d; color: #040406; }
+.admin-root[data-admin-theme="dark"] .site a.home-action, .admin-root[data-admin-theme="dark"] .site .home-search button { background: #9bd43b; color: #040406; }
+.admin-root[data-admin-theme="dark"] .site .navbar-links > a.active, .admin-root[data-admin-theme="dark"] .site .navbar-links > a:hover { color: #f5f6fd; }

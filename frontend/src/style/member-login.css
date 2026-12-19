@@ -10,3 +10,14 @@
 .admin-root[data-admin-theme="dark"] .user-auth-theme .auth-card p { color: var(--adm-muted); }
 .admin-root[data-admin-theme="dark"] .user-auth-theme .auth-card input, .admin-root[data-admin-theme="dark"] .user-auth-theme .auth-card select { background: var(--adm-background); border-color: var(--adm-input-border); color: var(--adm-foreground); }
 .admin-root[data-admin-theme="dark"] .user-auth-theme .auth-card a { color: var(--adm-primary); }
+.admin-root .member-register-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.admin-root .member-register-field label { font-size: 13px; }
+.admin-root .member-register-field input:not([type="file"]), .admin-root .member-register-select { width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--adm-input-border); border-radius: var(--adm-radius-sm); background: var(--adm-surface); color: var(--adm-foreground); font: inherit; }
+.admin-root .member-register-field input[type="file"] { height: auto; min-height: 48px; padding: 12px; }
+.admin-root .member-register-password { position: relative; }
+.admin-root .member-register-password input { padding-right: 48px !important; }
+.admin-root .member-register-visibility { position: absolute; right: 8px; top: 50%; display: grid; place-items: center; width: 32px; height: 32px; transform: translateY(-50%); border: 0; background: transparent; color: var(--adm-muted); }
+.admin-root .member-register-field-error { color: var(--adm-danger); font-size: 12px; }
+.admin-root[data-admin-theme="dark"] .member-register-field-error { color: #ffb6bc; }
+.session-error { max-width: 480px; margin: 40px auto; padding: 24px; text-align: center; color: var(--adm-foreground, #15151d); background: var(--adm-surface, #fff); border: 1px solid var(--adm-input-border, #e0e2e8); border-radius: 12px; }
+.session-error button { padding: 10px 16px; border: 0; border-radius: 8px; background: #b5f54d; color: #040406; font-weight: 700; cursor: pointer; }
