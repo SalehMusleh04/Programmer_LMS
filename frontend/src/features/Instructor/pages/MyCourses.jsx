@@ -5,6 +5,7 @@ import { useCourses } from "../hooks/useCourses";
 import CourseThumbnail from "../../../components/course/CourseThumbnail";
 import "../styles/aiQuiz.css";
 import "../styles/courses.css";
+import "../styles/myCourses.css";
 
 const statusTabs = [["", "All courses"], ["draft", "Drafts"], ["published", "Published"], ["archived", "Archived"]];
 

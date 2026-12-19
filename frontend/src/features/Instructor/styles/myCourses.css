@@ -1,0 +1,135 @@
+.instructor-courses-workspace {
+  max-width: 1320px;
+  padding: clamp(24px, 3vw, 38px) clamp(16px, 3vw, 36px) 56px;
+}
+
+.instructor-courses-workspace .q-heading {
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.instructor-courses-workspace .q-heading > div { min-width: 0; }
+.instructor-courses-workspace .q-heading p { max-width: 620px; }
+.instructor-courses-workspace .q-heading > .q-btn { flex: 0 0 auto; }
+.instructor-courses-workspace .q-library { overflow: hidden; }
+
+.instructor-courses-workspace .course-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
+  align-items: center;
+  gap: 14px 24px;
+  min-height: 72px;
+  padding: 0 24px;
+}
+
+.instructor-courses-workspace .q-tabs {
+  min-width: 0;
+  gap: clamp(14px, 2.5vw, 28px);
+}
+
+.instructor-courses-workspace .q-tabs button { white-space: nowrap; }
+
+.instructor-courses-workspace .course-filters-inline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(135px, 165px);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.instructor-courses-workspace .course-filters-inline .q-filter {
+  width: 100%;
+  min-width: 0;
+}
+
+.instructor-courses-workspace .course-filters-inline .sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.instructor-courses-workspace .course-filters-inline input,
+.instructor-courses-workspace .course-filters-inline select {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+}
+
+.instructor-courses-workspace .course-filters-inline select { max-width: none; }
+.instructor-courses-workspace .course-library-summary { padding: 14px 24px; }
+
+.instructor-courses-workspace .course-library-item {
+  grid-template-columns: 148px minmax(0, 1fr) minmax(190px, 270px);
+  gap: 20px;
+  padding: 20px 24px;
+}
+
+.instructor-courses-workspace .course-library-item:hover {
+  background: transparent;
+}
+
+.instructor-courses-workspace .course-library-thumb,
+.instructor-courses-workspace .course-library-thumb-placeholder {
+  width: 148px;
+  height: 94px;
+}
+
+.instructor-courses-workspace .course-library-main h2 { line-height: 1.35; }
+.instructor-courses-workspace .course-library-actions { gap: 8px; }
+.instructor-courses-workspace .course-library-actions .q-btn { min-height: 36px; }
+.instructor-courses-workspace .q-page { gap: 14px; flex-wrap: wrap; }
+
+@media (max-width: 1020px) {
+  .instructor-courses-workspace .course-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 0;
+  }
+
+  .instructor-courses-workspace .course-filters-inline { width: 100%; }
+}
+
+@media (max-width: 740px) {
+  .instructor-courses-workspace { padding: 24px 16px 44px; }
+  .instructor-courses-workspace .q-heading { align-items: stretch; gap: 14px; }
+  .instructor-courses-workspace .q-heading > .q-btn { width: 100%; }
+  .instructor-courses-workspace .course-toolbar { gap: 8px; padding: 0 16px 16px; }
+  .instructor-courses-workspace .q-tabs {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+    overflow-x: auto;
+  }
+  .instructor-courses-workspace .q-tabs button { min-height: 52px; padding-inline: 2px; font-size: 12px; }
+  .instructor-courses-workspace .course-filters-inline {
+    grid-template-columns: minmax(0, 1fr) minmax(125px, 155px);
+    gap: 8px;
+  }
+  .instructor-courses-workspace .course-library-summary { padding: 13px 18px; }
+  .instructor-courses-workspace .course-library-item { padding: 16px 18px; }
+}
+
+@media (max-width: 520px) {
+  .instructor-courses-workspace .course-filters-inline { grid-template-columns: minmax(0, 1fr); }
+  .instructor-courses-workspace .course-library-item {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .instructor-courses-workspace .course-library-thumb,
+  .instructor-courses-workspace .course-library-thumb-placeholder {
+    width: 88px;
+    height: 72px;
+  }
+  .instructor-courses-workspace .course-library-main h2 { font-size: 15px; }
+  .instructor-courses-workspace .course-library-main p { line-height: 1.5; }
+  .instructor-courses-workspace .course-library-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}

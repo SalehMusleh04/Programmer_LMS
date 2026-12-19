@@ -22,7 +22,48 @@ export default function CourseDetailsPricing() {
   const showToast = (type, title, message) => setToast({ type, title, message, id: Date.now() });
   useEffect(() => { if (!toast) return undefined; const timer = window.setTimeout(() => setToast(null), 5500); return () => window.clearTimeout(timer); }, [toast]);
   useEffect(() => { if (!location.state?.courseToast) return; setToast(location.state.courseToast); navigate(location.pathname, { replace: true, state: null }); }, [location.key]);
-  useEffect(() => { const c = new AbortController(); fetchCategories(c.signal).then(setCategories).catch(() => {}); if (courseId) fetchCourse(courseId, c.signal).then((x) => { setCourseMeta(x); setForm({ title: x.title || "", description: x.description || "", category_id: String(x.category_id || ""), level: x.level || "beginner", price: x.price ?? "" }); setPreview(x.thumbnail_url || (String(x.thumbnail || "").startsWith("http") ? x.thumbnail : "")); setState((s) => ({ ...s, loading: false })); }).catch(() => { const message = "We couldn’t load this course. Check that it still exists and try again."; setState((s) => ({ ...s, loading: false, error: message })); showToast("error", "Course unavailable", message); }); return () => c.abort(); }, [courseId]);
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchCategories(controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) setCategories(data);
+      })
+      .catch(() => {
+        // Categories are optional to loading the course itself.
+      });
+
+    if (courseId) {
+      fetchCourse(courseId, controller.signal)
+        .then((course) => {
+          if (controller.signal.aborted) return;
+          setCourseMeta(course);
+          setForm({
+            title: course.title || "",
+            description: course.description || "",
+            category_id: String(course.category_id || ""),
+            level: course.level || "beginner",
+            price: course.price ?? "",
+          });
+          setPreview(
+            course.thumbnail_url ||
+              (String(course.thumbnail || "").startsWith("http") ? course.thumbnail : ""),
+          );
+          setState((current) => ({ ...current, loading: false, error: "" }));
+        })
+        .catch((error) => {
+          // React StrictMode intentionally aborts the first effect during its
+          // development remount. That cancellation must not look like a 404.
+          if (controller.signal.aborted || error.code === "ERR_CANCELED") return;
+
+          const message = "We couldn’t load this course. Check that it still exists and try again.";
+          setState((current) => ({ ...current, loading: false, error: message }));
+          showToast("error", "Course unavailable", message);
+        });
+    }
+
+    return () => controller.abort();
+  }, [courseId]);
   useEffect(() => () => { if (preview.startsWith("blob:")) URL.revokeObjectURL(preview); }, [preview]);
   const canEdit = !courseId || courseMeta?.can_edit === true;
   const save = async (f) => { if (!courseId || !canEdit || f.title.trim().length < 3) return; const x = await updateCourse(courseId, payload(f)); if (file) { setState((s) => ({ ...s, status: "Uploading thumbnail…", uploadProgress: 0 })); const u = await uploadCourseThumbnail(courseId, file, (uploadProgress) => setState((s) => ({ ...s, uploadProgress }))); setPreview(u.url); setCourseMeta((current) => ({ ...current, thumbnail: u.thumbnail, thumbnail_url: u.url })); setFile(null); setState((s) => ({ ...s, uploadProgress: null })); } setState((s) => ({ ...s, hasUnsavedChanges: false })); return x; };
