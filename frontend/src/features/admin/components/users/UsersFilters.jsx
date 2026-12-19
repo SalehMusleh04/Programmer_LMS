@@ -7,7 +7,7 @@ import { ROLES, STATUSES } from "../../utils/userManagement";
 export default function UsersFilters({
     filters, update, reset, invalidDate, statuses = STATUSES, showRoles = true,
     searchLabel = "Search users by name, email or phone", searchPlaceholder = "Search users...",
-    dateFrom = "registered_from", dateTo = "registered_to", children,
+    dateFrom = "registered_from", dateTo = "registered_to", children, heading,
     tabOptions = showRoles ? ROLES : [], tabField = "role", showStatusSelect = true, showDates = true, resetWithDates = false,
 }) {
     const resetButton = <button type="button" className="athar-reset" onClick={reset}>
@@ -17,6 +17,7 @@ export default function UsersFilters({
     return (
         <div className="athar-users-filters">
             <div className="athar-filter-line">
+                {heading}
                 {tabOptions.length > 0 && <div
                     className="athar-role-tabs"
                     role="group"

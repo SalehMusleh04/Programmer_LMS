@@ -1,3 +1,4 @@
+import AdminPageHeader from "../components/ui/AdminPageHeader";
 import { useCallback } from "react";
 import { createPortal } from "react-dom";
 import useAdminPortal from "../hooks/useAdminPortal";
@@ -45,12 +46,11 @@ export default function AdminUsers({ scope = "users" }) {
 
     return (
         <div className="athar-users-page">
-            <motion.header className="athar-panel athar-users-header" initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : .4 }}>
-                <div><h1 id="athar-users-heading" tabIndex={-1}>{title}</h1><p>{description}</p></div>
+            <AdminPageHeader title={title} description={description} headingId="athar-users-heading">
                 <Button className="athar-export-button" disabled={exportDisabled} onClick={state.exportResults}>
                     {state.exporting ? <Spinner /> : <Download size={18} />} {state.exporting ? "Exporting..." : `Export ${title}`}
                 </Button>
-            </motion.header>
+            </AdminPageHeader>
             <UsersKpis request={state.statistics} status={state.filters.status} onSelect={(value) => state.updateFilter("status", value)} retry={state.reload} label={title} />
             <motion.section className="athar-panel athar-users-table-panel" aria-label={`${title} listing`} initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : .25 }}>
                 <UsersFilters filters={state.filters} update={state.updateFilter} reset={state.resetFilters} invalidDate={state.invalidDate}

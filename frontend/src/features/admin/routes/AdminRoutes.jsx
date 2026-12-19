@@ -21,6 +21,8 @@ import { Spinner } from "../components/ui/Spinner";
 const AdminInstructorApplications = lazy(() => import("../pages/AdminInstructorApplications"));
 const AdminUsers = lazy(() => import("../pages/AdminUsers"));
 const AdminCatalog = lazy(() => import("../pages/AdminCatalog"));
+const AdminPayments = lazy(() => import("../pages/AdminPayments"));
+const AdminReviews = lazy(() => import("../pages/AdminReviews"));
 
 export default function AdminRoutes() {
     return (
@@ -33,6 +35,8 @@ export default function AdminRoutes() {
 
                 <Route element={<AdminProtectedRoute />}>
                     <Route element={<AdminLayout />}>
+                        <Route path="payments/:id?" element={<Suspense fallback={<Spinner />}><AdminPayments /></Suspense>} />
+                        <Route path="reviews/:id?" element={<Suspense fallback={<Spinner />}><AdminReviews /></Suspense>} />
                         <Route path="instructor-applications" element={<Suspense fallback={<Spinner />}><AdminInstructorApplications /></Suspense>} />
                         <Route path="users/:id?" element={<Suspense fallback={<Spinner />}><AdminUsers /></Suspense>} />
                         <Route path="instructors/:id?" element={<Suspense fallback={<Spinner />}><AdminUsers key="instructors" scope="instructors" /></Suspense>} />
