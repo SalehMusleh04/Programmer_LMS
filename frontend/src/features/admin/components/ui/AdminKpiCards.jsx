@@ -44,30 +44,40 @@ export default function AdminKpiCards({
             data-card-count={cards.length}
             aria-label={sectionLabel}
         >
-            {cards.map(({ key, label, icon: Icon, filter }, index) => {
-                const share = stats ? percent(stats[key], stats.total) : null;
+            {cards.map(({ key, label, icon: Icon, filter, format, caption, visualization, percentage, featured }, index) => {
+                const mode = visualization ?? (key === "total" ? "trend" : "percentage");
+                const share = stats && mode === "percentage" ? (percentage?.(stats) ?? percent(stats[key], stats.total)) : null;
+                const value = stats ? (format ? format(stats[key]) : stats[key]?.toLocaleString("en-US") ?? "—") : null;
+                const detail = caption ?? (mode === "trend" ? `${trendLabel} · Last 30 days (UTC)` : mode === "percentage" ? `Share of all ${population}` : "");
+                const accessibleDetail = caption ?? (mode === "trend"
+                    ? `${points?.reduce((sum, day) => sum + day.count, 0) ?? 0} ${trendLabel?.toLowerCase()} in the last 30 days.`
+                    : mode === "percentage" ? `${share} percent of all ${population}.` : "");
+                const hasAction = typeof onSelect === "function" && filter !== undefined;
+                const Surface = hasAction ? motion.button : motion.div;
                 return (
-                    <motion.button
+                    <Surface
                         key={key}
-                        type="button"
+                        type={hasAction ? "button" : undefined}
                         className="athar-kpi"
                         data-kpi={key}
-                        aria-pressed={status === filter}
+                        data-visualization={visualization}
+                        data-featured={featured || undefined}
+                        aria-pressed={hasAction ? status === filter : undefined}
                         aria-label={
                             stats
-                                ? `${label}: ${stats[key]}. ${key === "total" ? points.reduce((sum, day) => sum + day.count, 0) + ` ${trendLabel.toLowerCase()} in the last 30 days.` : `${share} percent of all ${population}.`} Filter ${filterLabel}`
+                                ? `${label}: ${value}. ${accessibleDetail}${hasAction ? ` Filter ${filterLabel}` : ""}`
                                 : label
                         }
-                        disabled={!stats}
-                        onClick={() => onSelect(filter)}
+                        disabled={hasAction ? !stats : undefined}
+                        onClick={hasAction ? () => onSelect(filter) : undefined}
                         initial={reduced ? false : { opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{
                             duration: reduced ? 0 : 0.35,
                             delay: reduced ? 0 : index * 0.035,
                         }}
-                        whileHover={!reduced && stats ? { y: -3 } : undefined}
-                        whileTap={!reduced && stats ? { scale: 0.985 } : undefined}
+                        whileHover={hasAction && !reduced && stats ? { y: -3 } : undefined}
+                        whileTap={hasAction && !reduced && stats ? { scale: 0.985 } : undefined}
                     >
                         <span className="athar-kpi-head">
                             <span>{label}</span>
@@ -86,20 +96,20 @@ export default function AdminKpiCards({
                         ) : (
                             <>
                                 <span className="athar-kpi-number">
-                                    {animate ? (
+                                    {animate && !format && typeof stats[key] === "number" ? (
                                         <CountUp
                                             end={stats[key]}
                                             duration={1}
                                             separator=","
                                         />
                                     ) : (
-                                        stats[key].toLocaleString("en-US")
+                                        value
                                     )}
                                 </span>
-                                {key === "total" ? (
+                                {mode === "trend" ? (
                                     <>
                                         <span className="athar-kpi-caption">
-                                            {trendLabel} · Last 30 days (UTC)
+                                            {detail}
                                         </span>
                                         <span
                                             className="athar-sparkline"
@@ -144,10 +154,10 @@ export default function AdminKpiCards({
                                             </ResponsiveContainer>
                                         </span>
                                     </>
-                                ) : (
+                                ) : mode === "percentage" ? (
                                     <>
                                         <span className="athar-kpi-caption">
-                                            Share of all {population}
+                                            {detail}
                                         </span>
                                         <span
                                             className="athar-radial"
@@ -187,10 +197,10 @@ export default function AdminKpiCards({
                                             <span>{share}%</span>
                                         </span>
                                     </>
-                                )}
+                                ) : detail && <span className="athar-kpi-caption">{detail}</span>}
                             </>
                         )}
-                    </motion.button>
+                    </Surface>
                 );
             })}
         </section>

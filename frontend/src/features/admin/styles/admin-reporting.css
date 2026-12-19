@@ -1,0 +1,299 @@
+.admin-root :is(.athar-report-grid, .athar-review-sheet) {
+    --athar-report-success: var(--athar-ring-success);
+    --athar-report-danger: var(--athar-ring-danger);
+    --athar-report-pending: var(--athar-ring-pending);
+    --athar-report-neutral: var(--athar-ring-neutral);
+}
+.admin-root .athar-report-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+    gap: var(--admin-layout-gap, 16px);
+    align-items: start;
+}
+.admin-root .athar-report-main, .admin-root .athar-report-side {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.admin-root .athar-report-side[data-sticky="true"] {
+    position: sticky;
+    top: calc(var(--admin-layout-gutter, 16px) + 64px);
+}
+.admin-root .athar-report-card { padding: clamp(16px, 2vw, 24px); min-width: 0; }
+.admin-root .athar-report-card > header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 12px;
+}
+.admin-root .athar-report-card h2 { margin: 0; font-size: 1rem; font-weight: 650; }
+.admin-root .athar-report-card p { margin: 6px 0 12px; }
+.admin-root .athar-report-chart .recharts-default-tooltip, .admin-root .athar-report-donut .recharts-default-tooltip {
+    background: var(--athar-soft) !important; border-color: var(--athar-line) !important; color: inherit !important;
+}
+.admin-root .athar-report-chart .recharts-cartesian-axis-tick-value { fill: currentColor; font-size: 11px; }
+.admin-root .athar-report-chart { height: 236px; min-width: 0; }
+.admin-root .athar-report-donut { position: relative; height: 155px; }
+.admin-root .athar-donut-total { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
+.admin-root .athar-donut-total strong { font-size: 1.4rem; }
+.admin-root .athar-report-legend, .admin-root .athar-report-progress-list, .admin-root .athar-report-form { display: grid; gap: 8px; }
+.admin-root .athar-report-legend button, .admin-root .athar-report-progress-list button {
+    display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 10px;
+    text-align: start; font: inherit; color: inherit; cursor: pointer;
+    background: var(--athar-soft); border: 1px solid transparent;
+}
+.admin-root .athar-report-legend button:hover, .admin-root .athar-report-progress-list button:hover { border-color: var(--athar-line); }
+.admin-root .athar-report-legend button[aria-pressed="true"], .admin-root .athar-report-progress-list button[aria-pressed="true"] {
+    outline: 1px solid currentColor;
+}
+.admin-root .athar-report-legend button i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.admin-root .athar-report-legend button strong { margin-inline-start: auto; text-align: end; }
+.admin-root .athar-report-progress-list button { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.admin-root .athar-report-progress-list progress {
+    grid-column: 1 / -1; width: 100%; height: 8px; border: 0; border-radius: 999px;
+    overflow: hidden; appearance: none; background: var(--athar-chart-track);
+}
+.admin-root .athar-report-progress-list progress::-webkit-progress-bar { background: var(--athar-chart-track); }
+.admin-root .athar-report-progress-list progress::-webkit-progress-value { background: var(--athar-report-success); border-radius: 999px; }
+.admin-root .athar-report-progress-list progress::-moz-progress-bar { background: var(--athar-report-success); border-radius: 999px; }
+.admin-root .athar-report-student { display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+.admin-root .athar-report-student small, .admin-root .athar-report-progress-list small { display: block; }
+.admin-root .athar-report-course { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.admin-root .athar-report-course img { width: 36px; height: 32px; object-fit: cover; border-radius: 8px; flex: none; }
+.admin-root .athar-report-card .athar-filter-field { flex-wrap: wrap; }
+.admin-root .athar-report-form textarea {
+    width: 100%; min-height: 90px; padding: 10px; resize: vertical; color: inherit;
+    background: var(--adm-surface); border: 1px solid var(--athar-line); border-radius: 12px;
+}
+.admin-root .athar-report-form .athar-role-tabs { justify-self: start; flex-wrap: wrap; }
+.admin-root .athar-report-description { overflow-wrap: anywhere; white-space: pre-wrap; }
+.admin-root .athar-sheet-footer:has(.athar-report-actions), .admin-root .athar-report-actions { flex-wrap: wrap; }
+.admin-root .athar-report-actions { display: flex; gap: 8px; align-items: center; }
+.admin-root .athar-report-grid .athar-kpi[role], .admin-root .athar-report-grid div.athar-kpi { cursor: default; }
+.admin-root .athar-report-grid .athar-kpi[data-visualization="none"] { grid-template-columns: minmax(0, 1fr); }
+.admin-root .athar-report-grid .athar-kpi[data-featured="true"] { background: var(--adm-primary); color: var(--adm-ink); }
+.admin-root .athar-report-grid .athar-kpi[data-featured="true"] .athar-kpi-icon { background: rgb(255 255 255 / 56%); }
+.admin-root .athar-report-grid .athar-kpi[data-featured="true"] .athar-kpi-caption { color: #26331b; }
+.admin-root .athar-report-grid .athar-data-table { min-width: 720px; }
+.admin-root :is(.athar-report-grid, .athar-review-sheet) .athar-user-badge:is([data-value="paid"], [data-value="clear"], [data-value="visible"], [data-value="active"]) { --athar-report-status: var(--athar-report-success); }
+.admin-root :is(.athar-report-grid, .athar-review-sheet) .athar-user-badge:is([data-value="failed"], [data-value="flagged"]) { --athar-report-status: var(--athar-report-danger); }
+.admin-root :is(.athar-report-grid, .athar-review-sheet) .athar-user-badge[data-value="pending"] { --athar-report-status: var(--athar-report-pending); }
+.admin-root :is(.athar-report-grid, .athar-review-sheet) .athar-user-badge[data-value="analyzing"] { --athar-report-status: var(--athar-ring-info); }
+.admin-root :is(.athar-report-grid, .athar-review-sheet) .athar-user-badge[data-value] {
+    color: var(--adm-foreground);
+    background: color-mix(in srgb, var(--athar-report-status, var(--athar-report-neutral)) 16%, var(--adm-surface));
+}
+.admin-root :is(.athar-report-grid, .athar-review-sheet) .athar-user-badge[data-value] .athar-badge-dot {
+    background: var(--athar-report-status, var(--athar-report-neutral));
+}
+@media (max-width: 1199px) {
+    .admin-root .athar-report-grid { grid-template-columns: minmax(0, 1fr); }
+    .admin-root .athar-report-side[data-sticky] { position: static; }
+}
+@media (max-width: 640px) {
+    .admin-root .athar-report-grid .athar-kpi-grid[data-card-count="3"] { grid-template-columns: minmax(0, 1fr); }
+}
+
+.admin-root .athar-report-scope {
+    padding: 9px clamp(12px, 1.5vw, 18px);
+}
+.admin-root .athar-report-scope > .athar-report-actions { justify-content: flex-start; gap: 8px 12px; }
+.admin-root .athar-report-scope > .athar-report-actions:has(.athar-role-tabs) { justify-content: flex-end; }
+.admin-root .athar-report-scope .athar-role-tabs { margin-inline-end: auto; }
+.admin-root .athar-report-scope .athar-role-tabs { padding: 3px; }
+.admin-root .athar-report-scope .athar-role-tabs button { min-height: 36px; padding-block: 6px; }
+.admin-root .athar-report-scope .athar-error-text { margin: 6px 0 0; text-align: end; color: var(--athar-red); }
+.admin-root .athar-report-table-title {
+    margin: 0; color: var(--adm-foreground); font-size: 1rem; font-weight: 650; line-height: 1.3;
+}
+.admin-root .athar-report-grid .athar-users-filters { gap: 10px; }
+.admin-root .athar-report-chart { height: clamp(190px, 24vw, 270px); }
+.admin-root .athar-report-donut-large .athar-report-donut { height: clamp(184px, 19vw, 220px); }
+.admin-root .athar-revenue-courses button { background: transparent; }
+.admin-root .athar-revenue-courses button:hover, .admin-root .athar-revenue-courses button[aria-pressed="true"] { background: var(--athar-soft); }
+.admin-root .athar-revenue-courses .athar-report-course strong { overflow-wrap: anywhere; }
+.admin-root .athar-rating-distribution { gap: 2px; }
+.admin-root .athar-rating-distribution button {
+    grid-template-columns: max-content minmax(0, 1fr) minmax(76px, max-content);
+    align-items: center;
+    padding: 4px 2px;
+    gap: 3px 8px;
+    border-radius: 8px;
+    background: transparent;
+}
+.admin-root .athar-rating-distribution button:hover,
+.admin-root .athar-rating-distribution button[aria-pressed="true"] { background: var(--athar-soft); }
+.admin-root .athar-rating-distribution button > span:nth-of-type(2) { grid-area: 1 / 3; text-align: end; font-variant-numeric: tabular-nums; }
+.admin-root .athar-rating-distribution progress { grid-area: 1 / 2; height: 6px; }
+.admin-root .athar-course-trigger { max-width: 220px; }
+.admin-root .athar-course-trigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-root .athar-course-options {
+    width: min(290px, var(--radix-popover-content-available-width));
+    max-height: var(--radix-popover-content-available-height);
+    overflow: auto;
+}
+.admin-root .athar-course-search { position: relative; margin-bottom: 4px; }
+.admin-root .athar-course-search > svg { position: absolute; inset-inline-start: 10px; top: 50%; translate: 0 -50%; pointer-events: none; }
+.admin-root .athar-course-search > input { width: 100%; padding-inline-start: 33px; }
+.admin-root .athar-course-option-list > button {
+    width: 100%; text-align: start; border: 0; color: inherit; background: transparent;
+}
+.admin-root .athar-course-option-list > button:is(:hover, :focus-visible, [aria-selected="true"]) { background: var(--athar-soft); }
+.admin-root .athar-course-options > p { padding: 8px; color: var(--adm-muted); }
+
+.admin-root .athar-ai-overview { display: grid; gap: 8px; }
+.admin-root .athar-ai-overview > div { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 8px; }
+.admin-root .athar-ai-overview > div > svg, .admin-root .athar-ai-queue svg { color: var(--adm-muted); }
+.admin-root .athar-ai-queue { display: grid; gap: 4px; margin-top: 12px; }
+.admin-root .athar-ai-queue button {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center;
+    padding: 7px 8px; text-align: start; border: 0; border-radius: 8px;
+    color: inherit; background: var(--athar-soft); cursor: pointer;
+}
+.admin-root .athar-ai-overview-actions { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--athar-line); }
+.admin-root .athar-usage-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0 0; }
+.admin-root .athar-usage-summary dd { margin: 2px 0; font-size: 1.2rem; font-weight: 650; }
+.admin-root .athar-usage-summary small { color: var(--adm-muted); }
+
+.admin-root .athar-settings-stack,
+.admin-root .athar-settings-control,
+.admin-root .athar-settings-modes,
+.admin-root .athar-settings-playground { display: grid; gap: 12px; }
+.admin-root .athar-settings-stack :is(h3, h4, p),
+.admin-root .athar-gemini-dialog p { margin: 0; }
+.admin-root .athar-settings-stack :is(h3, h4) { font-size: .95rem; font-weight: 650; }
+.admin-root .athar-settings-stack p,
+.admin-root .athar-settings-mode small,
+.admin-root .athar-settings-toggle p,
+.admin-root .athar-gemini-dialog p { color: var(--adm-muted); font-size: .83rem; line-height: 1.45; }
+.admin-root .athar-settings-stack p.athar-error-text,
+.admin-root .athar-gemini-dialog p.athar-error-text { color: var(--athar-red); }
+.admin-root .athar-settings-tabs { justify-self: stretch; }
+.admin-root .athar-settings-tabs button { display: inline-flex; justify-content: center; align-items: center; gap: 5px; flex: 1 1 auto; }
+.admin-root .athar-settings-intro { display: flex; align-items: flex-start; gap: 10px; }
+.admin-root .athar-settings-intro > :is(.athar-section-icon, .athar-confirm-icon) { flex: none; }
+.admin-root .athar-settings-intro > div { min-width: 0; flex: 1; }
+.admin-root .athar-settings-intro h3 { margin: 0 0 3px; }
+.admin-root .athar-settings-toggle {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px;
+    padding: 12px; border-radius: 12px; background: var(--athar-soft);
+}
+.admin-root .athar-ai-switch {
+    width: 44px; height: 26px; padding: 3px; border: 1px solid var(--athar-line);
+    border-radius: 999px; background: var(--adm-surface); cursor: pointer;
+}
+.admin-root .athar-ai-switch > span { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--adm-muted); transition: transform 160ms ease; }
+.admin-root .athar-ai-switch[data-state="checked"] { background: var(--adm-primary); border-color: transparent; }
+.admin-root .athar-ai-switch[data-state="checked"] > span { transform: translateX(18px); background: var(--adm-ink); }
+.admin-root .athar-settings-modes { gap: 7px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.admin-root .athar-settings-modes legend { margin-bottom: 7px; padding: 0; font-weight: 650; }
+.admin-root .athar-settings-mode {
+    display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 8px;
+    width: 100%; text-align: start; color: inherit; background: transparent; cursor: pointer;
+    padding: 8px 10px; border: 1px solid var(--athar-line); border-radius: 12px;
+}
+.admin-root .athar-settings-mode strong,
+.admin-root .athar-settings-mode small { display: block; }
+.admin-root .athar-settings-mode:has(input:checked) { background: var(--athar-soft); border-color: currentColor; }
+.admin-root .athar-settings-radio { width: 15px; height: 15px; border: 1px solid currentColor; border-radius: 50%; display: grid; place-items: center; }
+.admin-root .athar-settings-mode:has(input:checked) .athar-settings-radio::after {
+    content: ""; background: currentColor; width: 7px; height: 7px; border-radius: 50%;
+}
+.admin-root .athar-settings-control { gap: 6px; }
+.admin-root .athar-settings-control > button[role="combobox"] { width: 100%; }
+.admin-root .athar-settings-control > button:not([role="combobox"]), .admin-root .athar-settings-playground > button { justify-self: start; }
+.admin-root .athar-settings-provider { display: grid; gap: 10px; padding: 12px; border-radius: 12px; background: var(--athar-soft); }
+.admin-root .athar-settings-provider > button { justify-self: start; }
+.admin-root .athar-settings-provider .athar-settings-intro { flex-wrap: wrap; }
+.admin-root .athar-settings-provider .athar-user-badge { align-self: flex-start; }
+.admin-root .athar-settings-playground { padding: 12px; border-radius: 12px; background: var(--athar-soft); }
+.admin-root .athar-settings-stack textarea {
+    width: 100%; min-height: 84px; padding: 10px; resize: vertical; font: inherit;
+    background: var(--adm-surface); color: inherit; border: 1px solid var(--athar-line); border-radius: 10px;
+}
+.admin-root .athar-settings-result { display: grid; gap: 8px; margin: 0; }
+.admin-root .athar-settings-result dt { font-size: .76rem; color: var(--adm-muted); }
+.admin-root .athar-settings-result dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.admin-root .athar-settings-footer, .admin-root .athar-gemini-actions {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+}
+.admin-root .athar-settings-footer > span { font-size: .8rem; color: var(--adm-muted); }
+.admin-root .athar-sheet-footer .athar-settings-footer button { width: auto; }
+.admin-root .athar-gemini-dialog { display: grid; gap: 14px; }
+.admin-root .athar-gemini-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px; border-radius: 12px; background: var(--athar-soft); }
+.admin-root .athar-gemini-status > span:last-child:not(.athar-user-badge) { flex-basis: 100%; font-size: .82rem; color: var(--adm-muted); }
+.admin-root .athar-gemini-intro { align-items: center; gap: 12px; }
+.admin-root .athar-gemini-icon {
+    flex: none; width: 46px; height: 46px; display: grid; place-items: center;
+    border-radius: 12px; background: var(--adm-primary); color: var(--adm-ink);
+}
+.admin-root .athar-gemini-dialog #athar-gemini-api-key:focus {
+    border-color: var(--adm-input-border);
+    outline: 2px solid var(--athar-accent-ink);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+.admin-root .athar-gemini-link {
+    display: inline-flex; justify-self: start; align-items: center; gap: 8px;
+    padding: 8px 10px; border: 1px solid var(--athar-line); border-radius: 10px;
+    color: var(--adm-foreground); background: var(--athar-soft);
+    font-size: .83rem; font-weight: 600; text-decoration: none;
+}
+.admin-root .athar-gemini-link svg { flex: none; color: var(--athar-accent-ink); }
+.admin-root .athar-gemini-link:hover { border-color: var(--athar-accent-ink); background: var(--adm-surface); }
+.admin-root .athar-gemini-link:focus-visible { outline: 2px solid var(--athar-accent-ink); outline-offset: 2px; }
+.admin-root :is(.athar-ai-switch, .athar-course-option-list > button, .athar-ai-queue > button):focus-visible,
+.admin-root .athar-settings-mode:has(input:focus-visible) { outline: 2px solid var(--athar-accent-ink); outline-offset: 2px; }
+@media (max-width: 460px) {
+    .admin-root .athar-settings-tabs button { padding-inline: 7px; }
+    .admin-root .athar-settings-footer > .athar-report-actions { margin-inline-start: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .admin-root .athar-ai-switch > span { transition: none; }
+}
+
+.admin-root .athar-ai-queue small { padding: 2px 8px 0; color: var(--adm-muted); }
+.admin-root .athar-ai-usage .athar-report-donut { height: clamp(165px, 16vw, 188px); }
+.admin-root .athar-ai-usage .athar-usage-note { margin: 10px 0 0; color: var(--adm-muted); font-size: .8rem; }
+
+.admin-root .athar-reviews-table .athar-data-table { min-width: 920px; }
+.admin-root .athar-reviews-table .athar-data-table td { padding: 9px 8px; }
+.admin-root .athar-reviews-table .athar-data-table :is(td, th):first-child { width: 70px; white-space: nowrap; }
+.admin-root .athar-reviews-table .athar-data-table :is(td, th):nth-child(6) { min-width: 180px; }
+.admin-root .athar-reviews-table .athar-data-table :is(td, th):nth-child(9) { white-space: nowrap; }
+.admin-root .athar-review-preview, .admin-root .athar-review-comment {
+    text-align: start; overflow-wrap: anywhere; unicode-bidi: isolate; line-height: 1.55;
+}
+.admin-root .athar-review-preview {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.admin-root :is(.athar-review-preview, .athar-review-comment):dir(rtl) {
+    font-family: Tahoma, Arial, sans-serif; font-size: .9rem; line-height: 1.65;
+}
+.admin-root .athar-reviews-table .athar-data-table tbody tr:focus-within td {
+    background: color-mix(in srgb, var(--athar-soft), var(--athar-ring-info) 12%);
+}
+.admin-root .athar-reviews-table .athar-data-table tbody tr[data-selected="true"] td {
+    background: color-mix(in srgb, var(--athar-soft), var(--athar-ring-success) 18%);
+    color: var(--adm-foreground);
+}
+.admin-root .athar-reviews-table .athar-data-table tbody tr[data-selected="true"]:is(:hover, :focus-within, :active) td {
+    background: color-mix(in srgb, var(--athar-soft), var(--athar-ring-success) 23%);
+}
+.admin-root .athar-reviews-table .athar-data-table tbody tr[data-selected="true"] td:first-child {
+    box-shadow: inset 3px 0 var(--athar-ring-success);
+}
+
+.admin-root .athar-review-sheet :is(button, input):focus-visible {
+    outline: 2px solid var(--athar-accent-ink); outline-offset: 2px;
+}
+.admin-root .athar-review-sheet .athar-review-analysis { display: grid; gap: 4px; }
+.admin-root .athar-review-sheet :is(.athar-review-analysis, .athar-review-admin-decision, .athar-review-history) p { margin: 0; }
+.admin-root .athar-review-sheet .athar-review-admin-decision { border-inline-start: 3px solid var(--athar-ring-info); display: grid; gap: 4px; }
+.admin-root .athar-review-history { list-style: none; margin: 0; padding: 0; }
+.admin-root .athar-review-history li { display: grid; grid-template-columns: auto 1fr; gap: 8px; padding: 8px 0; }
+.admin-root .athar-review-history li + li { border-top: 1px solid var(--athar-line); }
+.admin-root .athar-review-history li > div { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.admin-root .athar-review-history time { color: var(--adm-muted); font-size: .8rem; }
+.admin-root .athar-review-history .athar-section-icon { width: 30px; height: 30px; background: var(--athar-soft); }
+.admin-root .athar-review-sheet .athar-review-footer { justify-content: flex-end; }
+.admin-root .athar-review-sheet .athar-review-footer button { width: auto; min-height: 40px; }

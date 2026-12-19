@@ -8,14 +8,6 @@
     outline: none;
 }
 
-.admin-root .athar-applications-page .athar-kpi[data-kpi="rejected"] {
-    --athar-kpi-color: var(--adm-danger);
-}
-
-.admin-root .athar-applications-page .athar-kpi[data-kpi="approved"] {
-    --athar-kpi-color: var(--athar-green);
-}
-
 .admin-root .athar-application-sheet {
     width: min(680px, calc(100vw - 24px));
 }

@@ -4,7 +4,7 @@ import useAdminPortal from "../../hooks/useAdminPortal";
 
 const EMPTY_OPTION = "__all__";
 
-export default function AdminSelect({ label, value, options, onChange, disabled = false }) {
+export default function AdminSelect({ label, value, options, onChange, disabled = false, portalContainer, collisionBoundary }) {
     const container = useAdminPortal();
     return (
         <Select.Root
@@ -24,11 +24,12 @@ export default function AdminSelect({ label, value, options, onChange, disabled 
                     />
                 </Select.Icon>
             </Select.Trigger>
-            <Select.Portal container={container}>
+            <Select.Portal container={portalContainer ?? container}>
                 <Select.Content
                     position="popper"
                     sideOffset={6}
                     collisionPadding={12}
+                    collisionBoundary={collisionBoundary}
                     className="athar-select-content"
                     align="start"
                 >
