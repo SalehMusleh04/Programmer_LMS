@@ -44,9 +44,12 @@ class CourseDetailsPricingController extends Controller
                     'title' => trim($sectionData['title']),
                     'order' => $sectionIndex + 1,
                 ]);
+                if (Schema::hasColumn('sections', 'original_section_id')) {
+                    $section->update(['original_section_id' => $section->id]);
+                }
 
                 foreach (($sectionData['lessons'] ?? []) as $lessonIndex => $lessonData) {
-                    $section->lessons()->create([
+                    $lesson = $section->lessons()->create([
                         'title' => trim($lessonData['title']),
                         'type' => $lessonData['type'],
                         'video_url' => $lessonData['type'] === 'video' ? $lessonData['video_url'] : null,
@@ -54,6 +57,9 @@ class CourseDetailsPricingController extends Controller
                         'duration' => $lessonData['duration'] ?? null,
                         'order' => $lessonIndex + 1,
                     ]);
+                    if (Schema::hasColumn('lessons', 'original_lesson_id')) {
+                        $lesson->update(['original_lesson_id' => $lesson->id]);
+                    }
                 }
             }
 

@@ -22,7 +22,9 @@ function SourceSelect({ label, items, value, onChange }) {
   return <label className="q-field">{label}
     <select required value={value} onChange={e => onChange(e.target.value)}>
       <option value="">Choose a {label.toLowerCase()}</option>
-      {items.map(item => <option key={item.id} value={item.id} disabled={item.quiz_source_editable === false}>{item.title}{item.quiz_source_editable === false ? " · start a revision to edit" : ""}</option>)}
+      {items.map(item => <option key={item.id} value={item.id} disabled={item.quiz_source_editable === false}>
+        {item.title} · ID {item.id}{item.quiz_source_id && Number(item.quiz_source_id) !== Number(item.id) ? ` · editable content ID ${item.quiz_source_id}` : ""}{item.quiz_source_editable === false ? " · start a revision to edit" : ""}
+      </option>)}
     </select>
     {!items.length && <small>No {label.toLowerCase()}s available.</small>}
   </label>;
@@ -85,7 +87,7 @@ export default function QuizForm({ quiz, courses }) {
   async function submit(event) {
     event.preventDefault();
     if (saving || invalidCount || invalidDates) return;
-    const published = event.nativeEvent.submitter?.value === "publish" || Boolean(quiz?.is_published);
+    const published = Boolean(quiz?.is_published);
     let payload;
     try {
       payload = quizPayload(form, published, courses.data || [], sources.data);
@@ -104,7 +106,9 @@ export default function QuizForm({ quiz, courses }) {
       const saved = await saveQuiz(quiz?.id, payload);
       navigate(quizPath + "/" + saved.id, {
         replace: true,
-        state: { notice: quiz ? "Changes saved." : published ? "Quiz published." : "Draft saved." },
+        state: { notice: quiz
+          ? saved.is_published ? "Changes saved." : "Changes saved. Review the updated blueprint before publishing again."
+          : "Quiz setup saved. Review its blueprint to publish it for students." },
       });
     } catch (err) {
       setError(errorMessage(err));
@@ -131,8 +135,9 @@ export default function QuizForm({ quiz, courses }) {
           <fieldset className="q-stack compact" disabled={locked}>
             <SourceSelect label="Course" value={form.courseId} items={courses.data}
               onChange={courseId => change({ courseId, sectionId: "", lessonId: "" })} />
-            {!selectedCourse && !quiz && <p className="q-help">Choose an editable course to configure this quiz.</p>}
-            {selectedCourse && !quizSourceEditable && <p className="q-help">Start or resume a course revision before adding quizzes. Existing quizzes stay with their original version and cannot be edited through another version.</p>}
+            {!selectedCourse && !quiz && <p className="q-help">Choose a course to configure this quiz.</p>}
+            {selectedCourse && quizSourceEditable && <p className="q-help">For published courses, quizzes attach to the active student version and do not create a course revision.</p>}
+            {selectedCourse && !quizSourceEditable && <p className="q-help">Archived courses cannot receive new quizzes.</p>}
             <Choices label="Content source" values={["course", "section", "lesson"]} value={type}
               onChange={quizzable_type => change({ quizzable_type, sectionId: "", lessonId: "" })} />
             <LoadState request={sources} />
@@ -201,9 +206,8 @@ export default function QuizForm({ quiz, courses }) {
         {invalidDates && <p className="q-alert">Check the availability dates.</p>}
         <fieldset className="q-actions" disabled={Boolean(saving || unavailable || invalidCount || invalidDates)}>
           <button className={"q-btn" + (quiz ? " primary" : "")} type="submit" value="save">
-            {saving ? "Saving…" : quiz ? "Save changes" : "Save draft"}
+            {saving ? "Saving…" : quiz ? "Save changes" : "Save quiz setup"}
           </button>
-          {!quiz && <button className="q-btn primary" type="submit" value="publish">Publish quiz</button>}
         </fieldset>
         {quiz && <p className="q-help">{quiz.is_published ? "Changes will apply to the published quiz." : "The quiz will remain a draft."}</p>}
       </aside>

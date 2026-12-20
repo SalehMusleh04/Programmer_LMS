@@ -19,7 +19,7 @@ export default function SubmitForApproval() {
       ]);
       if (!signal.aborted) {
         setData(readiness);
-        setHistory(submissions.submissions);
+        setHistory(Array.isArray(submissions?.submissions) ? submissions.submissions : []);
         setState((current) => ({ ...current, loading: false, error: "" }));
       }
     } catch (error) {
@@ -69,7 +69,8 @@ export default function SubmitForApproval() {
   if (!data && state.error) return <div className="instructor-state error" role="alert">{state.error} <button onClick={() => setRefresh((value) => value + 1)}>Retry</button></div>;
 
   const latest = history[0];
-  const pending = latest?.status === "pending";
+  const latestStatus = typeof latest?.status === "string" ? latest.status : "";
+  const pending = latestStatus === "pending";
   const canSubmit = data?.approval_supported && data?.readiness.ready && !pending;
 
   return <div className="instructor-page">
@@ -87,7 +88,7 @@ export default function SubmitForApproval() {
 
     {latest && <section className="instructor-panel">
       <h2>Current review status</h2>
-      <p><strong>{pending ? "Pending review" : latest.status[0].toUpperCase() + latest.status.slice(1)}</strong> · Submission {latest.revision_number} · Sent {new Date(latest.submitted_at).toLocaleString()}</p>
+      <p><strong>{pending ? "Pending review" : latestStatus ? latestStatus[0].toUpperCase() + latestStatus.slice(1) : "Status unavailable"}</strong> · Submission {latest.revision_number ?? "—"} · Sent {latest.submitted_at ? new Date(latest.submitted_at).toLocaleString() : "Date unavailable"}</p>
       {pending && <p>Your course is locked while the administrator reviews this submission.</p>}
       {latest.status === "rejected" && <div role="alert"><h3>Administrator feedback</h3><p>{latest.rejection_reason}</p><p>Correct the course, then submit it again. Earlier review decisions remain in history.</p></div>}
       {latest.status === "approved" && <p>This course is published. Direct edits are disabled to preserve learner progress.</p>}

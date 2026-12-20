@@ -91,7 +91,7 @@ function Library({ courseId, student }) {
       <label>Resource type<select disabled={!!form.id} value={form.kind} onChange={e => {setForm({...form, kind:e.target.value}); setFile(null);}}>
         <option value="file">Uploaded file</option><option value="link">External link</option></select></label>
       {form.kind === "link" ? <label>Web address<input name="url" type="url" pattern="https?://.+" required value={form.url || ""} onChange={change}/></label> :
-        <label>{form.id ? "Replace file (optional)" : "Choose file"}<input type="file" accept=".pdf,.txt,.zip,.docx,.pptx,.py" required={!form.id} onChange={e => setFile(e.target.files[0])}/>
+        <label>{form.id ? (form.file_available ? "Replace file (optional)" : "Replace missing file") : "Choose file"}<input type="file" accept=".pdf,.txt,.zip,.docx,.pptx,.py" required={!form.id || !form.file_available} onChange={e => setFile(e.target.files[0])}/>
           {file && <small>{file.name} · {Math.ceil(file.size/1024)} KB · {file.type || "File"}</small>}</label>}
       <label>Section<select value={form.section_id || ""} onChange={e => setForm({...form, section_id:e.target.value, lesson_id:""})}>
         <option value="">Whole course</option>{library.sections.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}</select></label>
@@ -107,7 +107,7 @@ function Library({ courseId, student }) {
       const lesson = section?.lessons.find(l => l.id === r.lesson_id);
       return <article className="instructor-panel" key={r.id}><small>{[section?.title || "Whole course", lesson?.title].filter(Boolean).join(" / ")}</small>
         <h3>{r.title}</h3><p>{r.description}</p><p>{r.filename ? r.filename + " · " + Math.ceil(r.bytes/1024) + " KB" : "External link"} · {new Date(r.created_at).toLocaleDateString()}</p>
-        <div className="form-actions">{r.filename ? <button onClick={() => download(r)}>Download</button> : <a href={r.url} target="_blank" rel="noopener noreferrer">Open link ↗</a>}
+        <div className="form-actions">{r.filename && r.file_available ? <button onClick={() => download(r)}>Download</button> : r.filename ? <span role="status">File unavailable · replace or remove it before submitting</span> : <a href={r.url} target="_blank" rel="noopener noreferrer">Open link ↗</a>}
         {editable && <><button disabled={busy} onClick={() => open(r)}>Edit</button><button disabled={busy} onClick={() => remove(r)}>Delete</button></>}</div></article>;
     })}
     {!library.resources.length && <p className="instructor-panel">This course has no resources yet.</p>}

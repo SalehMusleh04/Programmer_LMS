@@ -119,6 +119,16 @@ function CourseContent({ courseId }) {
     );
   }
 
+  const quizSources = new Map([[`course:${data.course.id}`, data.course.title]]);
+  for (const section of data.course.sections || []) {
+    quizSources.set(`section:${section.id}`, section.title);
+    if (section.original_section_id) quizSources.set(`section:${section.original_section_id}`, section.title);
+    for (const lesson of section.lessons || []) {
+      quizSources.set(`lesson:${lesson.id}`, lesson.title);
+      if (lesson.original_lesson_id) quizSources.set(`lesson:${lesson.original_lesson_id}`, lesson.title);
+    }
+  }
+
   return (
     <>
       <div className="learning-hero">
@@ -276,11 +286,8 @@ function CourseContent({ courseId }) {
                   )}
 
                   <small>
-                    {quiz.passed
-                      ? "Passed ✓"
-                      : quiz.is_final
-                        ? "Final exam"
-                        : "Quiz"}
+                    {quiz.passed ? "Passed ✓ · " : ""}
+                    {quiz.is_final ? "Final exam" : `Quiz · ${quizSources.get(`${quiz.quizzable_type}:${quiz.quizzable_id}`) || "Course content"}`}
                   </small>
                 </div>
               ))

@@ -73,4 +73,28 @@ class ResourcesFilesTest extends TestCase
             $this->deleteJson("$base/$id")->assertConflict();
         }
     }
+
+    public function test_missing_file_can_be_replaced_and_is_reported_as_unavailable(): void
+    {
+        Storage::fake('course_materials');
+        $owner = User::factory()->create(['role' => 'instructor', 'status' => 'active']);
+        Sanctum::actingAs($owner);
+        $course = Course::create(['instructor_id' => $owner->id, 'title' => 'Draft', 'status' => 'draft']);
+        $base = "/api/instructor/courses/{$course->id}/resources";
+        $id = $this->postJson($base, [
+            'title' => 'Guide', 'kind' => 'file',
+            'file' => UploadedFile::fake()->createWithContent('guide.txt', 'Original guide'),
+        ])->assertCreated()->json('id');
+        $originalKey = CourseResource::findOrFail($id)->storage_key;
+        Storage::disk('course_materials')->delete($originalKey);
+
+        $this->getJson($base)->assertOk()->assertJsonPath('resources.0.file_available', false);
+        $this->patchJson("$base/$id", ['kind' => 'file', 'title' => 'Guide'])
+            ->assertUnprocessable()->assertJsonValidationErrors('file');
+        $this->patchJson("$base/$id", [
+            'kind' => 'file', 'title' => 'Guide',
+            'file' => UploadedFile::fake()->createWithContent('replacement.txt', 'Recovered guide'),
+        ])->assertOk()->assertJsonPath('file_available', true);
+        Storage::disk('course_materials')->assertExists(CourseResource::findOrFail($id)->storage_key);
+    }
 }

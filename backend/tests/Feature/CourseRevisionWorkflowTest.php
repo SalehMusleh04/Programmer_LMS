@@ -12,6 +12,7 @@ use App\Models\Section;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -115,6 +116,43 @@ class CourseRevisionWorkflowTest extends TestCase
         $this->postJson("/api/instructor/courses/{$course->id}/revisions")->assertCreated();
         $this->putJson("/api/instructor/courses/{$course->id}", ['title' => 'Revision mutation'])->assertOk();
         $this->assertSame('Protected published course', $course->fresh()->title);
+    }
+
+    public function test_missing_private_resource_does_not_block_revision_and_must_be_repaired_before_submission(): void
+    {
+        Storage::fake('course_materials');
+        $instructor = User::factory()->create(['role' => 'instructor', 'status' => 'active']);
+        $course = Course::create([
+            'instructor_id' => $instructor->id,
+            'title' => 'Published course with legacy missing file',
+            'status' => 'published',
+        ]);
+        $missingKey = (string) \Illuminate\Support\Str::uuid();
+        DB::table('course_resources')->insert([
+            'course_id' => $course->id,
+            'title' => 'Practice guide',
+            'storage_key' => $missingKey,
+            'filename' => 'practice-guide.pdf',
+            'bytes' => 2286,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        Sanctum::actingAs($instructor);
+        $workspaceId = $this->postJson("/api/instructor/courses/{$course->id}/revisions")
+            ->assertCreated()->json('course_version.version_course_id');
+
+        $this->assertDatabaseHas('course_resources', [
+            'course_id' => $workspaceId,
+            'title' => 'Practice guide',
+            'storage_key' => null,
+            'filename' => 'practice-guide.pdf',
+        ]);
+        $response = $this->getJson("/api/instructor/courses/{$course->id}/submission-readiness");
+        $response->assertOk()->assertJsonPath('approval_supported', true);
+        $resourceCheck = collect($response->json('readiness.checks'))->firstWhere('key', 'resource_placements');
+        $this->assertFalse($resourceCheck['passed']);
+        $this->assertStringContainsString('Replace or remove it', $resourceCheck['message']);
     }
 
     public function test_rejected_revision_keeps_the_active_course_and_can_be_resubmitted(): void

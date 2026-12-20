@@ -3,6 +3,7 @@
 namespace Tests\Feature\Student;
 
 use App\Models\Course;
+use App\Models\CourseVersion;
 use App\Models\Lesson;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
@@ -179,6 +180,103 @@ class AIQuizAttemptTest extends TestCase
         $this->postJson($this->url)->assertNotFound();
         $this->assertSame(0, Queue::size());
         Http::assertNothingSent();
+    }
+
+    public function test_student_quiz_catalog_uses_the_enrolled_published_course_version(): void
+    {
+        $canonicalId = $this->course->id;
+        $workspace = $this->course->replicate();
+        $workspace->canonical_course_id = $canonicalId;
+        $workspace->active_version_id = null;
+        $workspace->status = 'draft';
+        $workspace->save();
+
+        $version = CourseVersion::create([
+            'course_id' => $canonicalId,
+            'version_course_id' => $workspace->id,
+            'version_number' => 2,
+            'status' => 'approved',
+            'author_id' => $this->course->instructor_id,
+            'activated_at' => now(),
+        ]);
+        $this->course->update(['active_version_id' => $version->id]);
+        $this->student->enrollments()->where('course_id', $canonicalId)
+            ->update(['course_version_id' => $version->id]);
+
+        $versionSection = $workspace->sections()->create(['title' => 'Version section']);
+        $versionLesson = $versionSection->lessons()->create([
+            'type' => 'reading', 'title' => 'Version lesson', 'content' => 'Version-specific material',
+        ]);
+        $versionQuiz = $versionLesson->quizzes()->create([
+            'title' => 'Version quiz', 'difficulty' => 'medium', 'is_ai_generated' => true,
+            'question_types' => ['mcq' => 1], 'programming_language' => 'Python',
+            'questions_count' => 1, 'total_marks' => 10, 'is_published' => true,
+        ]);
+        $passedVersionQuizzes = collect(range(1, 3))->map(function ($number) use ($versionLesson) {
+            $quiz = $versionLesson->quizzes()->create([
+                'title' => "Passed version quiz {$number}", 'difficulty' => 'medium', 'is_ai_generated' => true,
+                'question_types' => ['mcq' => 1], 'programming_language' => 'Python',
+                'questions_count' => 1, 'total_marks' => 10, 'is_published' => true,
+            ]);
+            $quiz->attempts()->create([
+                'user_id' => $this->student->id, 'passed' => true, 'status' => 'completed', 'published_at' => now(),
+            ]);
+
+            return $quiz;
+        });
+        $finalQuiz = $workspace->quizzes()->create([
+            'title' => 'Version final', 'difficulty' => 'medium', 'is_ai_generated' => true,
+            'question_types' => ['mcq' => 1], 'programming_language' => 'Python',
+            'questions_count' => 1, 'total_marks' => 10, 'is_published' => true,
+        ]);
+        app(QuizBlueprintService::class)->generate($this->course->instructor, $versionQuiz->id, false);
+
+        Sanctum::actingAs($this->student);
+        $this->getJson($this->root)->assertOk()->assertJsonPath('quizzes.0.id', $versionQuiz->id)
+            ->assertJsonPath('quizzes.0.quizzable_type', 'lesson')
+            ->assertJsonPath('quizzes.0.quizzable_id', $versionLesson->id)
+            ->assertJsonPath('quizzes.4.id', $finalQuiz->id)
+            ->assertJsonPath('quizzes.4.locked_reason', 'missing_blueprint');
+        $this->postJson($this->root.'/'.$versionQuiz->id.'/attempts')
+            ->assertAccepted()->assertJsonPath('status', 'generating');
+    }
+
+    public function test_database_queue_worker_prepares_questions_and_student_submits_a_saved_result(): void
+    {
+        $this->quiz->update([
+            'question_types' => ['mcq' => 1], 'questions_count' => 1, 'total_marks' => 100,
+        ]);
+        $this->prepare();
+        $attemptId = $this->postJson($this->url)->assertAccepted()
+            ->assertJsonPath('status', 'generating')->assertJsonPath('started_at', null)->json('id');
+
+        $this->artisan('queue:work', [
+            'connection' => 'database', '--queue' => 'quiz-tests', '--once' => true,
+            '--tries' => 1, '--timeout' => 65,
+        ])->assertSuccessful();
+
+        $ready = $this->getJson($this->url.'/'.$attemptId)->assertOk()
+            ->assertJsonPath('status', 'in_progress')->assertJsonCount(1, 'questions')
+            ->assertJsonMissingPath('questions.0.correct_answer');
+        $questionId = $ready->json('questions.0.id');
+        $this->assertNotNull(QuizAttempt::findOrFail($attemptId)->started_at);
+        $this->assertNotNull(QuizAttempt::findOrFail($attemptId)->expires_at);
+        $this->postJson($this->url.'/'.$attemptId.'/submit', ['answers' => [[
+            'question_id' => $questionId, 'value' => 0, 'revision' => 0,
+        ]]])->assertOk()->assertJsonPath('status', 'submitted')->assertJsonPath('answered_count', 1);
+
+        $this->artisan('queue:work', [
+            'connection' => 'database', '--queue' => 'quiz-tests', '--once' => true,
+            '--tries' => 1, '--timeout' => 65,
+        ])->assertSuccessful();
+
+        $record = QuizAttempt::findOrFail($attemptId);
+        $this->assertSame('completed', $record->status);
+        $this->assertNotNull($record->submitted_at);
+        $this->assertContains($record->score, [0, 100]);
+        $this->assertSame(0, $record->questions()->firstOrFail()->student_answer['value']);
+        $this->getJson($this->url.'/'.$attemptId.'/result')->assertOk()
+            ->assertJsonPath('status', 'completed')->assertJsonPath('score', $record->score);
     }
 
     public function test_availability_missing_or_outdated_plan_prevents_start(): void
@@ -395,7 +493,8 @@ class AIQuizAttemptTest extends TestCase
         $this->getJson($this->root)->assertJsonPath('quizzes.0.locked_reason', 'final_locked');
         $this->postJson($this->url)->assertForbidden();
         for ($i = 1; $i <= 3; $i++) {
-            $pre = $this->lesson->section->quizzes()->create(['title' => "Pre $i", 'is_ai_generated' => $i === 3]);
+            $pre = $this->lesson->section->quizzes()->create(['title' => "Pre $i", 'is_ai_generated' => $i === 3,
+                'is_published' => true]);
             $pass = $pre->attempts()->create(['user_id' => $this->student->id, 'passed' => true,
                 'status' => 'completed']);
         }

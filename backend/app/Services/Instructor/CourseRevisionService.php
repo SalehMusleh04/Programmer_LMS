@@ -61,6 +61,135 @@ class CourseRevisionService
         return $version?->versionCourse ?? $canonical;
     }
 
+    /**
+     * Return the course tree students currently learn from for quiz placement.
+     * Quiz creation is independent of curriculum revisions: never select a draft,
+     * pending, or rejected workspace when the canonical course is published.
+     */
+    public function quizWorkspace(Course $course, User $user): Course
+    {
+        $canonical = $this->canonical($course);
+        abort_unless($canonical->instructor_id === $user->id, 404);
+        abort_if($canonical->status === 'archived', 409, 'Archived courses cannot receive new quizzes.');
+
+        if ($canonical->status !== 'published' || ! $this->available()) {
+            return $canonical;
+        }
+
+        $active = $canonical->activeVersion()->with('versionCourse')->first();
+        abort_if($active && $active->status !== 'approved', 409, 'The active course version is unavailable for quiz placement.');
+        $studentTree = $active?->versionCourse;
+        if ($active) {
+            abort_unless($studentTree
+                && (int) $studentTree->instructor_id === (int) $user->id
+                && ($studentTree->canonical_course_id
+                    ? (int) $studentTree->canonical_course_id === (int) $canonical->id
+                    : (int) $studentTree->id === (int) $canonical->id),
+                409,
+                'The active course version does not belong to this course.');
+        }
+
+        return $studentTree ?? $canonical;
+    }
+
+    /** Resolve a persisted original target to its physical row inside one course version. */
+    public function quizTargetIdInWorkspace(string $type, int $originalId, Course $workspace, bool $allowLocalLegacy = false): ?int
+    {
+        $canonical = $this->canonical($workspace);
+        if ($type === 'course') {
+            return $originalId === (int) $canonical->id ? (int) $workspace->id : null;
+        }
+
+        if (! in_array($type, ['section', 'lesson'], true)) {
+            return null;
+        }
+
+        $isCanonicalTree = (int) $workspace->id === (int) $canonical->id;
+        if ($type === 'section') {
+            $query = $workspace->sections();
+            if ($isCanonicalTree) {
+                return $query->whereKey($originalId)->value('id');
+            }
+            if (Schema::hasColumn('sections', 'original_section_id')) {
+                $mapped = (clone $query)->where('original_section_id', $originalId)->value('id');
+                if ($mapped !== null) {
+                    return (int) $mapped;
+                }
+            }
+            return $allowLocalLegacy ? $query->whereKey($originalId)->value('id') : null;
+        }
+
+        $query = DB::table('lessons')->join('sections', 'sections.id', '=', 'lessons.section_id')
+            ->where('sections.course_id', $workspace->id);
+        if ($isCanonicalTree) {
+            return $query->where('lessons.id', $originalId)->value('lessons.id');
+        }
+        if (Schema::hasColumn('lessons', 'original_lesson_id')) {
+            $mapped = (clone $query)->where('lessons.original_lesson_id', $originalId)->value('lessons.id');
+            if ($mapped !== null) {
+                return (int) $mapped;
+            }
+        }
+
+        return $allowLocalLegacy ? $query->where('lessons.id', $originalId)->value('lessons.id') : null;
+    }
+
+    /** Return stored original IDs plus local IDs used by legacy quizzes in this version. */
+    public function quizTargetIdsInWorkspace(string $type, Course $workspace): array
+    {
+        $canonical = $this->canonical($workspace);
+        if ($type === 'course') {
+            return array_values(array_unique([(int) $canonical->id, (int) $workspace->id]));
+        }
+        if (! in_array($type, ['section', 'lesson'], true)) {
+            return [];
+        }
+
+        $isCanonicalTree = (int) $workspace->id === (int) $canonical->id;
+        if ($type === 'section') {
+            $rows = $workspace->sections()->get(['id', ...(Schema::hasColumn('sections', 'original_section_id') ? ['original_section_id'] : [])]);
+            return $rows->flatMap(fn ($row) => [
+                (int) $row->id,
+                $row->original_section_id ? (int) $row->original_section_id : ($isCanonicalTree ? (int) $row->id : null),
+            ])->filter()->unique()->values()->all();
+        }
+
+        $rows = DB::table('lessons')->join('sections', 'sections.id', '=', 'lessons.section_id')
+            ->where('sections.course_id', $workspace->id)
+            ->get(['lessons.id', ...(Schema::hasColumn('lessons', 'original_lesson_id') ? ['lessons.original_lesson_id'] : [])]);
+
+        return $rows->flatMap(fn ($row) => [
+            (int) $row->id,
+            $row->original_lesson_id ? (int) $row->original_lesson_id : ($isCanonicalTree ? (int) $row->id : null),
+        ])->filter()->unique()->values()->all();
+    }
+
+    /** Convert an active-tree row to the ID instructors must persist. */
+    public function originalQuizTargetId(string $type, int $localId, Course $workspace): ?int
+    {
+        $canonical = $this->canonical($workspace);
+        if ($type === 'course') {
+            return (int) $workspace->id === (int) $canonical->id ? (int) $canonical->id : null;
+        }
+        if ($type === 'section') {
+            $section = $workspace->sections()->whereKey($localId)->first();
+            if (! $section) return null;
+            if (Schema::hasColumn('sections', 'original_section_id') && $section->original_section_id) {
+                return (int) $section->original_section_id;
+            }
+            return (int) $workspace->id === (int) $canonical->id ? (int) $section->id : null;
+        }
+        if ($type === 'lesson') {
+            $lesson = DB::table('lessons')->join('sections', 'sections.id', '=', 'lessons.section_id')
+                ->where('sections.course_id', $workspace->id)->where('lessons.id', $localId)
+                ->first(['lessons.id', ...(Schema::hasColumn('lessons', 'original_lesson_id') ? ['lessons.original_lesson_id'] : [])]);
+            if (! $lesson) return null;
+            if ($lesson->original_lesson_id) return (int) $lesson->original_lesson_id;
+            return (int) $workspace->id === (int) $canonical->id ? (int) $lesson->id : null;
+        }
+        return null;
+    }
+
     public function editableWorkspace(Course $canonical, User $user): Course
     {
         if (! $this->available()) {
@@ -132,11 +261,22 @@ class CourseRevisionService
                     $sectionCopy->save();
                     $sectionMap[$section->id] = $sectionCopy->id;
 
+                    if (Schema::hasColumn('sections', 'original_section_id')) {
+                        $sectionCopy->original_section_id = $section->original_section_id
+                            ?? ($source->canonical_course_id ? null : $section->id);
+                        $sectionCopy->save();
+                    }
+
                     foreach ($section->lessons as $lesson) {
                         $lessonCopy = $lesson->replicate();
                         $lessonCopy->section_id = $sectionCopy->id;
                         $lessonCopy->save();
                         $lessonMap[$lesson->id] = $lessonCopy->id;
+                        if (Schema::hasColumn('lessons', 'original_lesson_id')) {
+                            $lessonCopy->original_lesson_id = $lesson->original_lesson_id
+                                ?? ($source->canonical_course_id ? null : $lesson->id);
+                            $lessonCopy->save();
+                        }
                     }
                 }
 
@@ -232,13 +372,19 @@ class CourseRevisionService
             $attributes['lesson_id'] = $resource->lesson_id ? $lessonMap[$resource->lesson_id] : null;
             if ($resource->storage_key) {
                 $disk = Storage::disk('course_materials');
-                abort_unless($disk->exists($resource->storage_key), 409, 'A published course resource is missing from private storage; this revision was not created.');
-                $newKey = (string) Str::uuid();
-                if (! $disk->copy($resource->storage_key, $newKey)) {
-                    throw new RuntimeException('A private resource could not be copied into the new course revision.');
+                if ($disk->exists($resource->storage_key)) {
+                    $newKey = (string) Str::uuid();
+                    if (! $disk->copy($resource->storage_key, $newKey)) {
+                        throw new RuntimeException('A private resource could not be copied into the new course revision.');
+                    }
+                    $copiedStorageKeys[] = $newKey;
+                    $attributes['storage_key'] = $newKey;
+                } else {
+                    // Keep the resource metadata visible in the isolated draft so
+                    // the instructor can replace or remove a previously missing file.
+                    // Readiness validation prevents this broken file reaching publication.
+                    $attributes['storage_key'] = null;
                 }
-                $copiedStorageKeys[] = $newKey;
-                $attributes['storage_key'] = $newKey;
             }
             $attributes['created_at'] = now();
             $attributes['updated_at'] = now();
@@ -248,47 +394,8 @@ class CourseRevisionService
 
     private function cloneQuizzes(Course $source, Course $workspace, array $sectionMap, array $lessonMap): void
     {
-        if (! Schema::hasTable('quizzes')) {
-            return;
-        }
-
-        $targets = [
-            ['type' => 'course', 'old' => $source->id, 'new' => $workspace->id],
-        ];
-        foreach ($sectionMap as $oldId => $newId) {
-            $targets[] = ['type' => 'section', 'old' => $oldId, 'new' => $newId];
-        }
-        foreach ($lessonMap as $oldId => $newId) {
-            $targets[] = ['type' => 'lesson', 'old' => $oldId, 'new' => $newId];
-        }
-
-        foreach ($targets as $target) {
-            foreach (DB::table('quizzes')->where('quizzable_type', $target['type'])->where('quizzable_id', $target['old'])->orderBy('id')->get() as $quiz) {
-                $quizAttributes = (array) $quiz;
-                unset($quizAttributes['id']);
-                $quizAttributes['quizzable_id'] = $target['new'];
-                $quizAttributes['created_at'] = now();
-                $quizAttributes['updated_at'] = now();
-                $newQuizId = DB::table('quizzes')->insertGetId($quizAttributes);
-
-                foreach (DB::table('questions')->where('quiz_id', $quiz->id)->orderBy('id')->get() as $question) {
-                    $questionAttributes = (array) $question;
-                    unset($questionAttributes['id']);
-                    $questionAttributes['quiz_id'] = $newQuizId;
-                    $questionAttributes['created_at'] = now();
-                    $questionAttributes['updated_at'] = now();
-                    $newQuestionId = DB::table('questions')->insertGetId($questionAttributes);
-
-                    foreach (DB::table('options')->where('question_id', $question->id)->orderBy('id')->get() as $option) {
-                        $optionAttributes = (array) $option;
-                        unset($optionAttributes['id']);
-                        $optionAttributes['question_id'] = $newQuestionId;
-                        $optionAttributes['created_at'] = now();
-                        $optionAttributes['updated_at'] = now();
-                        DB::table('options')->insert($optionAttributes);
-                    }
-                }
-            }
-        }
+        // Quiz associations are stable original target IDs and are shared through
+        // the explicit section/lesson origin mapping. Duplicating quiz records here
+        // would substitute copy IDs and fork attempts/results across revisions.
     }
 }

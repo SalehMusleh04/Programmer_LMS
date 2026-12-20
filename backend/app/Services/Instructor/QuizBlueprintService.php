@@ -119,6 +119,7 @@ class QuizBlueprintService
             'status' => $status,
             'blueprint' => $status === 'ready' ? [
                 'generated_at' => $plan['generated_at'],
+                'reviewed_at' => $plan['reviewed_at'] ?? null,
                 'difficulty' => $quiz->difficulty,
                 'questions_count' => $quiz->questions_count,
                 'total_marks' => $quiz->total_marks,

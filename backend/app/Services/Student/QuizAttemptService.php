@@ -5,11 +5,13 @@ namespace App\Services\Student;
 use App\Jobs\GenerateQuizQuestions;
 use App\Jobs\GradeQuizAttempt;
 use App\Models\Course;
+use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\Section;
 use App\Models\User;
+use App\Services\Instructor\CourseRevisionService;
 use App\Services\Instructor\QuizBlueprintService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Bus;
@@ -22,26 +24,67 @@ class QuizAttemptService
 
     private function inCourse(int $course): Builder
     {
+        $workspace = Course::query()->findOrFail($course);
+        $revisions = app(CourseRevisionService::class);
+        $courseIds = $revisions->quizTargetIdsInWorkspace('course', $workspace);
+        $sectionIds = $revisions->quizTargetIdsInWorkspace('section', $workspace);
+        $lessonIds = $revisions->quizTargetIdsInWorkspace('lesson', $workspace);
+
         return Quiz::whereHasMorph('quizzable', [Course::class, Section::class, Lesson::class],
             fn (Builder $source, string $type) => match ($type) {
-                Course::class => $source->whereKey($course),
-                Section::class => $source->where('course_id', $course),
-                Lesson::class => $source->whereHas('section', fn ($q) => $q->where('course_id', $course)),
+                Course::class => $source->whereIn($source->getModel()->getQualifiedKeyName(), $courseIds),
+                Section::class => $source->whereIn('id', $sectionIds),
+                Lesson::class => $source->whereIn('id', $lessonIds),
             });
+    }
+
+    private function enrolledVersionCourseId(User $student, int $course): int
+    {
+        abort_unless($student->isStudent() && $student->status === 'active', 403);
+        $enrollment = Enrollment::query()->with('courseVersion')
+            ->where('user_id', $student->id)
+            ->where('course_id', $course)
+            ->whereHas('course', fn (Builder $query) => $query->where('status', 'published'))
+            ->first();
+        abort_unless($enrollment, 404);
+
+        $version = $enrollment->courseVersion;
+        if ($version) {
+            abort_unless((int) $version->course_id === $course && $version->status === 'approved', 404);
+            $versionCourse = $version->versionCourse;
+            abort_unless($versionCourse && (! $versionCourse->canonical_course_id
+                || (int) $versionCourse->canonical_course_id === $course), 404);
+            return (int) $versionCourse->id;
+        }
+
+        // Quiz targets are cloned into the published course workspace. Students
+        // enter through the canonical course URL, so resolve their purchased
+        // version before looking up course/section/lesson polymorphic targets.
+        $activeVersion = Course::query()->with('activeVersion')->findOrFail($course)->activeVersion;
+        abort_if($activeVersion && $activeVersion->status !== 'approved', 404);
+        $versionCourseId = $activeVersion?->version_course_id ?? $course;
+
+        return (int) $versionCourseId;
     }
 
     private function visible(User $student, int $course): Builder
     {
-        abort_unless($student->isStudent() && $student->status === 'active', 403);
-        abort_unless($student->enrolledCourses()->where('status', 'published')->whereKey($course)->exists(), 404);
+        $versionCourseId = $this->enrolledVersionCourseId($student, $course);
 
-        return $this->inCourse($course)->where('is_ai_generated', true)->where('is_published', true);
+        return $this->inCourse($versionCourseId)
+            ->where('is_ai_generated', true)->where('is_published', true);
     }
 
     private function unlocked(User $student, int $course): bool
     {
         // Course-level exams follow the course player's three distinct preliminary passes.
-        $preliminary = $this->inCourse($course)->where('quizzable_type', '!=', 'course')->select('id');
+        $versionCourseId = $this->enrolledVersionCourseId($student, $course);
+        $preliminary = $this->inCourse($versionCourseId)->where('quizzable_type', '!=', 'course')
+            ->where(fn (Builder $query) => $query
+                ->where(fn (Builder $ai) => $ai->where('is_ai_generated', true)->where('is_published', true))
+                ->orWhere(fn (Builder $fixed) => $fixed->where('is_ai_generated', false)
+                    ->where(fn (Builder $legacy) => $legacy->where('is_published', true)->orWhereNull('question_types'))))
+            ->select('id');
 
         // Historical fixed quizzes predate published_at. AI results must have been released.
         return $student->quizAttempts()->whereIn('quiz_id', $preliminary)

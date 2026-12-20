@@ -12,6 +12,7 @@ use App\Models\LessonProgress;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\Section;
+use App\Services\Instructor\CourseRevisionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -33,9 +34,22 @@ class StudentLearningController extends Controller
 
     private function versionCourse(Course $course, ?Enrollment $enrollment = null): Course
     {
-        return $enrollment?->courseVersion?->versionCourse
-            ?? $course->activeVersion?->versionCourse
-            ?? $course;
+        $version = $enrollment?->courseVersion;
+        if ($version) {
+            abort_unless((int) $version->course_id === (int) $course->id && $version->status === 'approved', 404);
+            $versionCourse = $version->versionCourse;
+            abort_unless($versionCourse && (! $versionCourse->canonical_course_id
+                || (int) $versionCourse->canonical_course_id === (int) $course->id), 404);
+            return $versionCourse;
+        }
+
+        $active = $course->activeVersion;
+        if ($active) {
+            abort_unless($active->status === 'approved', 404);
+            return $active->versionCourse ?? $course;
+        }
+
+        return $course;
     }
 
     public function details(Course $course)
@@ -95,16 +109,21 @@ class StudentLearningController extends Controller
 
     private function quizzes(Course $course)
     {
-        $sectionIds = $course->sections()->pluck('id');
-        $lessonIds = $course->lessons()->pluck('lessons.id');
+        $revisions = app(CourseRevisionService::class);
+        $courseIds = $revisions->quizTargetIdsInWorkspace('course', $course);
+        $sectionIds = $revisions->quizTargetIdsInWorkspace('section', $course);
+        $lessonIds = $revisions->quizTargetIdsInWorkspace('lesson', $course);
 
         // The traditional player only handles fixed questions, never personalized quizzes.
-        return Quiz::where('is_ai_generated', false)->where(function ($query) use ($course, $sectionIds, $lessonIds) {
+        return Quiz::where('is_ai_generated', false)
+            // Old fixed quizzes predate publication controls; retain those legacy rows.
+            ->where(fn ($published) => $published->where('is_published', true)->orWhereNull('question_types'))
+            ->where(function ($query) use ($courseIds, $sectionIds, $lessonIds) {
             $query
-                ->where(function ($question) use ($course) {
+                ->where(function ($question) use ($courseIds) {
                     $question
                         ->where('quizzable_type', (new Course)->getMorphClass())
-                        ->where('quizzable_id', $course->id);
+                        ->whereIn('quizzable_id', $courseIds);
                 })
                 ->orWhere(function ($question) use ($sectionIds) {
                     $question
@@ -155,7 +174,7 @@ class StudentLearningController extends Controller
         $courseData = $versionCourse->toArray();
         $courseData['id'] = $course->id;
         $courseData['status'] = $course->status;
-        unset($courseData['canonical_course_id'], $courseData['active_version_id']);
+        unset($courseData['active_version_id']);
 
         return response()->json([
             'course' => $courseData,
@@ -166,6 +185,8 @@ class StudentLearningController extends Controller
                 ->map(fn ($quiz) => [
                     'id' => $quiz->id,
                     'title' => $quiz->title,
+                    'quizzable_type' => $quiz->quizzable_type,
+                    'quizzable_id' => $quiz->quizzable_id,
                     'is_final' => $quiz->quizzable_type === (new Course)->getMorphClass(),
                     'locked' => $quiz->quizzable_type === (new Course)->getMorphClass()
                         && ! $unlocked,
@@ -244,7 +265,10 @@ class StudentLearningController extends Controller
         $versionCourse = $this->versionCourse($course, $enrollment);
 
         $quizzes = $this->quizzes($versionCourse);
+        abort_unless($quiz->is_published || (! $quiz->is_ai_generated && $quiz->question_types === null), 404);
         abort_unless($quizzes->contains('id', $quiz->id), 404);
+        abort_if($quiz->available_from?->isFuture() || $quiz->available_until?->isPast(), 403,
+            'This quiz is outside its availability window.');
 
         if ($quiz->quizzable_type === (new Course)->getMorphClass()) {
             $ids = $quizzes
@@ -274,6 +298,9 @@ class StudentLearningController extends Controller
     public function quiz(Request $request, Course $course, Quiz $quiz)
     {
         $versionCourse = $this->allowedQuiz($request, $course, $quiz);
+        // New manual quizzes must be entered through the attempt-creating POST route,
+        // which enforces attempt limits and a server-side deadline.
+        abort_unless($quiz->question_types === null, 404);
         $quiz->load(['questions.options']);
 
         return [
@@ -293,9 +320,67 @@ class StudentLearningController extends Controller
         ];
     }
 
+    public function startManualQuiz(Request $request, Course $course, Quiz $quiz)
+    {
+        $this->allowedQuiz($request, $course, $quiz);
+        abort_unless(! $quiz->is_ai_generated, 404);
+        if ($quiz->question_types === null) {
+            return $this->quiz($request, $course, $quiz);
+        }
+        abort_if($quiz->questions()->doesntExist(), 409, 'This quiz has no questions.');
+
+        return DB::transaction(function () use ($request, $quiz) {
+            $request->user()->newQuery()->whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+            $attempts = $quiz->attempts()->where('user_id', $request->user()->id)->orderByDesc('attempt_number')->get();
+            $latest = $attempts->first();
+            if ($latest && $latest->status === 'in_progress' && $latest->expires_at?->isFuture()) {
+                return $this->manualAttemptPayload($quiz, $request->user()->id, $latest);
+            }
+            if ($latest && $latest->status === 'in_progress' && $latest->expires_at?->isPast()) {
+                $latest->update(['status' => 'expired']);
+            }
+            abort_if($attempts->count() >= $quiz->max_attempts, 403, 'You have used all attempts for this quiz.');
+
+            $number = ((int) $quiz->attempts()->where('user_id', $request->user()->id)->max('attempt_number')) + 1;
+            $attempt = $quiz->attempts()->create([
+                'user_id' => $request->user()->id,
+                'attempt_number' => $number,
+                'status' => 'in_progress',
+                'started_at' => now(),
+                'expires_at' => now()->addMinutes($quiz->duration_minutes),
+                'config_snapshot' => $quiz->only(['title', 'pass_score', 'total_marks', 'duration_minutes', 'max_attempts']),
+            ]);
+
+            return $this->manualAttemptPayload($quiz, $request->user()->id, $attempt);
+        });
+    }
+
+    private function manualAttemptPayload(Quiz $quiz, int $userId, QuizAttempt $attempt): array
+    {
+        $quiz->load(['questions.options' => fn ($query) => $query->select('id', 'question_id', 'option_text')]);
+        return [
+            'id' => $quiz->id,
+            'title' => $quiz->title,
+            'pass_score' => $quiz->pass_score,
+            'attempt_id' => $attempt->id,
+            'expires_at' => $attempt->expires_at,
+            'attempts' => $quiz->attempts()->where('user_id', $userId)->whereNotNull('submitted_at')
+                ->latest('id')->get(['id', 'score', 'passed', 'submitted_at']),
+            'questions' => $quiz->questions->map(fn ($question) => [
+                'id' => $question->id,
+                'question_text' => $question->question_text,
+                'options' => $question->options->map(fn ($option) => [
+                    'id' => $option->id,
+                    'option_text' => $option->option_text,
+                ]),
+            ]),
+        ];
+    }
+
     public function submit(Request $request, Course $course, Quiz $quiz)
     {
         $this->allowedQuiz($request, $course, $quiz);
+        abort_if($quiz->question_types !== null, 409, 'Start a quiz attempt before submitting answers.');
 
         $data = $request->validate([
             'answers' => 'required|array',
@@ -349,6 +434,47 @@ class StudentLearningController extends Controller
                 'pass_score' => $quiz->pass_score,
                 'attempt' => $attempt->only(['id', 'score', 'passed', 'submitted_at']),
             ]);
+        });
+    }
+
+    public function submitManualAttempt(Request $request, Course $course, Quiz $quiz, QuizAttempt $attempt)
+    {
+        $this->allowedQuiz($request, $course, $quiz);
+        abort_unless(! $quiz->is_ai_generated && $quiz->question_types !== null
+            && (int) $attempt->quiz_id === (int) $quiz->id
+            && (int) $attempt->user_id === (int) $request->user()->id, 404);
+        abort_if($attempt->status !== 'in_progress' || $attempt->submitted_at, 409, 'This attempt is already submitted.');
+        if ($attempt->expires_at?->isPast()) {
+            $attempt->update(['status' => 'expired']);
+            abort(409, 'The quiz time limit has expired.');
+        }
+
+        $data = $request->validate(['answers' => 'required|array', 'answers.*' => 'required|integer']);
+        $quiz->load('questions.options');
+        abort_if($quiz->questions->isEmpty(), 422, 'This quiz has no questions yet.');
+        $answers = [];
+        foreach ($quiz->questions as $question) {
+            $option = $question->options->firstWhere('id', $data['answers'][$question->id] ?? null);
+            abort_unless($option, 422, 'Please answer every question.');
+            $answers[] = ['question_id' => $question->id, 'option_id' => $option->id, 'is_correct' => $option->is_correct];
+        }
+
+        return DB::transaction(function () use ($quiz, $attempt, $answers) {
+            $locked = QuizAttempt::query()->lockForUpdate()->findOrFail($attempt->id);
+            abort_if($locked->status !== 'in_progress' || $locked->submitted_at, 409, 'This attempt is already submitted.');
+            abort_if($locked->expires_at?->isPast(), 409, 'The quiz time limit has expired.');
+            $fraction = collect($answers)->where('is_correct', true)->count() / count($answers);
+            $score = (int) round($fraction * 100);
+            $locked->update([
+                'status' => 'completed', 'submitted_at' => now(), 'published_at' => now(),
+                'score' => $score, 'passed' => $score >= $quiz->pass_score,
+                'earned_marks' => round($quiz->total_marks * $fraction, 2),
+            ]);
+            $locked->answers()->createMany($answers);
+            return [
+                'score' => $score, 'passed' => (bool) $locked->passed, 'pass_score' => $quiz->pass_score,
+                'attempt' => $locked->only(['id', 'score', 'passed', 'submitted_at']),
+            ];
         });
     }
 }

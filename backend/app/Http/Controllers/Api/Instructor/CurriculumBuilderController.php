@@ -12,6 +12,7 @@ use App\Services\Instructor\CourseSubmissionGuard;
 use App\Services\Instructor\CourseRevisionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class CurriculumBuilderController extends Controller
 {
@@ -34,10 +35,14 @@ class CurriculumBuilderController extends Controller
             $lockedCourse = $revisions->editableWorkspace($lockedCanonical, $request->user());
             $this->editable($lockedCourse);
 
-            return $lockedCourse->sections()->create([
+            $section = $lockedCourse->sections()->create([
                 'title' => trim($request->validated()['title']),
                 'order' => (int) $lockedCourse->sections()->max('order') + 1,
             ]);
+            if (Schema::hasColumn('sections', 'original_section_id')) {
+                $section->update(['original_section_id' => $section->id]);
+            }
+            return $section;
         });
         return response()->json($section->load('lessons'), 201);
     }
@@ -88,10 +93,14 @@ class CurriculumBuilderController extends Controller
             $lockedSection = Section::query()->lockForUpdate()->findOrFail($section->id);
             abort_unless($lockedSection->course_id === $course->id, 404);
 
-            return $lockedSection->lessons()->create([
+            $lesson = $lockedSection->lessons()->create([
                 ...collect($data)->only(['title', 'type', 'video_url', 'content', 'duration'])->all(),
                 'order' => (int) $lockedSection->lessons()->max('order') + 1,
             ]);
+            if (Schema::hasColumn('lessons', 'original_lesson_id')) {
+                $lesson->update(['original_lesson_id' => $lesson->id]);
+            }
+            return $lesson;
         });
         return response()->json($lesson, 201);
     }
