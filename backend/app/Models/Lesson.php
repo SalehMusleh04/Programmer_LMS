@@ -14,6 +14,7 @@ class Lesson extends Model
 
     protected $fillable = [
         'section_id',
+        'original_lesson_id',
         'title',
         'type',
         'video_url',

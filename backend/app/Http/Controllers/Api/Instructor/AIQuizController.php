@@ -18,12 +18,43 @@ class AIQuizController extends Controller
     public function sources(Request $request, int $course, CourseRevisionService $revisions)
     {
         $canonical = $request->user()->courses()->findOrFail($course);
-        $workspace = $revisions->readWorkspace($canonical);
-        $data = $workspace->load(['sections:id,course_id,title,order', 'sections.lessons:id,section_id,title,type,order'])
-            ->only('id', 'canonical_course_id', 'title', 'status', 'sections');
+        $workspace = $revisions->quizWorkspace($canonical, $request->user());
+        $sections = [];
+        foreach ($workspace->sections()->with('lessons')->orderBy('order')->get() as $section) {
+            $originalSectionId = $revisions->originalQuizTargetId('section', (int) $section->id, $workspace);
+            if ($originalSectionId === null) continue;
+            $lessons = [];
+            foreach ($section->lessons as $lesson) {
+                $originalLessonId = $revisions->originalQuizTargetId('lesson', (int) $lesson->id, $workspace);
+                if ($originalLessonId === null) continue;
+                $lessons[] = [
+                    'id' => $originalLessonId,
+                    'section_id' => $originalSectionId,
+                    'title' => $lesson->title,
+                    'type' => $lesson->type,
+                    'order' => $lesson->order,
+                ];
+            }
+            $sections[] = [
+                'id' => $originalSectionId,
+                'course_id' => $canonical->id,
+                'title' => $section->title,
+                'order' => $section->order,
+                'lessons' => $lessons,
+            ];
+        }
+        $data = [
+            'id' => $canonical->id,
+            'canonical_course_id' => null,
+            'title' => $workspace->title,
+            'status' => $canonical->status,
+            'sections' => $sections,
+            'content_version_id' => $workspace->id,
+        ];
         $data['course_id'] = $canonical->id;
-        $data['quiz_source_id'] = $workspace->id;
-        $data['can_edit'] = $revisions->present($canonical, $workspace)['can_edit'];
+        $data['quiz_source_id'] = $canonical->id;
+        $data['can_edit'] = $canonical->status !== 'archived';
+        $data['student_version'] = $canonical->status === 'published';
 
         return response()->json($data);
     }
@@ -73,9 +104,13 @@ class AIQuizController extends Controller
 
     public function publication(Request $request, int $quiz)
     {
-        $request->validate(['is_published' => 'required|boolean']);
+        $data = $request->validate([
+            'is_published' => 'required|boolean',
+            'blueprint_reviewed' => ['sometimes', 'boolean'],
+        ]);
 
-        return $this->quizzes->publish($request->user(), $quiz, $request->boolean('is_published'));
+        return $this->quizzes->publish($request->user(), $quiz, $request->boolean('is_published'),
+            $request->boolean('blueprint_reviewed'));
     }
 
     public function destroy(Request $request, int $quiz)

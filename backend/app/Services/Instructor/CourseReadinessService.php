@@ -97,14 +97,24 @@ class CourseReadinessService
 
         if (Schema::hasTable('course_resources')) {
             $resources = DB::table('course_resources')->where('course_id', $course->id)->get();
-            $resourcesValid = $resources->every(function ($resource) use ($course): bool {
+            $resourcePlacementsValid = $resources->every(function ($resource) use ($course): bool {
                 if ($resource->section_id && ! $course->sections()->whereKey($resource->section_id)->exists()) return false;
                 if ($resource->lesson_id && ! $course->lessons()->where('lessons.id', $resource->lesson_id)->exists()) return false;
                 if ($resource->lesson_id && $resource->section_id && ! DB::table('lessons')->where('id', $resource->lesson_id)->where('section_id', $resource->section_id)->exists()) return false;
                 return true;
             });
-            $checks[] = ['key' => 'resource_placements', 'label' => 'Learning resource relationships', 'passed' => $resourcesValid, 'message' => $resourcesValid ? null : 'A learning resource points to a section or lesson outside this course.'];
-            if (! $resourcesValid) $errors['resource_placements'] = ['A learning resource points to a section or lesson outside this course.'];
+            $resourceFilesValid = $resources->every(function ($resource): bool {
+                if (! $resource->filename) return true;
+
+                return $resource->storage_key
+                    && \Illuminate\Support\Facades\Storage::disk('course_materials')->exists($resource->storage_key);
+            });
+            $resourcesValid = $resourcePlacementsValid && $resourceFilesValid;
+            $resourceMessage = ! $resourcePlacementsValid
+                ? 'A learning resource points to a section or lesson outside this course.'
+                : (! $resourceFilesValid ? 'A learning resource file is missing. Replace or remove it before submitting.' : null);
+            $checks[] = ['key' => 'resource_placements', 'label' => 'Learning resource relationships and files', 'passed' => $resourcesValid, 'message' => $resourceMessage];
+            if (! $resourcesValid) $errors['resource_placements'] = [$resourceMessage];
         }
 
         return [

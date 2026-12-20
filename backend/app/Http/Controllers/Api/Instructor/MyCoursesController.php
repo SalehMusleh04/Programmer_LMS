@@ -36,17 +36,22 @@ class MyCoursesController extends Controller
         };
 
         $page = $courses->paginate(12)->withQueryString();
-        $page->getCollection()->transform(function ($course) use ($revisions) {
+        $owner = $request->user();
+        $page->getCollection()->transform(function ($course) use ($revisions, $owner) {
             $course->setAttribute('thumbnail_url', HomeController::fileUrl($course->thumbnail));
             if (! \Illuminate\Support\Facades\Schema::hasTable('course_versions')) {
                 $course->setAttribute('quiz_source_id', $course->id);
                 $course->setAttribute('quiz_source_editable', $course->status === 'draft');
                 return $course;
             }
-            $workspace = $revisions->readWorkspace($course);
-            $presented = $revisions->present($course, $workspace);
-            $course->setAttribute('quiz_source_id', $workspace->id);
-            $course->setAttribute('quiz_source_editable', $presented['can_edit']);
+            $canonical = $revisions->canonical($course);
+            if ($canonical->status === 'archived') {
+                $course->setAttribute('quiz_source_id', null);
+                $course->setAttribute('quiz_source_editable', false);
+                return $course;
+            }
+            $course->setAttribute('quiz_source_id', $canonical->id);
+            $course->setAttribute('quiz_source_editable', true);
             return $course;
         });
 

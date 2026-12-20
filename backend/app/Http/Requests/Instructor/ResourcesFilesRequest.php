@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Instructor;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Storage;
 
 class ResourcesFilesRequest extends FormRequest
 {
@@ -16,7 +17,12 @@ class ResourcesFilesRequest extends FormRequest
     {
         $course = $this->route('course');
         $existing = $this->route('resource');
-        $file = $existing ? (bool) $existing->storage_key : $this->input('kind') === 'file';
+        $kind = $this->input('kind');
+        $file = $kind !== null
+            ? $kind === 'file'
+            : ($existing ? (bool) $existing->filename : false);
+        $fileRequired = $file && (! $existing || ! $existing->storage_key
+            || ! Storage::disk('course_materials')->exists($existing->storage_key));
         return [
             'kind' => [$existing ? 'sometimes' : 'required', 'in:file,link'],
             'title' => ['required', 'string', 'max:160'],
@@ -24,7 +30,7 @@ class ResourcesFilesRequest extends FormRequest
             'section_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('sections','id')->where('course_id', $course->id)],
             'lesson_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('lessons','id')->where('section_id', $this->input('section_id'))],
             'url' => $file ? ['prohibited'] : ['required', 'url:http,https', 'max:2048'],
-            'file' => $file ? ['bail', $existing ? 'nullable' : 'required', 'file', 'max:'.config('filesystems.disks.course_materials.max_kb'),
+            'file' => $file ? ['bail', $fileRequired ? 'required' : 'nullable', 'file', 'max:'.config('filesystems.disks.course_materials.max_kb'),
                 function ($attribute, $upload, $fail) {
                     $types = [
                         'pdf' => ['application/pdf'], 'zip' => ['application/zip','application/x-zip-compressed'],

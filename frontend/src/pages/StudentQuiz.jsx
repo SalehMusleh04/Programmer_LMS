@@ -9,11 +9,21 @@ export default function StudentQuiz() {
   const dispatch = useDispatch();
   const { data, result, loading, error } = useSelector((state) => state.quiz);
   const [answers, setAnswers] = useState({});
+  const [secondsLeft, setSecondsLeft] = useState(null);
 
   useEffect(() => {
     setAnswers({});
+    setSecondsLeft(null);
     dispatch(fetchQuiz({ courseId, quizId }));
   }, [courseId, quizId, dispatch]);
+
+  useEffect(() => {
+    if (!data?.expires_at) return undefined;
+    const update = () => setSecondsLeft(Math.max(0, Math.ceil((new Date(data.expires_at).getTime() - Date.now()) / 1000)));
+    update();
+    const timer = window.setInterval(update, 1000);
+    return () => window.clearInterval(timer);
+  }, [data?.expires_at]);
 
   if (!data) {
     return (
@@ -64,7 +74,7 @@ export default function StudentQuiz() {
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              dispatch(submitQuiz({ courseId, quizId, answers }));
+                dispatch(submitQuiz({ courseId, quizId, attemptId: data.attempt_id, answers }));
             }}
           >
             {data.questions.map((question, index) => (
@@ -92,6 +102,10 @@ export default function StudentQuiz() {
                 ))}
               </fieldset>
             ))}
+
+            {secondsLeft !== null && <p role="timer" aria-live="polite">
+              Time remaining: {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
+            </p>}
 
             {error && (
               <p className="state-msg error">

@@ -35,10 +35,12 @@ class PublicCourseResource extends JsonResource
             ] : null,
             'sections' => $this->sections->map(fn ($section) => [
                 'id' => $section->id,
+                'original_section_id' => $section->original_section_id,
                 'title' => $section->title,
                 'order' => (int) $section->order,
                 'lessons' => $section->lessons->map(fn ($lesson) => [
                     'id' => $lesson->id,
+                    'original_lesson_id' => $lesson->original_lesson_id,
                     'title' => $lesson->title,
                     'type' => $lesson->type,
                     'duration' => $lesson->duration,

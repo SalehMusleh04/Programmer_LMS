@@ -60,10 +60,16 @@ class ResourcesFilesController
             ? app(CourseRevisionService::class)->present($canonical, $workspace)
             : $workspace->only('id', 'title', 'status');
 
+        $resources = CourseResource::query()->where('course_id', $workspace->id)->latest('id')->get();
+        $resources->each(fn (CourseResource $resource) => $resource->setAttribute(
+            'file_available',
+            (bool) ($resource->storage_key && Storage::disk('course_materials')->exists($resource->storage_key))
+        ));
+
         return [
             'course' => $courseData,
             'sections' => $workspace->sections()->with('lessons:id,title,section_id')->get(['id', 'title']),
-            'resources' => CourseResource::query()->where('course_id', $workspace->id)->latest('id')->get(),
+            'resources' => $resources,
         ];
     }
 
@@ -141,6 +147,8 @@ class ResourcesFilesController
         }
 
         if ($old) $disk->delete($old);
+        $saved->setAttribute('file_available', (bool) ($saved->storage_key && $disk->exists($saved->storage_key)));
+
         return response()->json($saved, $resource ? 200 : 201);
     }
 

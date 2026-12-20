@@ -33,6 +33,16 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
         'quiz',
     ]);
 
+    Route::post('/courses/{course}/quizzes/{quiz}/attempts', [
+        StudentLearningController::class,
+        'startManualQuiz',
+    ])->whereNumber(['course', 'quiz']);
+
+    Route::post('/courses/{course}/quizzes/{quiz}/attempts/{attempt}/submit', [
+        StudentLearningController::class,
+        'submitManualAttempt',
+    ])->whereNumber(['course', 'quiz', 'attempt']);
+
     Route::post('/courses/{course}/quizzes/{quiz}', [
         StudentLearningController::class,
         'submit',

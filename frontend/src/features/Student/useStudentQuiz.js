@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import api from "../../api/axios";
+import { shouldPollAttempt } from "./studentQuizPolling.js";
 
 export const catalogPath = courseId => "/courses/" + courseId + "/ai-quizzes";
 export const attemptsPath = (courseId, quizId) => catalogPath(courseId) + "/" + quizId + "/attempts";
+export { shouldPollAttempt };
 
 export function quizError(error) {
   switch (error.response?.status) {
@@ -37,7 +39,7 @@ export function useStudentQuiz(path) {
         const checking = path.endsWith("/result") && !data.delayed && Date.now() < until
           && ["submitted", "expired", "grading"].includes(data.status);
         setResult({ path, revision, data, checking, receivedAt: Date.now() });
-        if (data.status === "generating" || checking) {
+        if (shouldPollAttempt(data.status) || checking) {
           timer = setTimeout(read, interval);
           interval = Math.min(interval + 500, 8000);
         }

@@ -8,7 +8,7 @@
 .quiz-workspace h2 { font-size: 20px; }
 .quiz-workspace p { line-height: 1.6; text-wrap: pretty; color: #596c80; }
 .quiz-workspace fieldset { border: 0; min-width: 0; }
-.quiz-workspace :is(button,select,input) { font: inherit; color: inherit; }
+.quiz-workspace :is(button,select,input,textarea) { font: inherit; color: inherit; }
 .quiz-workspace :is(button,select) { cursor: pointer; }
 .quiz-workspace :is(button,input,select):disabled { cursor: not-allowed; opacity: .58; }
 .quiz-workspace svg { flex-shrink: 0; }
@@ -122,11 +122,15 @@
 .q-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; }
 .q-field, .q-choices legend, .q-review { font-weight: 600; font-size: 13px; }
 .q-field { display: grid; gap: 7px; min-width: 0; }
-.q-field :is(input,select) {
+.q-field :is(input,select,textarea) {
   padding: 11px 13px; background: white; border-radius: 9px; border: 1px solid #c9d6df; width: 100%;
   min-width: 0; min-height: 45px; font-weight: 400; font-size: 14px;
 }
 .q-field input::placeholder { color: var(--muted); }
+.q-field textarea { min-height: 86px; resize: vertical; }
+.q-manual-option { display: flex; align-items: center; gap: 10px; margin-block: 8px; }
+.q-manual-option input[type="radio"] { width: auto; accent-color: var(--teal); }
+.q-manual-option input[type="text"] { flex: 1; min-width: 0; }
 .q-choices:not(:first-child) { margin-top: 17px; }
 .compact .q-choices:not(:first-child) { margin-top: 0; }
 .q-choices > div { display: flex; gap: 10px; margin-top: 8px; }
@@ -176,6 +180,8 @@
 .q-plan-header .q-btn[aria-label] { width: 44px; padding: 0; }
 .q-plan .q-status { background: var(--teal-light); color: var(--teal-dark); }
 .q-plan .q-status[data-status="ready"] { background: #e1f5ef; color: #176955; }
+.q-publish-review { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 16px; border: 1px solid #cde9dc; border-radius: 12px; background: #f2fbf5; }
+.q-publish-review p { flex: 1 1 280px; }
 .q-plan :is(.q-status[data-status="stale"], .q-status[data-status="missing_content"], .q-plan-warning) {
   color: #83420e; background: var(--peach-light);
 }
