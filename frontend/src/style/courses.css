@@ -81,4 +81,20 @@
   .filters.open { display: block; }
   .filters-toggle { display: inline-flex; }
   .courses-header h1 { font-size: 30px; }
-}
+}/* Browse page layout */
+.admin-root[data-admin-theme] .site .courses-header { display:flex; flex-direction:row; align-items:end; justify-content:space-between; gap:16px; padding:0; border:0; background:transparent; text-align:left; }
+.admin-root[data-admin-theme] .site .courses-header::after { display:none; }
+.admin-root[data-admin-theme] .site .courses-header .browse-kicker { margin:0 0 6px; color:var(--brand); font:11px 'JetBrains Mono',monospace; text-transform:uppercase; letter-spacing:.12em; }
+.admin-root[data-admin-theme] .site .courses-header h1 { margin:0; font-size:clamp(30px,4vw,36px); }
+.admin-root[data-admin-theme] .site .courses-header .browse-heading > p:last-child { margin:8px 0 0; color:var(--muted); font-size:14px; }
+.admin-root[data-admin-theme] .site .courses-header .hero-search { width:320px; max-width:100%; padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:var(--surface); box-shadow:none; }
+.admin-root[data-admin-theme] .site .courses-layout { grid-template-columns:1fr; gap:24px; margin-top:32px; }
+.admin-root[data-admin-theme] .site .filters { position:static; display:flex; flex-wrap:wrap; gap:16px 24px; align-items:start; padding:0 0 20px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; backdrop-filter:none; }
+.admin-root[data-admin-theme] .site .filters-head { width:100%; margin:0; }
+.admin-root[data-admin-theme] .site .filter-group { min-width:120px; padding:0; border:0; }
+.admin-root[data-admin-theme] .site .filter-group h4 { color:var(--navy); }
+.admin-root[data-admin-theme] .site .filter-group label { color:var(--text); }
+.admin-root[data-admin-theme] .site .results-bar { margin-bottom:24px; }
+.admin-root[data-admin-theme] .site .courses-page .course-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+@media(max-width:860px) { .admin-root[data-admin-theme] .site .courses-header { flex-direction:column; align-items:stretch; } .admin-root[data-admin-theme] .site .courses-header .hero-search { width:100%; } .admin-root[data-admin-theme] .site .filters:not(.open) { display:none; } .admin-root[data-admin-theme] .site .courses-page .course-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:550px) { .admin-root[data-admin-theme] .site .courses-page .course-grid { grid-template-columns:1fr; } }

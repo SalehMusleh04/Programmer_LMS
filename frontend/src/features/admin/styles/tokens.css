@@ -1,20 +1,20 @@
-.admin-root {
+﻿.admin-root {
     /* Brand */
-    --adm-primary: #b5f54d;
-    --adm-primary-foreground: #040406;
+    --adm-primary: #d5b6a9;
+    --adm-primary-foreground: #2c2422;
     --adm-ink: #040406;
-    --adm-indigo: #090089;
-    --adm-lavender: #7274a4;
-    --adm-sage: #cad7cc;
-    --adm-login-panel: #242035;
+    --adm-indigo: #5f514d;
+    --adm-lavender: #a68d86;
+    --adm-sage: #c7cec4;
+    --adm-login-panel: #292b2b;
 
     /* Light theme */
-    --adm-background: #f5f6fd;
-    --adm-surface: #ffffff;
-    --adm-foreground: #040406;
-    --adm-muted: #384649;
-    --adm-border: #b8b8b8;
-    --adm-input-border: #E0E2E8;
+    --adm-background: #f8f6f1;
+    --adm-surface: #fffdfa;
+    --adm-foreground: #292e30;
+    --adm-muted: #636e6d;
+    --adm-border: #d8d4cc;
+    --adm-input-border: #e3ddd4;
 
     /* Semantic colors */
     --adm-success: #16a34a;
@@ -60,12 +60,12 @@
 }
 
 .admin-root[data-admin-theme="dark"] {
-    --adm-background: #15151d;
-    --adm-surface: #23232d;
-    --adm-foreground: #f5f6fd;
-    --adm-muted: #b8b8b8;
-    --adm-border: #454552;
-    --adm-input-border: #3D3D49;
+    --adm-background: #191e20;
+    --adm-surface: #242728;
+    --adm-foreground: #f4f0e9;
+    --adm-muted: #b7b2a9;
+    --adm-border: #454847;
+    --adm-input-border: #454847;
 
     color-scheme: dark;
 }

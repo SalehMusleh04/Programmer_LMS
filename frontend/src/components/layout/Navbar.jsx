@@ -28,6 +28,7 @@ export default function Navbar() {
       <nav className={`navbar-links ${menuOpen ? "open" : ""}`} onClick={() => setMenuOpen(false)}>
         <NavLink to="/" end>Home</NavLink>
         <NavLink to="/courses">Courses</NavLink>
+        <NavLink to="/about">About Me</NavLink>
         {user?.role === "instructor" && user.status === "active" && (
           <NavLink to="/instructor/quizzes">AI Quizzes</NavLink>
         )}
