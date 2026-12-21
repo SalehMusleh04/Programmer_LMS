@@ -11,6 +11,7 @@ import Register from "./pages/auth/Register";
 import Pending from "./pages/auth/Pending";
 import Home from "./pages/Home";
 import Courses from "./pages/Courses";
+import About from "./pages/About";
 import InstructorPage from "./pages/InstructorPage";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentFailed from "./pages/PaymentFailed";
@@ -60,6 +61,7 @@ export default function App() {
       <Route element={<MainLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/courses" element={<Courses />} />
+        <Route path="/about" element={<About />} />
         <Route
           path="/courses/:courseId"
           element={

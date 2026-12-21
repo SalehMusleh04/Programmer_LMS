@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, BookOpen, Award, ClipboardCheck, GraduationCap, Search, Users } from "lucide-react";
+import { Search } from "lucide-react";
 import { fetchCourses, fetchHome } from "../store/coursesSlice";
 import CourseCard from "../components/course/CourseCard";
 import "../style/home.css";
@@ -14,6 +14,7 @@ export default function Home() {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [visibleCategories, setVisibleCategories] = useState(0);
+  const [motionPaused, setMotionPaused] = useState(false);
   const filtersRef = useRef(null);
   const measureRef = useRef(null);
 
@@ -58,28 +59,20 @@ export default function Home() {
   const error = activeCategory === "all" ? homeError : listError;
 
   return (
-    <div className="home">
-      <section className="home-hero">
-        <div className="home-hero-top"><span>LEARN. BUILD. GROW.</span></div>
-        <div className="home-hero-title">ATHAR<span>.</span></div>
-        <div className="home-hero-content">
-          <div><h1>Your next big idea starts here.</h1><p>Learn programming from real instructors, build real projects and earn certificates you can share.</p><Link to={user ? "/courses" : "/register"} className="home-action">{user ? "Explore courses" : "Start learning"}<ArrowRight size={18} /></Link></div>
-          <form className="home-search" onSubmit={handleSearch}><label htmlFor="home-course-search">Find your next course</label><div><Search size={19} aria-hidden="true" /><input id="home-course-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="What do you want to learn?" /><button type="submit" aria-label="Search courses"><ArrowRight size={20} /></button></div></form>
-        </div>
-        <div className="home-stats"><div><BookOpen aria-hidden="true" /><div><strong>{home.stats?.courses ?? 0}</strong><span>Courses</span></div></div><div><Users aria-hidden="true" /><div><strong>{home.stats?.students ?? 0}</strong><span>Students</span></div></div><div><GraduationCap aria-hidden="true" /><div><strong>{home.stats?.instructors ?? 0}</strong><span>Instructors</span></div></div></div>
-      </section>
-
-      {home.categories.length > 0 && <section className="home-section"><div className="home-section-heading"><div><h2>Pick your path.</h2></div><Link className="home-text-link" to="/courses">All courses <ArrowRight size={17} /></Link></div><div className="home-categories">{home.categories.map((category, index) => <Link className="home-category" key={category.id} to={`/courses?category=${category.id}`}><span>{String(index + 1).padStart(2, "0")}</span><h3>{category.name}</h3><div><small>{category.courses_count} courses</small><ArrowRight size={18} /></div></Link>)}</div></section>}
-
-      <section className="home-section"><div className="home-section-heading"><div><h2>Find your next course.</h2><p>The newest courses from our instructors.</p></div><Link className="home-text-link" to="/courses">View all courses <ArrowRight size={17} /></Link></div>
-        {home.categories.length > 0 && <div className="home-filters-row"><div className="home-filters-viewport" ref={filtersRef}><div className="home-filters"><button className={activeCategory === "all" ? "active" : ""} onClick={() => setActiveCategory("all")}>All</button>{home.categories.slice(0, visibleCategories).map((category) => <button key={category.id} className={activeCategory === category.id ? "active" : ""} onClick={() => setActiveCategory(category.id)}>{category.name}</button>)}</div><div className="home-filters home-filter-measure" ref={measureRef} aria-hidden="true"><button type="button" tabIndex={-1}>All</button>{home.categories.map((category) => <button type="button" tabIndex={-1} key={category.id}>{category.name}</button>)}</div></div><Link className="home-all-categories" to="/courses#categories">Full categories <ArrowRight size={15} /></Link></div>}
-        {loading && <p className="state-msg">Loading courses...</p>}{error && <p className="state-msg error">{error.message}</p>}{!loading && !error && featured.length === 0 && <p className="state-msg">No courses yet.</p>}
-        {!loading && !error && <div className="course-grid">{featured.map((course) => <CourseCard key={course.id} course={course} />)}</div>}
-      </section>
-      <div className="home-story-grid">
-        <section className="home-section home-benefits"><div className="home-section-heading"><div><h2>Learn it. Build it.</h2></div></div><div className="home-benefits-grid"><article><BookOpen /><span>01</span><h3>Learn at your pace</h3><p>Video lessons you can watch any time, on any device.</p></article><article><ClipboardCheck /><span>02</span><h3>Practice your skills</h3><p>Test what you know with quizzes and real projects.</p></article><article><Award /><span>03</span><h3>Get certified</h3><p>Finish a course and download a certificate anyone can verify.</p></article></div></section>
-        {user?.role !== "instructor" && <section className="home-cta"><div><h2>Teach what you love.</h2><p>Share what you know and reach students everywhere.</p></div><Link className="home-action" to="/register">Become an instructor <ArrowRight size={18} /></Link></section>}
+    <div className="studio-home">
+      <div className={`story ${motionPaused ? "story-paused" : ""}`}>
+        <section className="story-panel story-opening" id="story-start">
+          <div className="story-giant" aria-hidden="true">ATHAR.</div><div className="story-atmosphere" aria-hidden="true" /><div className="story-object story-object-main" aria-hidden="true" />
+          <div className="story-copy"><h1>Your next idea<br /><em>starts with code.</em></h1><p>Learn to code. Build with purpose. Leave your mark.</p><Link className="story-button" to={user ? "/courses" : "/register"}>{user ? "Explore courses" : "Start learning"}</Link></div>
+          <div className="story-side-note"><strong>{home.stats?.courses ?? 0}</strong><span>courses to explore</span></div>
+          <button className="story-motion-control" type="button" onClick={() => setMotionPaused((value) => !value)} aria-pressed={motionPaused}>{motionPaused ? "Resume motion" : "Pause motion"}</button>
+        </section>
       </div>
+      <section className="studio-discover"><div><h2>Find what you want to learn.</h2><p>Start with a subject, a skill, or an idea.</p></div><form className="studio-search" onSubmit={handleSearch}><Search size={20} aria-hidden="true"/><label className="studio-sr-only" htmlFor="home-course-search">Search courses</label><input id="home-course-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search for a course"/><button type="submit">Search</button></form></section>
+      <section className="studio-section home-courses-section"><div className="studio-section-heading"><div><h2>Explore courses</h2><p>Choose a course and start learning.</p></div><Link to="/courses">View all courses</Link></div>
+        {home.categories.length > 0 && <div className="home-filters-row"><div className="home-filters-viewport" ref={filtersRef}><div className="home-filters"><button type="button" className={activeCategory === "all" ? "active" : ""} onClick={() => setActiveCategory("all")}>All</button>{home.categories.slice(0, visibleCategories).map((category) => <button type="button" key={category.id} className={activeCategory === category.id ? "active" : ""} onClick={() => setActiveCategory(category.id)}>{category.name}</button>)}</div><div className="home-filters home-filter-measure" ref={measureRef} aria-hidden="true"><button type="button" tabIndex={-1}>All</button>{home.categories.map((category) => <button type="button" tabIndex={-1} key={category.id}>{category.name}</button>)}</div></div><Link className="home-all-categories" to="/courses#categories">All categories</Link></div>}
+        {loading && <p className="state-msg">Loading courses...</p>}{error && <p className="state-msg error">{error.message}</p>}{!loading && !error && featured.length === 0 && <p className="state-msg">No courses yet.</p>}{!loading && !error && <div className="course-grid">{featured.map((course) => <CourseCard key={course.id} course={course} />)}</div>}
+      </section>
     </div>
   );
 }

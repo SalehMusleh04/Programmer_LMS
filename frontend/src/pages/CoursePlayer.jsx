@@ -9,6 +9,7 @@ import StudentProjects from "../components/course/StudentProjects";
 import Reviews from "../components/reviews/Reviews";
 import api from "../api/axios";
 import "../style/learning.css";
+import "../style/course-player-studio.css";
 
 function youtubeId(value) {
   try {
@@ -119,187 +120,32 @@ function CourseContent({ courseId }) {
     );
   }
 
+  const completed = data.completed_lessons || [];
+  const percent = Math.max(0, Math.min(100, Number(data.progress_percent) || 0));
+
   return (
-    <>
-      <div className="learning-hero">
-        <Link to="/my-courses">← My courses</Link>
-
-        <h1>{data.course.title}</h1>
-
-        <div className="progress-label">
-          <span>Lesson progress</span>
-          <strong>{data.progress_percent}%</strong>
+    <div className="player-page">
+      <header className="player-heading">
+        <div><Link className="player-back" to="/my-courses">My courses</Link><h1>{data.course.title}</h1></div>
+        <div className="player-heading-actions">
+          {certificate ? <a className="player-outline" href={certificate.pdf_url} target="_blank" rel="noreferrer">View certificate</a> : certificateError ? <button className="player-outline" onClick={() => setCertificateRetry((value) => value + 1)}>Retry certificate check</button> : <span className="player-certificate">{certificateLoading ? "Checking certificate..." : "Certificate available after completion"}</span>}
         </div>
-
-        <progress max="100" value={data.progress_percent} />
-
-        <p>
-          Lesson progress tracks completed lessons. To earn your
-          certificate, complete every lesson and pass the final exam
-          if your course has one.
-        </p>
-
-        {certificate ? (
-          <a
-            className="btn btn-white"
-            href={certificate.pdf_url}
-            target="_blank"
-            rel="noreferrer"
-          >
-            View certificate
-          </a>
-        ) : certificateError ? (
-          <button
-            className="btn btn-white"
-            onClick={() =>
-              setCertificateRetry((value) => value + 1)
-            }
-          >
-            Retry certificate check
-          </button>
-        ) : (
-          <button className="btn btn-white" disabled>
-            {certificateLoading
-              ? "Checking certificate..."
-              : "Certificate locked"}
-          </button>
-        )}
-      </div>
-
-      <div className="learning-layout player-layout">
-        <div className="student-lesson-column">
-          <section className="learning-card">
-            <h2>{lesson?.title || "No lessons yet"}</h2>
-
-            {lesson?.type === "video" &&
-              (youtubeId(lesson.video_url) ? (
-                <div className="learning-video youtube-player">
-                  <iframe
-                    title={lesson.title}
-                    src={`https://www.youtube-nocookie.com/embed/${youtubeId(
-                      lesson.video_url
-                    )}`}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                </div>
-              ) : (
-                <p className="state-msg error">
-                  This YouTube video URL is unavailable or cannot be embedded.
-                </p>
-              ))}
-
-            {lesson?.content && (
-              <p className="lesson-content">{lesson.content}</p>
-            )}
-
-            {lesson && (
-              <button
-                className="btn btn-teal"
-                disabled={
-                  saving || data.completed_lessons.includes(lesson.id)
-                }
-                onClick={() =>
-                  dispatch(
-                    completeLesson({
-                      courseId,
-                      lessonId: lesson.id,
-                    })
-                  )
-                }
-              >
-                {data.completed_lessons.includes(lesson.id)
-                  ? "Lesson completed ✓"
-                  : saving
-                    ? "Saving..."
-                    : "Mark lesson as completed"}
-              </button>
-            )}
-
-            {error && (
-              <p className="state-msg error">{error}</p>
-            )}
+      </header>
+      <div className="player-columns">
+        <div className="player-main">
+          <section className="player-theater">
+            {lesson?.type === "video" && youtubeId(lesson.video_url) ? <div className="player-video"><iframe title={lesson.title} src={`https://www.youtube-nocookie.com/embed/${youtubeId(lesson.video_url)}`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /></div> : <div className="player-video player-video-placeholder"><div><span>ATHAR LEARNING</span><h2>{lesson?.title || "No lessons yet"}</h2><p>{lesson?.type === "video" ? "This video is unavailable or cannot be embedded." : lesson ? "Continue with the lesson below." : "Lessons will appear here when they are available."}</p></div></div>}
+            <div className="player-lesson-detail"><div className="player-lesson-heading"><div><span>Current lesson</span><h2>{lesson?.title || "No lessons yet"}</h2></div>{lesson && <button className="player-complete" disabled={saving || completed.includes(lesson.id)} onClick={() => dispatch(completeLesson({ courseId, lessonId: lesson.id }))}>{completed.includes(lesson.id) ? "Completed" : saving ? "Saving..." : "Mark as complete"}</button>}</div>{lesson?.content && <p className="player-lesson-text">{lesson.content}</p>}{error && <p className="state-msg error">{error}</p>}</div>
           </section>
-
           <PersonalizedQuizzes course={data.course} />
         </div>
-
-        <aside className="learning-card">
-          <ResourcesFiles student />
-
-          <h2>Course content</h2>
-
-          {data.course.sections.map((section) => (
-            <div className="learning-section" key={section.id}>
-              <h3>{section.title}</h3>
-
-              {section.lessons.map((item) => (
-                <button
-                  className={`lesson-button ${
-                    lesson?.id === item.id ? "active" : ""
-                  }`}
-                  key={item.id}
-                  onClick={() => setSelected(item.id)}
-                >
-                  <span>
-                    {data.completed_lessons.includes(item.id)
-                      ? "✓ "
-                      : "○ "}
-                    {item.title}
-                  </span>
-                </button>
-              ))}
-            </div>
-          ))}
-
-          <StudentProjects
-            courseId={courseId}
-            projects={data.course.coding_projects || []}
-            submissions={data.project_submissions || []}
-          />
-
-          <div className="learning-section">
-            <h3>Quizzes & exams</h3>
-
-            {data.quizzes.length ? (
-              data.quizzes.map((quiz) => (
-                <div className="learning-row" key={quiz.id}>
-                  {quiz.locked ? (
-                    <span>{quiz.title} (Locked)</span>
-                  ) : (
-                    <Link
-                      className="link-more"
-                      to={`/courses/${courseId}/quizzes/${quiz.id}`}
-                    >
-                      {quiz.title}
-                    </Link>
-                  )}
-
-                  <small>
-                    {quiz.passed
-                      ? "Passed ✓"
-                      : quiz.is_final
-                        ? "Final exam"
-                        : "Quiz"}
-                  </small>
-                </div>
-              ))
-            ) : (
-              <p>No standard quizzes available yet.</p>
-            )}
-
-            <small>
-              Pass three quizzes to unlock the final exam.
-              A certificate also requires all lessons and the final exam
-              when available.
-            </small>
-          </div>
+        <aside className="player-sidebar" aria-label="Course curriculum">
+          <div className="player-progress"><div><h2>Course progress</h2><p>{completed.length} of {lessons.length} lessons completed</p></div><strong>{percent}%</strong><progress max="100" value={percent} aria-label="Course progress" /></div>
+          <div className="player-curriculum"><h2>Course content</h2>{data.course.sections.map((section) => <details className="player-section" key={section.id} open><summary><span>{section.title}</span><small>{section.lessons.length} lessons</small></summary><div>{section.lessons.map((item) => <button type="button" className={`player-lesson ${lesson?.id === item.id ? "is-active" : ""}`} key={item.id} onClick={() => setSelected(item.id)} aria-current={lesson?.id === item.id ? "true" : undefined}><span className={`player-lesson-status ${completed.includes(item.id) ? "is-complete" : ""}`} aria-hidden="true" /><span>{item.title}<small>{item.type}{item.duration ? ` / ${item.duration} min` : ""}</small></span></button>)}</div></details>)}</div>
         </aside>
       </div>
-
-      {data.progress_percent === 100 && (
-        <Reviews type="courses" id={data.course.id} />
-      )}
-    </>
+      <div className="player-extras"><section className="player-extra-card"><h2>Resources</h2><ResourcesFiles student /></section><section className="player-extra-card"><h2>Projects and assessments</h2><StudentProjects courseId={courseId} projects={data.course.coding_projects || []} submissions={data.project_submissions || []} /><div className="player-assessments"><h3>Quizzes & exams</h3>{data.quizzes.length ? data.quizzes.map((quiz) => <div className="player-assessment" key={quiz.id}>{quiz.locked ? <span>{quiz.title} (Locked)</span> : <Link to={`/courses/${courseId}/quizzes/${quiz.id}`}>{quiz.title}</Link>}<small>{quiz.passed ? "Passed" : quiz.is_final ? "Final exam" : "Quiz"}</small></div>) : <p>No standard quizzes available yet.</p>}<p>Pass three quizzes to unlock the final exam. Complete all lessons and the final exam when available to earn your certificate.</p></div></section></div>
+      <Reviews type="courses" id={data.course.id} />
+    </div>
   );
 }
