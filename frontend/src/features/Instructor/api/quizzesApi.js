@@ -9,7 +9,9 @@ export async function getCourses(signal) {
   // The instructor catalog is paginated independently of the quiz list.
   while (true) {
     const { data } = await api.get("/instructor/courses", { params: { page, sort: "title" }, signal });
-    courses.push(...data.courses.data);
+    // Course revision copies are implementation records; let instructors choose
+    // the canonical course once, then resolve quiz placement to its active tree.
+    courses.push(...data.courses.data.filter(course => !course.canonical_course_id));
     if (page >= data.courses.last_page) return courses;
     page++;
   }
@@ -70,8 +72,11 @@ export function saveQuiz(id, config) {
   return (id ? api.put(root + "/" + id, config) : api.post(root, config)).then(dataOf);
 }
 
-export function publishQuiz(id, isPublished) {
-  return api.patch(root + "/" + id + "/publication", { is_published: isPublished }).then(dataOf);
+export function publishQuiz(id, isPublished, blueprintReviewed = false) {
+  return api.patch(root + "/" + id + "/publication", {
+    is_published: isPublished,
+    ...(isPublished ? { blueprint_reviewed: blueprintReviewed } : {}),
+  }).then(dataOf);
 }
 
 export function deleteQuiz(id) {

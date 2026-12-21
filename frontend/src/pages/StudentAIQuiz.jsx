@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Clock3, Code2, Sparkles } from "lucide-react";
-import { attemptsPath, useStudentQuiz } from "../features/Student/useStudentQuiz";
+import { attemptsPath, quizError, startAttempt, useStudentQuiz } from "../features/Student/useStudentQuiz";
 import QuizInput from "../features/Student/QuizInput";
 import QuizResult from "../features/Student/QuizResult";
 import useQuizAnswers, { answerValue, isProgram } from "../features/Student/useQuizAnswers";
@@ -18,7 +18,7 @@ const failures = {
   provider_unavailable: "Question generation is temporarily unavailable. Try again later.",
 };
 
-function AttemptMessage({ status, reason, coursePath, path, number }) {
+function AttemptMessage({ status, reason, coursePath, path, number, onRetry, retrying, retryError }) {
   if (["submitted", "expired", "grading", "pending_review", "completed"].includes(status)) {
     return <QuizResult path={path} coursePath={coursePath} number={number} expired={status === "expired"} />;
   }
@@ -30,7 +30,14 @@ function AttemptMessage({ status, reason, coursePath, path, number }) {
       : "This attempt has ended"}</h2>
     {preparing && <p>Your timer starts when all questions are ready. This page will update automatically.</p>}
     {failed && <p>{failures[reason] ?? "Please try again later."} This didn’t count as an attempt.</p>}
-    {!preparing && <Link className="btn btn-teal" to={coursePath}>View course</Link>}
+    {failed && onRetry && <div className="sq-actions">
+      <button className="btn btn-teal" disabled={retrying} onClick={onRetry}>
+        {retrying ? "Retrying…" : "Retry preparation"}
+      </button>
+      <Link className="btn btn-outline" to={coursePath}>View course</Link>
+    </div>}
+    {retryError && <p className="sq-error" role="alert">{retryError}</p>}
+    {!preparing && !failed && <Link className="btn btn-teal" to={coursePath}>View course</Link>}
   </section>;
 }
 
@@ -193,9 +200,26 @@ function QuizHeading({ title, coursePath, onLeave }) {
   </>;
 }
 
-function Attempt({ path, coursePath }) {
+function Attempt({ path, coursePath, courseId, quizId }) {
   const { data, error, receivedAt, retry } = useStudentQuiz(path);
+  const navigate = useNavigate();
+  const [retrying, setRetrying] = useState(false);
+  const [retryError, setRetryError] = useState("");
   useEffect(() => { window.scrollTo(0, 0); }, []);
+
+  async function retryPreparation() {
+    if (retrying) return;
+    setRetrying(true);
+    setRetryError("");
+    try {
+      const attempt = await startAttempt(courseId, quizId);
+      navigate(attemptsPath(courseId, quizId) + "/" + attempt.id, { replace: true });
+    } catch (failure) {
+      setRetryError(quizError(failure));
+      setRetrying(false);
+    }
+  }
+
   return <div className="sq-view">
     {data?.status !== "in_progress" && <QuizHeading title={data?.quiz.title} coursePath={coursePath} />}
     {error && <div role="alert" className="sq-error">{error} <button onClick={retry}>Check attempt</button></div>}
@@ -205,7 +229,9 @@ function Attempt({ path, coursePath }) {
     {data && <>
       {data.status === "in_progress"
         ? <Viewer path={path} refresh={retry} attempt={data} receivedAt={receivedAt} coursePath={coursePath} />
-        : <AttemptMessage status={data.status} reason={data.reason} coursePath={coursePath} path={path} number={data.attempt_number} />}
+        : <AttemptMessage status={data.status} reason={data.reason} coursePath={coursePath} path={path}
+          number={data.attempt_number} onRetry={data.status === "failed" ? retryPreparation : null}
+          retrying={retrying} retryError={retryError} />}
     </>}
   </div>;
 }
@@ -214,5 +240,6 @@ export default function StudentAIQuiz() {
   const { courseId, quizId, attemptId } = useParams();
   if (![courseId, quizId, attemptId].every(id => /^[1-9]\d*$/.test(id))) return <Navigate replace to="/my-courses" />;
   const path = attemptsPath(courseId, quizId) + "/" + attemptId;
-  return <Attempt key={path} path={path} coursePath={"/courses/" + courseId + "/learn"} />;
+  return <Attempt key={path} path={path} courseId={courseId} quizId={quizId}
+    coursePath={"/courses/" + courseId + "/learn"} />;
 }

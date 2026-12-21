@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use Database\Factories\UserFactory;
+use App\Http\Controllers\Api\HomeController;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Schema;
@@ -36,9 +38,7 @@ class User extends Authenticatable
 
     public function getAvatarUrlAttribute(): ?string
     {
-        if (! $this->avatar) return null;
-        if (str_starts_with($this->avatar, 'http')) return $this->avatar;
-        return asset('storage/' . $this->avatar);
+        return HomeController::fileUrl($this->avatar);
     }
 
     protected function casts(): array
@@ -109,6 +109,16 @@ class User extends Authenticatable
     public function reviews(): MorphMany // reviews about this user (as instructor)
     {
         return $this->morphMany(Review::class, 'reviewable');
+    }
+
+    public function images(): MorphMany
+    {
+        return $this->morphMany(Image::class, 'imageable');
+    }
+
+    public function avatar(): MorphOne
+    {
+        return $this->morphOne(Image::class, 'imageable')->where('role', 'avatar');
     }
 
     public function aiRecommendations(): HasMany

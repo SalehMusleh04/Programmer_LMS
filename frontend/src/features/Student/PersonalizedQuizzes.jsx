@@ -97,7 +97,11 @@ export default function PersonalizedQuizzes({ course }) {
   const names = new Map([["course:" + course.id, "Final exam"]]);
   for (const section of course.sections) {
     names.set("section:" + section.id, section.title);
-    for (const lesson of section.lessons) names.set("lesson:" + lesson.id, lesson.title);
+    if (section.original_section_id) names.set("section:" + section.original_section_id, section.title);
+    for (const lesson of section.lessons) {
+      names.set("lesson:" + lesson.id, lesson.title);
+      if (lesson.original_lesson_id) names.set("lesson:" + lesson.original_lesson_id, lesson.title);
+    }
   }
 
   return <section className="learning-card sq-catalog" id="personalized-quizzes" aria-labelledby="sq-heading">

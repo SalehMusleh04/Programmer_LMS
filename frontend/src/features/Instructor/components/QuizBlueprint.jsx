@@ -55,7 +55,7 @@ function Objectives({ plan, courseId, expanded }) {
   </details>;
 }
 
-function BlueprintContent({ initial, courseId, refresh }) {
+function BlueprintContent({ initial, courseId, refresh, quiz, onPublish, publishing }) {
   const [result, setResult] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -111,6 +111,15 @@ function BlueprintContent({ initial, courseId, refresh }) {
     {content.ready && !blueprint && <p>Gemini will use the selected lesson text to plan a topic and learning objective for each question.</p>}
     {error && <div className="q-alert" role="alert">{error} <button onClick={refresh}>Check saved blueprint</button></div>}
     {blueprint && <Objectives key={blueprint.generated_at} plan={blueprint} courseId={courseId} expanded={result !== initial} />}
+    {status === "ready" && !quiz.is_published && <div className="q-publish-review">
+      <p>Review the learning objectives above. Publishing makes this quiz available to students enrolled in this course version.</p>
+      <button className="q-btn primary" type="button" disabled={publishing || busy}
+        onClick={onPublish}>
+        {publishing ? "Publishing…" : "I reviewed the blueprint · Publish quiz"}
+      </button>
+    </div>}
+    {status === "ready" && blueprint?.reviewed_at && !quiz.is_published &&
+      <p className="q-help">This reviewed blueprint is ready to publish.</p>}
     <dialog ref={dialog} className="q-dialog" role="alertdialog" aria-labelledby="regenerate-title" aria-describedby="regenerate-description">
       <h2 id="regenerate-title">Replace this blueprint?</h2>
       <p id="regenerate-description">Gemini will use the selected lesson text again. A successful generation replaces the saved topics and objectives and uses another request from your quota.</p>
@@ -122,11 +131,12 @@ function BlueprintContent({ initial, courseId, refresh }) {
   </>;
 }
 
-export default function QuizBlueprint({ quiz, courseId }) {
+export default function QuizBlueprint({ quiz, courseId, onPublish, publishing }) {
   const request = useAIQuiz(getBlueprint, quiz.id);
   return <section className="q-panel q-pad q-plan" aria-label="Quiz blueprint">
     <LoadState request={request} />
-    {request.data && <BlueprintContent initial={request.data} refresh={request.retry}
+    {request.data && <BlueprintContent key={quiz.id + ":" + quiz.is_published} initial={request.data} refresh={request.retry}
+      quiz={quiz} onPublish={onPublish} publishing={publishing}
       courseId={quiz.quizzable_type === "lesson" ? null : courseId} />}
   </section>;
 }

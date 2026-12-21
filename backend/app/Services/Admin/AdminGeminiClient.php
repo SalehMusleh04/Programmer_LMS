@@ -27,6 +27,15 @@ class AdminGeminiClient
             fn ($data) => $this->prompt->validate($data));
     }
 
+    public function generateInsights(string $key, string $model, string $operation, array $payload, callable $validate): array
+    {
+        if (!isset(AdminGeminiModels::COMPATIBLE[$model])) {
+            throw new \DomainException('model_unavailable');
+        }
+
+        return $this->request($key, $operation, $model, null,
+            fn ($http) => $http->post(self::URL.'/'.$model.':generateContent', $payload), $validate, 'dashboard_insights');
+    }
     public function discover(string $key, string $operation): array
     {
         $available = [];
@@ -80,7 +89,7 @@ class AdminGeminiClient
         return Cache::get('admin-ai:cooldown');
     }
 
-    private function request(string $key, string $operation, ?string $model, ?string $attemptId, callable $send, callable $validate): array
+    private function request(string $key, string $operation, ?string $model, ?string $attemptId, callable $send, callable $validate, ?string $feature = null): array
     {
         if ($key === '') {
             throw new \DomainException('connection_required');
@@ -88,15 +97,20 @@ class AdminGeminiClient
 
         $entry = [
             'attempt_id' => $attemptId ?? (string) Str::uuid(),
-            'feature' => in_array($operation, ['moderation', 'test_prompt'], true) ? 'review_moderation' : 'gemini_connection',
+            'feature' => $feature ?? (in_array($operation, ['moderation', 'test_prompt'], true) ? 'review_moderation' : 'gemini_connection'),
+            'provider' => 'gemini', 'measurement' => 'application',
             'operation' => $operation, 'model' => $model, 'started_at' => now('UTC')->toIso8601String(),
         ];
-        $this->usage->record($entry + ['outcome' => 'unresolved']);
+        $this->recordUsage($entry + ['outcome' => 'unresolved']);
+        $started = hrtime(true);
+        $response = null;
+        $responseMs = null;
 
         $error = null;
         try {
             $response = $send(Http::acceptJson()->withHeaders(['x-goog-api-key' => $key])
                 ->withoutRedirecting()->connectTimeout(5)->timeout(25));
+            $responseMs = round((hrtime(true) - $started) / 1e6, 2);
             if ($response->status() === 429) {
                 $retry = $response->header('Retry-After');
                 $seconds = ctype_digit($retry) ? (int) $retry : 0;
@@ -121,6 +135,7 @@ class AdminGeminiClient
 
             return $validate($data);
         } catch (ConnectionException) {
+            $responseMs = round((hrtime(true) - $started) / 1e6, 2);
             $error = 'transport_error';
             throw new \DomainException($error);
         } catch (\DomainException $exception) {
@@ -130,8 +145,26 @@ class AdminGeminiClient
             $error = 'request_error';
             throw new \DomainException($error);
         } finally {
-            $this->usage->record($entry + ['finished_at' => now('UTC')->toIso8601String(),
-                'outcome' => $error ? 'failed' : 'success', 'error_category' => $error]);
+            $metrics = [];
+            try {
+                if ($response || $error === 'transport_error') {
+                    $metrics = $this->usage->httpMetrics($response);
+                }
+            } catch (\Throwable) {
+                // Provider processing remains independent of telemetry.
+            }
+            $this->recordUsage($entry + ['finished_at' => now('UTC')->toIso8601String(),
+                'outcome' => $error ? 'failed' : 'success', 'error_category' => $error,
+                'response_ms' => $responseMs] + $metrics);
+        }
+    }
+
+    private function recordUsage(array $entry): void
+    {
+        try {
+            $this->usage->record($entry);
+        } catch (\Throwable) {
+            // Logging failures must not change moderation behavior.
         }
     }
 }

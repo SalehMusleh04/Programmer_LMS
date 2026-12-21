@@ -14,6 +14,7 @@ class Section extends Model
 
     protected $fillable = [
         'course_id',
+        'original_section_id',
         'title',
         'order',
     ];

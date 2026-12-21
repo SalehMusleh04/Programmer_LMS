@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { deleteQuiz, getCourses, getQuiz, listQuizzes, publishQuiz } from "../api/quizzesApi";
 import { errorMessage, useAIQuiz } from "../hooks/useAIQuiz";
-import { questionTypes, quizPath } from "../quizConfig";
+import { canonicalCourseIdForQuiz, questionTypes, quizPath } from "../quizConfig";
 import Icon from "../components/InstructorIcon";
 import { EmptyQuizArt, LoadState, QuizBack, QuizStatus, SectionTitle, Summary } from "../components/QuizUI";
 import QuizForm from "../components/QuizForm";
 import QuizBlueprint from "../components/QuizBlueprint";
 import QuizGrading from "../components/QuizGrading";
 import QuizReview from "./QuizReview";
+import ManualQuizzes from "./ManualQuizzes";
 import "../styles/aiQuiz.css";
 
 function loadCourses(_, signal) {
@@ -34,7 +35,10 @@ function QuizLibrary({ courses }) {
     setParams(next);
   }
 
-  const create = <Link className="q-btn primary" to={quizPath + "/new"}><Icon name="plus" />Create quiz</Link>;
+  const create = <div className="q-actions">
+    <Link className="q-btn" to={quizPath + "/manual"}>Manual quizzes</Link>
+    <Link className="q-btn primary" to={quizPath + "/new"}><Icon name="plus" />Create AI quiz</Link>
+  </div>;
   return <>
     <div className="q-heading">
       <div>
@@ -42,6 +46,7 @@ function QuizLibrary({ courses }) {
         <p>Manage personalized assessments for your courses.</p>
       </div>
       {page && (page.total > 0 || filtered) && create}
+      {page && page.total === 0 && !filtered && <Link className="q-btn" to={quizPath + "/manual"}>Manual quizzes</Link>}
     </div>
     {state?.deleted && <p role="status" className="q-notice">Quiz deleted.</p>}
     <section className="q-panel q-library" aria-label="Quiz library">
@@ -80,7 +85,7 @@ function QuizLibrary({ courses }) {
             return <li key={quiz.id}>
               <div className="q-title-cell">
                 <Link to={path}>{quiz.title}</Link>
-                <small>{quiz.quizzable_type} · {quiz.quizzable.title}</small>
+                <small>{quiz.quizzable_type} · {quiz.quizzable.title} · ID {quiz.quizzable_id}</small>
               </div>
               <span>{quiz.questions_count}<span className="q-mobile"> questions</span></span>
               <span>{quiz.duration_minutes} min</span>
@@ -118,10 +123,10 @@ function QuizDetails({ initial, courses }) {
   const dialog = useRef(null);
   const navigate = useNavigate();
   const config = initial.quizzable;
-  const courseId = config.section?.course_id ?? config.course_id ?? config.id;
-  const course = courses.data?.find(c => c.id === courseId);
+  const courseId = canonicalCourseIdForQuiz(initial);
+  const course = courses.data?.find(c => String(c.id) === String(courseId));
   const source = [course?.title, config.section?.title, quiz.quizzable_type !== "course" ? config.title : null]
-    .filter(Boolean).join(" / ") || config.title;
+    .filter(Boolean).join(" / ") + ` · ${quiz.quizzable_type} ID ${quiz.quizzable_id}`;
 
   async function change(remove) {
     if (busy) return;
@@ -133,9 +138,9 @@ function QuizDetails({ initial, courses }) {
         await deleteQuiz(quiz.id);
         navigate(quizPath, { replace: true, state: { deleted: true } });
       } else {
-        const next = await publishQuiz(quiz.id, !quiz.is_published);
+        const next = await publishQuiz(quiz.id, false);
         setQuiz(next);
-        setNotice(next.is_published ? "Quiz published." : "Quiz moved to drafts.");
+        setNotice("Quiz moved to drafts. Students can no longer start new attempts.");
       }
     } catch (err) {
       setError(errorMessage(err));
@@ -151,15 +156,32 @@ function QuizDetails({ initial, courses }) {
       <div><QuizStatus published={quiz.is_published} /><h1>{quiz.title}</h1><p>{source}</p></div>
       <div className="q-actions">
         <Link className="q-btn" to={quizPath + "/" + quiz.id + "/edit"}><Icon name="edit" />Edit quiz</Link>
-        <button className="q-btn primary" disabled={busy} onClick={() => change(false)}>
-          {quiz.is_published ? "Unpublish" : "Publish"}
-        </button>
+        {quiz.is_published && <button className="q-btn" disabled={busy} onClick={() => change(false)}>
+          Unpublish
+        </button>}
       </div>
     </div>
     {notice && <p className="q-notice" role="status">{notice}</p>}
     {error && <p className="q-alert" role="alert">{error}</p>}
     <QuizGrading quizId={quiz.id} />
-    <QuizBlueprint quiz={quiz} courseId={courseId} />
+    {course?.status === "published"
+      ? <p className="q-help">This quiz is attached to the active student version (target ID {quiz.quizzable_id}). Students enrolled in older course versions keep their existing version and will not receive this new quiz.</p>
+      : <p className="q-help">This quiz will become available after the course is published and students enroll in this version.</p>}
+    <QuizBlueprint quiz={quiz} courseId={courseId} publishing={busy}
+      onPublish={async () => {
+        if (busy) return;
+        setBusy(true);
+        setError("");
+        try {
+          const next = await publishQuiz(quiz.id, true, true);
+          setQuiz(next);
+          setNotice("Quiz published successfully! Your students can now access it.");
+        } catch (err) {
+          setError(errorMessage(err));
+        } finally {
+          setBusy(false);
+        }
+      }} />
     <div className="q-columns">
       <section className="q-panel q-pad">
         <SectionTitle icon="list">Question mix</SectionTitle>
@@ -214,6 +236,7 @@ export default function AIQuiz() {
   return <main className="quiz-workspace">
     <Routes>
       <Route index element={<QuizLibrary courses={courses} />} />
+      <Route path="manual/*" element={<ManualQuizzes />} />
       <Route path="new" element={<QuizForm courses={courses} />} />
       <Route path=":quizId" element={<QuizRoute key="details" courses={courses} />} />
       <Route path=":quizId/edit" element={<QuizRoute key="edit" courses={courses} edit />} />

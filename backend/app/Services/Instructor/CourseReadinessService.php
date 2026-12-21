@@ -31,8 +31,16 @@ class CourseReadinessService
         $check('level', 'Difficulty level', in_array($course->level, ['beginner', 'intermediate', 'advanced'], true), 'Choose a valid course level.');
         $check('price', 'One-time price', $this->validPrice($course->price), 'Enter a valid non-negative price with up to two decimal places.');
 
-        $thumbnail = trim((string) $course->thumbnail);
-        $thumbnailExists = $thumbnail !== '' && \Illuminate\Support\Facades\Storage::disk('public')->exists($thumbnail);
+        $thumbnailImage = Schema::hasTable('images')
+            ? $course->images()->where('role', 'thumbnail')->first()
+            : null;
+        $legacyThumbnail = trim((string) $course->thumbnail);
+        $thumbnailPath = trim((string) ($thumbnailImage?->path ?? $legacyThumbnail));
+        $thumbnailDisk = $thumbnailImage?->disk ?? 'public';
+        $thumbnailExists = $thumbnailPath !== '' && \Illuminate\Support\Facades\Storage::disk($thumbnailDisk)->exists($thumbnailPath);
+        if (! $thumbnailExists && $legacyThumbnail !== '' && $thumbnailPath !== $legacyThumbnail) {
+            $thumbnailExists = \Illuminate\Support\Facades\Storage::disk('public')->exists($legacyThumbnail);
+        }
         $check('thumbnail', 'Persisted course thumbnail', (bool) $thumbnailExists, 'Upload a JPG, PNG, or WebP course thumbnail before submitting for approval.');
 
         $sections = $course->sections()->with(['lessons' => fn ($query) => $query->orderBy('order')])->orderBy('order')->get();
@@ -89,14 +97,24 @@ class CourseReadinessService
 
         if (Schema::hasTable('course_resources')) {
             $resources = DB::table('course_resources')->where('course_id', $course->id)->get();
-            $resourcesValid = $resources->every(function ($resource) use ($course): bool {
+            $resourcePlacementsValid = $resources->every(function ($resource) use ($course): bool {
                 if ($resource->section_id && ! $course->sections()->whereKey($resource->section_id)->exists()) return false;
                 if ($resource->lesson_id && ! $course->lessons()->where('lessons.id', $resource->lesson_id)->exists()) return false;
                 if ($resource->lesson_id && $resource->section_id && ! DB::table('lessons')->where('id', $resource->lesson_id)->where('section_id', $resource->section_id)->exists()) return false;
                 return true;
             });
-            $checks[] = ['key' => 'resource_placements', 'label' => 'Learning resource relationships', 'passed' => $resourcesValid, 'message' => $resourcesValid ? null : 'A learning resource points to a section or lesson outside this course.'];
-            if (! $resourcesValid) $errors['resource_placements'] = ['A learning resource points to a section or lesson outside this course.'];
+            $resourceFilesValid = $resources->every(function ($resource): bool {
+                if (! $resource->filename) return true;
+
+                return $resource->storage_key
+                    && \Illuminate\Support\Facades\Storage::disk('course_materials')->exists($resource->storage_key);
+            });
+            $resourcesValid = $resourcePlacementsValid && $resourceFilesValid;
+            $resourceMessage = ! $resourcePlacementsValid
+                ? 'A learning resource points to a section or lesson outside this course.'
+                : (! $resourceFilesValid ? 'A learning resource file is missing. Replace or remove it before submitting.' : null);
+            $checks[] = ['key' => 'resource_placements', 'label' => 'Learning resource relationships and files', 'passed' => $resourcesValid, 'message' => $resourceMessage];
+            if (! $resourcesValid) $errors['resource_placements'] = [$resourceMessage];
         }
 
         return [

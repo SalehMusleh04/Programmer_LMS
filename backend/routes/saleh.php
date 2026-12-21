@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Instructor\ResourcesFilesController;
 use App\Http\Controllers\Api\Instructor\CourseSubmissionController;
 use App\Http\Controllers\Api\Instructor\EarningsController;
+use App\Http\Controllers\Api\Instructor\ManualQuizController;
 
 Route::middleware(['auth:sanctum', 'role:instructor'])->prefix('instructor/courses/{course}/resources')->controller(ResourcesFilesController::class)->group(function () {
     Route::get('/', 'index');
@@ -56,6 +57,13 @@ Route::middleware(['auth:sanctum', 'role:instructor'])
         Route::put('/quizzes/{quiz}', [AIQuizController::class, 'update'])->whereNumber('quiz');
         Route::patch('/quizzes/{quiz}/publication', [AIQuizController::class, 'publication'])->whereNumber('quiz');
         Route::delete('/quizzes/{quiz}', [AIQuizController::class, 'destroy'])->whereNumber('quiz');
+
+        Route::get('/manual-quizzes', [ManualQuizController::class, 'index']);
+        Route::post('/manual-quizzes', [ManualQuizController::class, 'store']);
+        Route::get('/manual-quizzes/{quiz}', [ManualQuizController::class, 'show'])->whereNumber('quiz');
+        Route::put('/manual-quizzes/{quiz}', [ManualQuizController::class, 'update'])->whereNumber('quiz');
+        Route::patch('/manual-quizzes/{quiz}/publication', [ManualQuizController::class, 'publication'])->whereNumber('quiz');
+        Route::delete('/manual-quizzes/{quiz}', [ManualQuizController::class, 'destroy'])->whereNumber('quiz');
 
         Route::get('/courses/{course}/curriculum', [CurriculumBuilderController::class, 'show']);
         Route::post('/courses/{course}/sections', [CurriculumBuilderController::class, 'storeSection']);

@@ -5,9 +5,7 @@ export const fetchQuiz = createAsyncThunk(
   "quiz/fetch",
   async ({ courseId, quizId }, { rejectWithValue }) => {
     try {
-      const response = await api.get(
-        `/courses/${courseId}/quizzes/${quizId}`,
-      );
+      const response = await api.post(`/courses/${courseId}/quizzes/${quizId}/attempts`);
       return response.data;
     } catch (error) {
       return rejectWithValue(
@@ -19,12 +17,12 @@ export const fetchQuiz = createAsyncThunk(
 
 export const submitQuiz = createAsyncThunk(
   "quiz/submit",
-  async ({ courseId, quizId, answers }, { rejectWithValue }) => {
+  async ({ courseId, quizId, attemptId, answers }, { rejectWithValue }) => {
     try {
-      const response = await api.post(
-        `/courses/${courseId}/quizzes/${quizId}`,
-        { answers },
-      );
+      const path = attemptId
+        ? `/courses/${courseId}/quizzes/${quizId}/attempts/${attemptId}/submit`
+        : `/courses/${courseId}/quizzes/${quizId}`;
+      const response = await api.post(path, { answers });
       return response.data;
     } catch (error) {
       return rejectWithValue(

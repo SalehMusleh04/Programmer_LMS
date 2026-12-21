@@ -7,22 +7,14 @@ import AdminMobileMenu from "../components/AdminMobileMenu";
 import AdminBreadcrumbs from "../components/AdminBreadcrumbs";
 
 import useAdminLogout from "../hooks/useAdminLogout";
+import useAdminTheme from '../hooks/useAdminTheme';
 import useMediaQuery from "../hooks/useMediaQuery";
 
 import "../styles/admin-layout.css";
 
-const SIDEBAR_STORAGE_KEY = "athar-admin-sidebar-collapsed";
-
-function getInitialSidebarState() {
-    try {
-        return localStorage.getItem(SIDEBAR_STORAGE_KEY) === "true";
-    } catch {
-        return false;
-    }
-}
-
 export default function AdminLayout() {
-    const [desktopCollapsed, setDesktopCollapsed] = useState(getInitialSidebarState);
+    const { preferences, updatePreference } = useAdminTheme();
+    const desktopCollapsed = preferences.collapsed;
 
     const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -59,15 +51,7 @@ export default function AdminLayout() {
             return;
         }
 
-        const nextCollapsed = !desktopCollapsed;
-
-        setDesktopCollapsed(nextCollapsed);
-
-        try {
-            localStorage.setItem(SIDEBAR_STORAGE_KEY, String(nextCollapsed));
-        } catch {
-            // Sidebar remains usable without storage.
-        }
+        updatePreference('collapsed', !desktopCollapsed);
     }
 
     return (

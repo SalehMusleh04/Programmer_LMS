@@ -15,7 +15,7 @@ class ReviewIndexRequest extends FormRequest
             'rating' => ['nullable', 'integer', 'between:1,5'],
             'visibility' => ['nullable', Rule::in(['visible', 'hidden'])],
             'status' => ['nullable', Rule::in(['pending', 'analyzing', 'clear', 'flagged', 'failed'])],
-            'queue' => ['nullable', Rule::in(['awaiting', 'human'])],
+            'queue' => ['nullable', Rule::in(['awaiting', 'human', 'hidden_human'])],
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d', Rule::when($this->filled('from'), 'after_or_equal:from')],
             'sort' => ['nullable', Rule::in(['newest', 'oldest', 'highest', 'lowest'])],

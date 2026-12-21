@@ -24,9 +24,9 @@ class CourseController extends Controller
 
     public function statistics(CatalogStatistics $statistics): array
     {
-        $counts = Course::selectRaw('status, COUNT(*) AS total')->groupBy('status')->pluck('total', 'status');
+        $counts = Course::query()->canonical()->selectRaw('status, COUNT(*) AS total')->groupBy('status')->pluck('total', 'status');
 
-        return ['data' => $statistics->get(Course::query(), [
+        return ['data' => $statistics->get(Course::query()->canonical(), [
             'published' => (int) ($counts['published'] ?? 0),
             'draft' => (int) ($counts['draft'] ?? 0),
             'archived' => (int) ($counts['archived'] ?? 0),

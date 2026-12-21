@@ -100,3 +100,7 @@ html:has(.admin-root)::view-transition-new(admin-theme) {
 .admin-root .admin-brand-collapsed {
     width: 44px;
 }
+.admin-root[data-table-density="compact"] .athar-data-table :is(th, td) { padding-block: .35rem; }
+.admin-root[data-reduced-motion="true"] *,
+.admin-root[data-reduced-motion="true"] *::before,
+.admin-root[data-reduced-motion="true"] *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Course extends Model
@@ -73,6 +74,16 @@ class Course extends Model
     public function quizzes(): MorphMany
     {
         return $this->morphMany(Quiz::class, 'quizzable');
+    }
+
+    public function images(): MorphMany
+    {
+        return $this->morphMany(Image::class, 'imageable');
+    }
+
+    public function thumbnail(): MorphOne
+    {
+        return $this->morphOne(Image::class, 'imageable')->where('role', 'thumbnail');
     }
 
     public function payments(): HasMany

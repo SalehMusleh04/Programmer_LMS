@@ -69,24 +69,24 @@ class AIQuizService
             if ($quiz->exists) {
                 $courseIds[] = $this->courseIdForSource($quiz->quizzable_type, (int) $quiz->quizzable_id);
             }
-            $courseIds[] = $this->courseIdForSource($data['quizzable_type'], (int) $data['quizzable_id']);
+            $target = $this->editableWorkspaceTarget($owner, $data);
+            $courseIds[] = $target['workspace']->id;
             $courseIds = array_values(array_unique($courseIds));
             sort($courseIds);
             foreach ($courseIds as $courseId) {
                 $course = Course::query()->lockForUpdate()->findOrFail($courseId);
                 abort_unless($course->instructor_id === $owner->id, 404);
-                app(CourseSubmissionGuard::class)->assertEditable($course);
+                $this->assertQuizChangesAllowed($course, $owner);
             }
 
-            $source = self::SOURCES[$data['quizzable_type']]::query();
-            $this->scopeSource($source, $owner, null);
-            $source->lockForUpdate()->findOrFail($data['quizzable_id']);
+            unset($data['course_id'], $data['is_published']);
 
             foreach (['available_from', 'available_until'] as $field) {
                 $data[$field] = isset($data[$field]) ? Carbon::parse($data[$field])->utc() : null;
             }
             $data['programming_language'] ??= null;
             $data['question_types'] = array_map('intval', $data['question_types']);
+            $wasPublished = $quiz->exists && $quiz->is_published;
             $quiz->fill($data);
             $quiz->is_ai_generated = true;
 
@@ -97,6 +97,15 @@ class AIQuizService
             if ($quiz->isDirty(['quizzable_type', 'quizzable_id', 'difficulty', 'questions_count',
                 'question_types', 'total_marks', 'programming_language'])) {
                 $quiz->generation_blueprint = null;
+                if ($wasPublished) {
+                    // A changed assessment configuration invalidates its reviewed plan.
+                    // Keep attempt history, but require a fresh plan review before access.
+                    $quiz->is_published = false;
+                }
+            }
+
+            if (! $quiz->exists) {
+                $quiz->is_published = false;
             }
 
             $this->checkPublication($quiz);
@@ -106,12 +115,73 @@ class AIQuizService
         });
     }
 
-    public function publish(User $owner, int $id, bool $published): Quiz
+    /**
+     * Resolve a selected target only within the course tree currently used by students.
+     * The optional canonical course_id lets the server detect stale section/lesson ids from a
+     * different course instead of silently accepting another valid course owned by the instructor.
+     *
+     * @return array{source: Course|Section|Lesson, workspace: Course}
+     */
+    private function editableWorkspaceTarget(User $owner, array $data): array
     {
-        return DB::transaction(function () use ($owner, $id, $published) {
+        $type = $data['quizzable_type'];
+        $sourceQuery = self::SOURCES[$type]::query();
+        $this->scopeSource($sourceQuery, $owner, null);
+        $source = $sourceQuery->lockForUpdate()->findOrFail((int) $data['quizzable_id']);
+
+        $targetCourse = match ($type) {
+            'course' => $source,
+            'section' => $source->course()->lockForUpdate()->firstOrFail(),
+            'lesson' => $source->section()->lockForUpdate()->firstOrFail()->course()->lockForUpdate()->firstOrFail(),
+        };
+
+        $revisions = app(CourseRevisionService::class);
+        $targetCanonical = $revisions->canonical($targetCourse);
+        $canonical = isset($data['course_id'])
+            ? $owner->courses()->lockForUpdate()->findOrFail((int) $data['course_id'])
+            : $targetCanonical;
+
+        if ((int) $canonical->id !== (int) $targetCanonical->id) {
+            throw ValidationException::withMessages([
+                'quizzable_id' => 'The selected quiz source does not belong to the selected course.',
+            ]);
+        }
+
+        $workspace = $revisions->quizWorkspace($canonical, $owner);
+        if ($revisions->quizTargetIdInWorkspace($type, (int) $data['quizzable_id'], $workspace) === null) {
+            throw ValidationException::withMessages([
+                'quizzable_id' => 'The selected original target has no verified match in the active student course version.',
+            ]);
+        }
+
+        return ['source' => $source, 'workspace' => $workspace];
+    }
+
+    public function publish(User $owner, int $id, bool $published, bool $blueprintReviewed = false): Quiz
+    {
+        return DB::transaction(function () use ($owner, $id, $published, $blueprintReviewed) {
             $quiz = $this->owned($owner)->lockForUpdate()->findOrFail($id);
             $course = Course::query()->lockForUpdate()->findOrFail($this->courseIdForSource($quiz->quizzable_type, (int) $quiz->quizzable_id));
-            app(CourseSubmissionGuard::class)->assertEditable($course);
+            $this->assertQuizChangesAllowed($course, $owner);
+
+            if ($published) {
+                $canonical = app(CourseRevisionService::class)->canonical($course);
+                $studentTree = app(CourseRevisionService::class)->quizWorkspace($canonical, $owner);
+                $targetId = app(CourseRevisionService::class)->quizTargetIdInWorkspace(
+                    $quiz->quizzable_type,
+                    (int) $quiz->quizzable_id,
+                    $studentTree,
+                    allowLocalLegacy: true,
+                );
+                abort_if($targetId === null, 409,
+                    'This quiz target has no verified match in the active student course version.');
+            }
+
+            if ($published && $quiz->is_ai_generated) {
+                abort_unless($blueprintReviewed, 422, 'Review the current quiz blueprint before publishing.');
+                $this->markBlueprintReviewed($quiz);
+            }
+
             $quiz->is_published = $published;
             $this->checkPublication($quiz);
             $quiz->save();
@@ -132,10 +202,41 @@ class AIQuizService
         DB::transaction(function () use ($owner, $id) {
             $quiz = $this->owned($owner)->lockForUpdate()->findOrFail($id);
             $course = Course::query()->lockForUpdate()->findOrFail($this->courseIdForSource($quiz->quizzable_type, (int) $quiz->quizzable_id));
-            app(CourseSubmissionGuard::class)->assertEditable($course);
+            $this->assertQuizChangesAllowed($course, $owner);
             abort_if($quiz->attempts()->exists(), 409, 'This quiz has attempts. Unpublish it instead.');
             $quiz->delete();
         });
+    }
+
+    private function assertQuizChangesAllowed(Course $course, User $owner): void
+    {
+        $revisions = app(CourseRevisionService::class);
+        $canonical = $revisions->canonical($course);
+        abort_unless($canonical->instructor_id === $owner->id, 404);
+        abort_if($canonical->status === 'archived', 409, 'Archived courses cannot be changed.');
+
+        // Quizzes are independently managed assessments, not curriculum revisions.
+        // The course must still pass its own approval workflow before students enroll,
+        // but an in-flight course submission must not block quiz authoring/publication.
+    }
+
+    private function markBlueprintReviewed(Quiz $quiz): void
+    {
+        $plan = $quiz->generation_blueprint;
+        $extract = app(QuizContentExtractor::class)->extract($quiz);
+        $config = $quiz->only(['quizzable_type', 'quizzable_id', 'difficulty', 'programming_language',
+            'questions_count', 'question_types', 'total_marks']);
+        $fingerprint = hash('sha256', json_encode([$config, $extract['lessons']], JSON_THROW_ON_ERROR));
+        $valid = $extract['summary']['ready']
+            && is_array($plan)
+            && ($plan['version'] ?? null) === 1
+            && ($plan['fingerprint'] ?? null) === $fingerprint
+            && is_array($plan['slots'] ?? null)
+            && count($plan['slots']) === $quiz->questions_count;
+        abort_unless($valid, 422, 'Generate or update the blueprint before publishing this quiz.');
+
+        $plan['reviewed_at'] = now()->toISOString();
+        $quiz->generation_blueprint = $plan;
     }
 
     private function courseIdForSource(string $type, int $id): int
