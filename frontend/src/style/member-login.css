@@ -19,5 +19,11 @@
 .admin-root .member-register-visibility { position: absolute; right: 8px; top: 50%; display: grid; place-items: center; width: 32px; height: 32px; transform: translateY(-50%); border: 0; background: transparent; color: var(--adm-muted); }
 .admin-root .member-register-field-error { color: var(--adm-danger); font-size: 12px; }
 .admin-root[data-admin-theme="dark"] .member-register-field-error { color: #ffb6bc; }
+
+/* Keep the auth feature panel content-sized instead of stretching it to viewport height. */
+.admin-root .member-login-page .admin-login-layout { flex: 0 0 auto; align-items: start; }
+.admin-root .member-login-page .admin-login-panel { align-self: start; gap: 22px; padding: clamp(24px, 3vw, 40px); }
+.admin-root .member-login-page .admin-login-features { flex: 0 0 auto; justify-content: flex-start; gap: clamp(16px, 2vh, 24px); margin-top: 4px; }
+.admin-root .member-login-page .admin-login-panel-footer { margin-top: 8px; }
 .session-error { max-width: 480px; margin: 40px auto; padding: 24px; text-align: center; color: var(--adm-foreground, #15151d); background: var(--adm-surface, #fff); border: 1px solid var(--adm-input-border, #e0e2e8); border-radius: 12px; }
 .session-error button { padding: 10px 16px; border: 0; border-radius: 8px; background: #b5f54d; color: #040406; font-weight: 700; cursor: pointer; }

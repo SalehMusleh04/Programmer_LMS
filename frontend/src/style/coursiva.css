@@ -1,8 +1,15 @@
 @import url("https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@500;600;700;800;900&family=Geist:wght@400;500;600;700&display=swap");
 
-.site { --teal: #315b36; --teal-dark: #173a27; --teal-light: #e3eddc; --peach: #c9f44d; --peach-dark: #a4d331; --peach-light: #edf8ce; --yellow: #c9f44d; --navy: #173a27; --text: #243d2b; --muted: #66796a; --bg: #f4f6ed; --white: #fff; --border: #d8e1d2; --radius: 4px; --shadow: none; --gradient: #173a27; background: #f4f6ed; color: var(--text); font-family: "Geist", sans-serif; }
+.site { --teal: #315b36; --teal-dark: #173a27; --teal-light: #e3eddc; --peach: #c9f44d; --peach-dark: #a4d331; --peach-light: #edf8ce; --yellow: #c9f44d; --navy: #173a27; --text: #243d2b; --muted: #66796a; --bg: #f5f6fd; --white: #fff; --border: #d8e1d2; --radius: 4px; --shadow: none; --gradient: #173a27; background: var(--adm-background, #f5f6fd); color: var(--text); font-family: "Geist", sans-serif; }
 .site .site-main { width: 100%; max-width: 1440px; padding: 20px clamp(18px, 4vw, 56px) 48px; }
 .site .navbar { max-width: 1440px; width: 100%; margin: 0 auto; padding: 18px clamp(18px, 4vw, 56px); border-radius: 0; box-shadow: none; background: #f4f6ed; border-bottom: 1px solid #dce5d6; }
+.site .navbar { position: relative; top: auto; min-height: 82px; padding-top: 18px; padding-bottom: 18px; }
+.site .navbar .site-brand-logo { width: 166px; height: 48px; }
+.site .navbar .navbar-links { justify-self: center; gap: clamp(18px, 2.2vw, 32px); padding: 14px 24px; border: 1px solid rgba(29, 32, 29, .09); border-radius: 999px; background: rgba(255,255,255,.7); }
+.site .navbar .navbar-links > a { color: #4a4d4a; font-size: 14px; font-weight: 500; text-transform: none; letter-spacing: 0; text-decoration: none; white-space: nowrap; }
+.site .navbar .navbar-signin, .site .navbar .navbar-user { font-size: 15px; }
+.site .navbar .navbar-actions .btn { padding: 12px 18px; font-size: 14px; }
+.site .navbar .navbar-links > a:hover, .site .navbar .navbar-links > a.active { color: #111; }
 .site .navbar-logo { color: #173a27; font-weight: 800; letter-spacing: -.04em; }.site .logo-mark { border-radius: 0; background: #173a27; color: #c9f44d; }.site .navbar-links > a { text-transform: none; color: #34533b; letter-spacing: 0; }.site .navbar-links > a.active, .site .navbar-links > a:hover { color: #173a27; text-decoration: underline; text-underline-offset: 6px; }
 .site .btn { border-radius: 2px; box-shadow: none; }.site .btn-peach, .site .btn-teal { background: #c9f44d; color: #173a27; }.site .btn-peach:hover, .site .btn-teal:hover { background: #b6e63a; }.site .btn-outline { border-color: #173a27; color: #173a27; }.site .avatar { background: #e1edce; color: #173a27; }
 .site .footer { background: #102d1c; color: #c8dac9; padding: 45px clamp(18px, 4vw, 56px) 20px; }.site .footer-inner, .site .footer-copy { max-width: 1328px; }.site .footer .navbar-logo, .site .footer-col h4 { color: #fff; }.site .footer-col a:hover { color: #c9f44d; }.site .footer .logo-mark { color: #173a27; background: #c9f44d; }
@@ -10,7 +17,7 @@
 .site .course-card, .site .learning-card, .site .filters { border: 1px solid #d8e1d2; border-radius: 4px; box-shadow: none; }.site .course-card:hover { box-shadow: 0 10px 25px rgba(23,58,39,.1); }.site .course-thumb, .site .learning-thumbnail { border-radius: 2px; }.site .course-level, .site .course-price { border-radius: 2px; background: #c9f44d; color: #173a27; }.site .course-thumb-placeholder { background: #dfead3; color: #173a27; }.site .course-title { color: #173a27; }.site .course-footer { border-color: #d8e1d2; }.site .course-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
 .site .section { margin-top: 42px; }.site .learning-layout, .site .learning-grid, .site .courses-layout { margin-top: 20px; }.site .learning-card { padding: 24px; }.site .learning-section { border-color: #e0e8dc; }.site progress::-webkit-progress-value { background: #8dc431; }.site .lesson-button.active, .site .lesson-button:hover { background: #e3eddc; }.site .quiz-question label:has(input:checked), .site .quiz-question label:hover { background: #f1f8e6; border-color: #8ab73a; }
 .site button:focus-visible, .site a:focus-visible, .site input:focus-visible, .site select:focus-visible { outline: 3px solid #83a92f; outline-offset: 3px; }
-@media (max-width: 860px) { .site .navbar-links { border: 1px solid #d8e1d2; border-radius: 0; background: #f4f6ed; }.site .site-main { padding-top: 14px; }.site .footer-inner { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 860px) { .site .navbar-links { border: 1px solid #d8e1d2; border-radius: 0; background: #f4f6ed; }.site .navbar { min-height: 72px; }.site .navbar .site-brand-logo { width: 132px; height: 40px; }.site .navbar .navbar-links { gap: 12px; padding: 11px 14px; }.site .navbar .navbar-links > a { font-size: 12px; }.site .site-main { padding-top: 14px; }.site .footer-inner { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 480px) { .site .footer-inner { grid-template-columns: 1fr; }.site .course-grid { grid-template-columns: 1fr; } }
 
 .site .site-brand-logo { display: block; width: 142px; max-width: 100%; height: 42px; object-fit: contain; object-position: left center; }
@@ -34,6 +41,7 @@
   .site .navbar-actions .btn { padding: 7px 9px; font-size: 12px; }
   .site .navbar-signin { font-size: 12px; white-space: nowrap; }
 }
+@media (max-width: 650px) { .site .navbar { min-height: 64px; padding-top: 10px; padding-bottom: 10px; }.site .navbar .site-brand-logo { width: 112px; height: 36px; }.site .navbar-links > a { padding: 7px 0; font-size: 14px; }.site .navbar-links { top: calc(100% + 8px); left: 0; right: 0; padding: 16px; border-radius: 16px; background: #f8f7f2; } }
 .site .footer .site-brand-logo { width: 154px; }
 .site .navbar-logo { transition: opacity .25s ease, transform .25s ease; }
 .site .navbar-logo:hover { opacity: .8; transform: translateY(-2px); }
