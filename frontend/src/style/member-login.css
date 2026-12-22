@@ -25,5 +25,57 @@
 .admin-root .member-login-page .admin-login-panel { align-self: start; gap: 22px; padding: clamp(24px, 3vw, 40px); }
 .admin-root .member-login-page .admin-login-features { flex: 0 0 auto; justify-content: flex-start; gap: clamp(16px, 2vh, 24px); margin-top: 4px; }
 .admin-root .member-login-page .admin-login-panel-footer { margin-top: 8px; }
+
+/* Match the public landing palette without changing shared admin theme tokens. */
+.admin-root .member-login-page {
+  --adm-primary: #bed2e4;
+  --adm-primary-foreground: #122132;
+  --adm-login-panel: #101923;
+  --adm-background: #f6f8fa;
+  --adm-surface: #ffffff;
+  --adm-foreground: #1c2a3b;
+  --adm-muted: #6e8091;
+  --adm-border: #dce4ec;
+  --adm-input-border: #cbd7e2;
+  background: var(--adm-background);
+  color: var(--adm-foreground);
+}
+.admin-root .member-login-page .admin-login-panel { background: radial-gradient(ellipse at 72% 45%, #344e66 0%, #1a2a3b 46%, #101923 90%); }
+.admin-root .member-login-page .admin-login-shield { background: #bed2e4; color: #122132; }
+.admin-root .member-login-page .admin-login-panel-heading p { color: #aec9e1; }
+.admin-root .member-login-page .admin-sign-in-button { border-radius: 999px; background: #bed2e4; color: #122132; }
+.admin-root .member-login-page .admin-sign-in-button::before { background: #789dbd; }
+.admin-root .member-login-page .admin-sign-in-icon { color: #122132; }
+.admin-root .member-login-page .admin-sign-in-button:not(:disabled):hover,
+.admin-root .member-login-page .admin-sign-in-button:not(:disabled):focus-visible { background: #354f6e; color: #fff; }
+.admin-root .member-login-page .admin-sign-in-button:not(:disabled):hover .admin-sign-in-icon,
+.admin-root .member-login-page .admin-sign-in-button:not(:disabled):focus-visible .admin-sign-in-icon { color: #fff; }
+.admin-root .member-login-page .admin-sign-in-button:focus-visible { outline: 3px solid #789dbd; outline-offset: 3px; }
+.admin-root .member-login-page .admin-sign-in-button:not(:disabled):active { background: #1a2a3b; color: #fff; }
+.admin-root .member-login-page .admin-sign-in-button:disabled { background: #aebdca; color: #344557; opacity: 1; }
+.admin-root .member-login-page .member-register-field input:not([type="file"]),
+.admin-root .member-login-page .member-register-select { background: #fff; color: #1c2a3b; border-color: #cbd7e2; }
+.admin-root .member-login-page .member-register-visibility { color: #6e8091; }
+.admin-root .member-login-page .member-login-register a { color: #354f6e; }
+.admin-root[data-admin-theme="dark"] .member-login-page {
+  --adm-background: #0b1119;
+  --adm-surface: #151e29;
+  --adm-foreground: #edf3fa;
+  --adm-muted: #a3b4c5;
+  --adm-border: #344557;
+  --adm-input-border: #42576a;
+  color: var(--adm-foreground);
+}
+.admin-root[data-admin-theme="dark"] .member-login-page .member-register-field input:not([type="file"]),
+.admin-root[data-admin-theme="dark"] .member-login-page .member-register-field input[type="file"],
+.admin-root[data-admin-theme="dark"] .member-login-page .member-register-select { background: #151e29; color: #edf3fa; border-color: #42576a; }
+.admin-root[data-admin-theme="dark"] .member-login-page .member-register-field input::placeholder { color: #a3b4c5; }
+.admin-root[data-admin-theme="dark"] .member-login-page .member-login-register a { color: #aec9e1; }
+.admin-root[data-admin-theme="dark"] .member-login-page .admin-sign-in-button:not(:disabled):hover,
+.admin-root[data-admin-theme="dark"] .member-login-page .admin-sign-in-button:not(:disabled):focus-visible { background: #d3e2ef; color: #122132; }
+.admin-root[data-admin-theme="dark"] .member-login-page .admin-sign-in-button:not(:disabled):hover .admin-sign-in-icon,
+.admin-root[data-admin-theme="dark"] .member-login-page .admin-sign-in-button:not(:disabled):focus-visible .admin-sign-in-icon { color: #122132; }
+.admin-root[data-admin-theme="dark"] .member-login-page .admin-sign-in-button:focus-visible { outline-color: #aec9e1; }
+.admin-root[data-admin-theme="dark"] .member-login-page .admin-sign-in-button:disabled { background: #42576a; color: #edf3fa; }
 .session-error { max-width: 480px; margin: 40px auto; padding: 24px; text-align: center; color: var(--adm-foreground, #15151d); background: var(--adm-surface, #fff); border: 1px solid var(--adm-input-border, #e0e2e8); border-radius: 12px; }
 .session-error button { padding: 10px 16px; border: 0; border-radius: 8px; background: #9db9d8; color: #040406; font-weight: 700; cursor: pointer; }

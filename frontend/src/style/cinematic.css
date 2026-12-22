@@ -41,6 +41,80 @@
 @media(prefers-reduced-motion:reduce) { .story-object { animation:none; transform:none; translate:none; }.story-button:hover,.story-paths-list a:hover { transform:none; } }
 .admin-root[data-reduced-motion="true"] .site .story-object { animation:none; transform:none; translate:none; }
 
+/* Make the shared public navigation easier to scan and use. */
+.admin-root[data-admin-theme] .site .navbar-links { gap:10px; }
+.admin-root[data-admin-theme] .site .navbar-links > a {
+  display:inline-flex;
+  align-items:center;
+  min-height:40px;
+  padding:0 16px;
+  border:1px solid transparent;
+  border-radius:999px;
+  color:#cbd6e0;
+  font-size:13px;
+  font-weight:550;
+  text-decoration:none;
+  transition:color .2s ease,background-color .2s ease,border-color .2s ease,transform .2s ease;
+}
+.admin-root[data-admin-theme] .site .navbar-links > a:hover {
+  color:#fff;
+  background:rgba(189,210,230,.11);
+  border-color:rgba(189,210,230,.18);
+  box-shadow:none;
+  transform:translateY(-1px);
+}
+.admin-root[data-admin-theme] .site .navbar-links > a.active {
+  color:#fff;
+  background:rgba(189,210,230,.16);
+  border-color:rgba(189,210,230,.25);
+  box-shadow:none;
+}
+.admin-root[data-admin-theme] .site .navbar-controls,
+.admin-root[data-admin-theme] .site .navbar-actions { gap:12px; }
+.admin-root[data-admin-theme] .site .navbar-signin,
+.admin-root[data-admin-theme] .site .navbar-user {
+  padding:10px 12px;
+  border-radius:999px;
+  transition:background-color .2s ease,color .2s ease;
+}
+.admin-root[data-admin-theme] .site .navbar-signin:hover,
+.admin-root[data-admin-theme] .site .navbar-user:hover { background:rgba(189,210,230,.1); color:#000; }
+.admin-root[data-admin-theme] .site .navbar-actions .btn {
+  min-height:40px;
+  padding-inline:18px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:650;
+}
+@media(max-width:860px) {
+  .admin-root[data-admin-theme] .site .navbar-links { gap:7px; }
+  .admin-root[data-admin-theme] .site .navbar-links > a { justify-content:flex-start; min-height:44px; }
+}
+
+/* Give course prices a deliberate badge treatment in course cards. */
+.admin-root[data-admin-theme] .site .course-card .course-footer { gap:14px; }
+.admin-root[data-admin-theme] .site .course-card .course-price {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:36px;
+  padding:7px 14px;
+  border:1px solid rgba(166,191,216,.38);
+  border-radius:10px;
+  background:rgba(166,191,216,.14);
+  color:#e4f0fb;
+  font-size:14px;
+  font-weight:700;
+  line-height:1;
+  letter-spacing:.01em;
+  white-space:nowrap;
+}
+.admin-root[data-admin-theme] .site .course-card .course-price.free {
+  border-color:rgba(166,191,216,.24);
+  background:rgba(166,191,216,.09);
+  color:#cbdced;
+}
+
 /* Give every chapter a clear focal point and keep copy readable. */
 .story-panel { min-height:max(650px,calc(100svh - 74px)); }
 .story-opening::after,.story-craft::after { content:""; position:absolute; inset:0; z-index:2; pointer-events:none; background:linear-gradient(90deg,rgba(12,20,30,.56) 0%,rgba(12,20,30,.23) 32%,transparent 58%); }
