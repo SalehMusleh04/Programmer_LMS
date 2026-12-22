@@ -1,4 +1,4 @@
-.admin-root .member-login-register { margin: 24px 0 0; color: var(--adm-muted); font-size: 13px; text-align: center; }
+﻿.admin-root .member-login-register { margin: 24px 0 0; color: var(--adm-muted); font-size: 13px; text-align: center; }
 .admin-root .member-login-register a { color: var(--adm-foreground); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .admin-root .member-login-error { margin: 0; padding: 12px; border: 1px solid #eeb2b2; border-radius: 8px; background: #fff0f0; color: #a32323; font-size: 13px; }
 .admin-root[data-admin-theme="dark"] .member-login-error { background: #3d272b; color: #ffd0d0; border-color: #814b50; }
@@ -26,4 +26,4 @@
 .admin-root .member-login-page .admin-login-features { flex: 0 0 auto; justify-content: flex-start; gap: clamp(16px, 2vh, 24px); margin-top: 4px; }
 .admin-root .member-login-page .admin-login-panel-footer { margin-top: 8px; }
 .session-error { max-width: 480px; margin: 40px auto; padding: 24px; text-align: center; color: var(--adm-foreground, #15151d); background: var(--adm-surface, #fff); border: 1px solid var(--adm-input-border, #e0e2e8); border-radius: 12px; }
-.session-error button { padding: 10px 16px; border: 0; border-radius: 8px; background: #b5f54d; color: #040406; font-weight: 700; cursor: pointer; }
+.session-error button { padding: 10px 16px; border: 0; border-radius: 8px; background: #9db9d8; color: #040406; font-weight: 700; cursor: pointer; }

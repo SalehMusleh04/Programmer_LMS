@@ -1,0 +1,30 @@
+﻿.my-learning { display:flex; flex-direction:column; gap:32px; }
+.my-learning-header { display:flex; align-items:end; justify-content:space-between; gap:16px; }
+.my-learning-kicker { display:block; margin:0 0 6px; color:var(--brand); font:500 11px/1.5 'JetBrains Mono',monospace; text-transform:uppercase; letter-spacing:.12em; }
+.my-learning-header h1 { margin:0; color:var(--navy); font-size:clamp(30px,4vw,36px); line-height:1.1; letter-spacing:-.035em; }
+.my-learning-tabs { display:flex; gap:4px; padding:4px; border:1px solid var(--line); border-radius:12px; background:var(--surface-alt); }
+.my-learning-tabs button { padding:7px 14px; border:0; border-radius:8px; background:transparent; color:var(--muted); font:500 12px Inter,system-ui,sans-serif; cursor:pointer; white-space:nowrap; }
+.my-learning-tabs button[aria-pressed=true] { background:var(--surface); color:var(--navy); box-shadow:0 1px 4px #00000010; }
+.my-learning-resume,.my-learning-course,.my-learning-empty { border:1px solid var(--line); border-radius:16px; background:var(--surface); }
+.my-learning-resume { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:32px; }
+.my-learning-resume h2 { margin:8px 0 12px; color:var(--navy); font-size:24px; line-height:1.25; }
+.my-learning-resume-progress { display:flex; align-items:center; gap:12px; color:var(--muted); font:12px 'JetBrains Mono',monospace; }
+.admin-root .site .my-learning progress { width:100%; height:6px; margin:0; border:0; border-radius:99px; background:var(--surface-alt); }
+.admin-root .site .my-learning-resume progress { width:192px; }
+.admin-root .site .my-learning progress::-webkit-progress-bar { background:var(--surface-alt); }
+.admin-root .site .my-learning progress::-webkit-progress-value { background:linear-gradient(90deg,#466d91,#89adc6); }
+.admin-root .site .my-learning progress::-moz-progress-bar { background:linear-gradient(90deg,#466d91,#89adc6); }
+.my-learning-primary { display:inline-flex; align-items:center; justify-content:center; gap:8px; flex-shrink:0; padding:12px 24px; border-radius:12px; background:var(--brand); color:#fff; font-size:14px; font-weight:600; }
+.admin-root[data-admin-theme="dark"] .site .my-learning-primary { color:#101b25; }
+.my-learning-primary:hover { background:var(--brand-hover); }
+.my-learning-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+.my-learning-course { display:flex; flex-direction:column; gap:16px; padding:20px; transition:transform .25s,border-color .25s; }
+.my-learning-course:hover,.my-learning-resume:hover { border-color:var(--brand); }
+.my-learning-course:hover { transform:translateY(-2px); }
+.my-learning-status { color:var(--brand); font:11px 'JetBrains Mono',monospace; }
+.my-learning-course h3 { margin:5px 0 0; color:var(--navy); font-size:16px; line-height:1.4; }
+.my-learning-course-link { display:block; margin-top:auto; padding:10px; border:1px solid var(--line); border-radius:12px; background:var(--surface-alt); color:var(--navy); text-align:center; font-size:12px; font-weight:600; }
+.my-learning-course-link:hover { background:var(--brand-soft); }
+.my-learning-empty { grid-column:1/-1; padding:40px; text-align:center; color:var(--muted); font-size:14px; }
+@media(max-width:900px) { .my-learning-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:640px) { .my-learning-header,.my-learning-resume { align-items:flex-start; flex-direction:column; } .my-learning-resume { padding:24px; } .my-learning-grid { grid-template-columns:1fr; } }

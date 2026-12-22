@@ -38,7 +38,7 @@
 .admin-root .instructor-dashboard :is(.il-tools input, .il-tools select, .il-reset, .il-page .pagination button, .reviews-tabs button, .q-btn, .q-filter select, .q-field input, .q-field select, .q-field textarea) { background: var(--adm-surface); border-color: var(--adm-input-border); color: var(--adm-foreground); }
 .admin-root .instructor-dashboard :is(.il-reset:hover:enabled, .il-page .pagination button:hover:enabled, .q-btn:hover, .reviews-tabs button:hover) { background: var(--adm-background); border-color: var(--adm-border); color: var(--adm-foreground); }
 .admin-root .instructor-dashboard :is(.q-btn.primary, .reviews-tabs button[aria-pressed="true"]) { background: var(--adm-primary); border-color: var(--adm-primary); color: var(--adm-primary-foreground); }
-.admin-root .instructor-dashboard :is(.q-btn.primary:hover, .reviews-tabs button[aria-pressed="true"]:hover) { background: #a8e444; border-color: #a8e444; color: #040406; }
+.admin-root .instructor-dashboard :is(.q-btn.primary:hover, .reviews-tabs button[aria-pressed="true"]:hover) { background: #89a9c4; border-color: #89a9c4; color: #040406; }
 .admin-root .instructor-dashboard :is(.q-choices input:checked + span, .q-total, .review-target, .student-cell .avatar-fallback) { background: var(--adm-background); color: var(--adm-foreground); border-color: var(--adm-border); }
 .admin-root .instructor-dashboard :is(.q-choices span, .q-review, .q-stepper, .q-list li, .lesson-row, .create-section-title, .create-lesson-card) { border-color: var(--adm-input-border); color: var(--adm-foreground); }
 .admin-root .instructor-dashboard :is(.q-stepper button, .q-attempt-toggle, .section-actions button, .lesson-actions button) { color: var(--adm-foreground); }

@@ -37,6 +37,20 @@
 .star-input button:hover { transform: scale(1.15); }
 .star-input span { margin-left: 10px; font-size: 14px; color: var(--muted); }
 
+/* Keep empty stars visible against the light review surfaces. */
+.admin-root[data-admin-theme="light"] .site .stars,
+.admin-root[data-admin-theme="light"] .site .stars .star,
+.admin-root[data-admin-theme="light"] .site .star-input button {
+  color: #fff;
+  -webkit-text-stroke: 1px #34495a;
+  paint-order: stroke fill;
+}
+.admin-root[data-admin-theme="light"] .site .stars .on,
+.admin-root[data-admin-theme="light"] .site .star-input button.on {
+  color: #1c3042;
+  -webkit-text-stroke: 1px #1c3042;
+}
+
 .reviews-hint { margin: 20px 0 0; padding: 12px 16px; border-radius: 12px; background: var(--bg); color: var(--muted); font-size: 14px; }
 
 /* ---------- list ---------- */
