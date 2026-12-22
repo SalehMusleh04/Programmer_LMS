@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../../store/authSlice";
 import atharLogo from "../../features/admin/assets/branding/athar-logo-merged-dark.svg";
@@ -11,6 +11,8 @@ export default function Navbar() {
   const { user } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isHome = location.pathname === "/";
   const [menuOpen, setMenuOpen] = useState(false);
   const { theme } = useAdminTheme();
 
@@ -28,11 +30,11 @@ export default function Navbar() {
       <nav className={`navbar-links ${menuOpen ? "open" : ""}`} onClick={() => setMenuOpen(false)}>
         <NavLink to="/" end>Home</NavLink>
         <NavLink to="/courses">Courses</NavLink>
-        <NavLink to="/about">About Me</NavLink>
+        {user?.role === "student" && <NavLink to="/my-courses">My Courses</NavLink>}
+        <NavLink to="/about">About us</NavLink>
         {user?.role === "instructor" && user.status === "active" && (
           <NavLink to="/instructor/quizzes">AI Quizzes</NavLink>
         )}
-        {user?.role === "student" && <NavLink to="/my-courses">My Courses</NavLink>}
         {user?.role === "student" && <NavLink to="/my-certificates">Certificates</NavLink>}
 
       </nav>

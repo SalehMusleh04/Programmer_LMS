@@ -35,7 +35,25 @@
 .browse-card-footer { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:auto; padding-top:12px; border-top:1px solid var(--line); }
 .browse-card-instructor { display:flex; align-items:center; gap:8px; min-width:0; color:var(--muted); font-size:12px; }
 .browse-card-instructor span { display:grid; place-items:center; width:24px; height:24px; flex:none; border-radius:7px; background:var(--brand); color:#fff; font-size:10px; font-weight:700; }
-.admin-root[data-admin-theme] .site .browse-card .course-price { padding:0; background:none; color:var(--text); font:11px 'JetBrains Mono',monospace; }
+.admin-root[data-admin-theme] .site .browse-card .course-price {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+  min-height:36px;
+  padding:8px 14px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--brand-soft);
+  color:var(--navy);
+  font:700 14px/1 Inter,system-ui,sans-serif;
+  letter-spacing:.01em;
+  white-space:nowrap;
+}
+.admin-root[data-admin-theme] .site .browse-card .course-price.free {
+  background:var(--surface-alt);
+  color:var(--teal-dark);
+}
 .browse-empty { padding:40px; border:1px solid var(--line); border-radius:16px; background:var(--surface); color:var(--muted); text-align:center; font-size:14px; }
 .browse-empty button { display:block; margin:12px auto 0; border:0; background:none; color:var(--teal); cursor:pointer; }
 .browse-pagination { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }

@@ -18,6 +18,7 @@ import PaymentFailed from "./pages/PaymentFailed";
 import Profile from "./pages/Profile";
 import MyCertificates from "./pages/MyCertificates";
 import VerifyCertificate from "./pages/VerifyCertificate";
+import AboutUs from "./pages/AboutUs";
 
 import Overview from "./features/Instructor/pages/Overview";
 import InstructorLayout from "./features/Instructor/components/InstructorLayout";
@@ -73,6 +74,7 @@ export default function App() {
         <Route path="/instructors/:id" element={<InstructorPage />} />
         <Route path="/verify" element={<VerifyCertificate />} />
         <Route path="/verify/:code" element={<VerifyCertificate />} />
+        <Route path="/about" element={<AboutUs />} />
 
         <Route element={<ProtectedRoute roles={["student"]} />}>
           <Route
